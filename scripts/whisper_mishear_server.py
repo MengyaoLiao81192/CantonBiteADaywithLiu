@@ -31,6 +31,7 @@ CLI helper:
 
 import argparse
 import base64
+import hashlib
 import json
 import math
 import os
@@ -49,6 +50,8 @@ from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
 ROOT = Path(__file__).resolve().parent.parent
 MISHEAR_LOGS_DIR = ROOT / "server" / "mishear_logs"
+REF_CACHE_DIR = ROOT / ".cache_whisper_ref_audio"
+REF_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 # Calibrated virtual unrelated/silence baseline (log-prob per token).
 # Genuine matches (target or mishear) typically score in [-0.05, -3.6];
@@ -74,7 +77,7 @@ WORD_CANDIDATE_GROUPS = {
     "C1_04": {"target": "饮茶", "jyutping": "jam2 caa4", "mishears": ["阴查", "暗查", "查案", "音差"]},
     "C1_05": {"target": "唔该", "jyutping": "m4 goi1", "mishears": ["锅盖", "唔改", "唔够", "五盖"]},
     "C1_06": {"target": "艇仔粥", "jyutping": "teng5 zai2 zuk1", "mishears": ["停在竹", "听载猪", "停仔竹", "亭仔粥"]},
-    "C1_07": {"target": "肠粉", "jyutping": "coeng4 fan2", "mishears": ["唱粉", "墙粉", "长粉", "成分"]},
+    "C1_07": {"target": "肠粉", "jyutping": "coeng4 fan2", "mishears": ["唱粉", "墙粉", "强粉", "成分"]},
     "C1_08": {"target": "马蹄糕", "jyutping": "maa5 tai4 gou1", "mishears": ["马踢高", "麻提锅", "马蹄锅", "马跳高"]},
     "C2_01": {"target": "老细", "jyutping": "lou5 sai3", "mishears": ["两蚊", "两块", "二蚊", "凉粉"]},
     "C2_02": {"target": "几多钱", "jyutping": "gei2 do1 cin2", "mishears": ["鸡多前", "鸡多钱", "好多鸡", "几多鸡"]},
@@ -140,6 +143,51 @@ def softmax_scores(values: list[float], temperature: float = SOFTMAX_TEMP) -> li
     return [e / s for e in exps]
 
 
+def synth_lang_ref_wav(text: str, lang: str) -> Path:
+    """Synthesize a clean 16kHz reference WAV via macOS Sinji (Cantonese) or Tingting (Mandarin)."""
+    voice = "Sinji" if lang == "yue" else "Tingting"
+    key = hashlib.md5(f"{voice}:{text}".encode("utf-8")).hexdigest()[:12]
+    out_wav = REF_CACHE_DIR / f"ref_{lang}_{key}.wav"
+    if out_wav.exists() and out_wav.stat().st_size > 1000:
+        return out_wav
+    tmp_aiff = tempfile.NamedTemporaryFile(suffix=".aiff", delete=False)
+    tmp_aiff.close()
+    try:
+        subprocess.run(["say", "-v", voice, "-r", "165", "-o", tmp_aiff.name, text], check=True)
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", tmp_aiff.name, "-ar", "16000", "-ac", "1", "-f", "wav", str(out_wav)],
+            check=True,
+        )
+    finally:
+        if os.path.exists(tmp_aiff.name):
+            os.remove(tmp_aiff.name)
+    return out_wav
+
+
+def cosine_dtw_similarity(seq_a: np.ndarray, seq_b: np.ndarray) -> float:
+    t1, t2 = seq_a.shape[0], seq_b.shape[0]
+    if t1 == 0 or t2 == 0:
+        return 0.0
+    cost = 1.0 - np.matmul(seq_a, seq_b.T)
+    dp = np.full((t1 + 1, t2 + 1), np.inf, dtype=np.float64)
+    steps = np.zeros((t1 + 1, t2 + 1), dtype=np.int32)
+    dp[0, 0] = 0.0
+    for i in range(1, t1 + 1):
+        for j in range(1, t2 + 1):
+            c = cost[i - 1, j - 1]
+            d_diag, d_up, d_left = dp[i - 1, j - 1], dp[i - 1, j], dp[i, j - 1]
+            if d_diag <= d_up and d_diag <= d_left:
+                dp[i, j] = c + d_diag
+                steps[i, j] = steps[i - 1, j - 1] + 1
+            elif d_up <= d_left:
+                dp[i, j] = c + d_up
+                steps[i, j] = steps[i - 1, j] + 1
+            else:
+                dp[i, j] = c + d_left
+                steps[i, j] = steps[i, j - 1] + 1
+    return float(1.0 - dp[t1, t2] / max(1, steps[t1, t2]))
+
+
 class WhisperMishearEngine:
     def __init__(self):
         self.lock = threading.Lock()
@@ -156,14 +204,32 @@ class WhisperMishearEngine:
             "alvanlii/whisper-small-cantonese", local_files_only=True
         ).to(self.device)
         self.model_yue.eval()
+        self.lang_ref_cache: dict[str, np.ndarray] = {}
 
         self.load_seconds = round(time.time() - t0, 2)
         print(
             f"[whisper-ll] Loaded whisper-small + whisper-small-cantonese on {self.device} "
             f"in {self.load_seconds}s ({len(WORD_CANDIDATE_GROUPS)} independent per-word groups, "
-            f"threshold=0.7/n, other_lp={OTHER_BASELINE_LP})",
+            f"strict Yue-vs-Mandarin gate, threshold=0.7/n, other_lp={OTHER_BASELINE_LP})",
             flush=True,
         )
+
+    def _encode_mid_frames_from_hidden(self, hidden_states, audio_len: int) -> np.ndarray:
+        n_frames = max(4, min(1500, int(math.ceil(audio_len / 16000.0 * 50.0))))
+        h6 = hidden_states[6][0, :n_frames, :]
+        h8 = hidden_states[8][0, :n_frames, :]
+        h = F.normalize(h6, dim=-1) * 0.6 + F.normalize(h8, dim=-1) * 0.4
+        return F.normalize(h, dim=-1).float().cpu().numpy()
+
+    def _get_lang_ref_frames(self, word: str, lang: str) -> np.ndarray:
+        key = f"{lang}:{word}"
+        if key not in self.lang_ref_cache:
+            wav_p = synth_lang_ref_wav(word, lang)
+            ref_audio, _ = load_trimmed_speech(str(wav_p))
+            in_m = self.proc_multi(ref_audio, sampling_rate=16000, return_tensors="pt").input_features.to(self.device)
+            enc_out = self.model_multi.model.encoder(in_m, output_hidden_states=True)
+            self.lang_ref_cache[key] = self._encode_mid_frames_from_hidden(enc_out.hidden_states, len(ref_audio))
+        return self.lang_ref_cache[key]
 
     def _score_batch_teacher_forcing(
         self,
@@ -268,45 +334,75 @@ class WhisperMishearEngine:
                 enc_yue = self.model_yue.model.encoder(in_yue).last_hidden_state
 
                 in_multi = self.proc_multi(audio, sampling_rate=16000, return_tensors="pt").input_features.to(self.device)
-                enc_multi = self.model_multi.model.encoder(in_multi).last_hidden_state
+                enc_multi_out = self.model_multi.model.encoder(in_multi, output_hidden_states=True)
+                enc_multi = enc_multi_out.last_hidden_state
+                user_mid_frames = self._encode_mid_frames_from_hidden(enc_multi_out.hidden_states, len(audio))
 
-                # Batched Teacher-Forcing: Cantonese Whisper (Traditional) + Multilingual Whisper (Mandarin + Cantonese)
+                # Batched Teacher-Forcing: Cantonese Whisper (Traditional) + Multilingual Whisper (Mandarin)
                 yue_scores = self._score_batch_teacher_forcing(
                     self.model_yue, self.proc_yue, enc_yue, [(to_trad(w), "yue") for w in all_words]
                 )
                 multi_zh_scores = self._score_batch_teacher_forcing(
                     self.model_multi, self.proc_multi, enc_multi, [(w, "zh") for w in all_words]
                 )
-                multi_yue_scores = self._score_batch_teacher_forcing(
-                    self.model_multi, self.proc_multi, enc_multi, [(to_trad(w), "yue") for w in all_words]
-                )
+                # Acoustic speaker-independent Yue vs Mandarin contrast for the target word
+                ref_yue_frames = self._get_lang_ref_frames(word_target, "yue")
+                ref_zh_frames = self._get_lang_ref_frames(word_target, "zh")
             elapsed = round(time.time() - t0, 3)
 
-            combined_lps = []
-            for idx in range(len(all_words)):
-                if idx == 0:
-                    lp = max(yue_scores[idx], multi_yue_scores[idx], multi_zh_scores[idx])
-                else:
-                    lp = max(multi_zh_scores[idx], yue_scores[idx] - 0.15)
+            dtw_yue = cosine_dtw_similarity(user_mid_frames, ref_yue_frames)
+            dtw_zh = cosine_dtw_similarity(user_mid_frames, ref_zh_frames)
+            dtw_yue_minus_zh = dtw_yue - dtw_zh
+
+            # STRICT Cantonese vs Mandarin separation (ZERO Mandarin leakage into target correct!):
+            #   - `correct` uses ONLY pure Cantonese Whisper (alvanlii) score `yue_scores[0]`!
+            #   - `mandarin` uses Mandarin Whisper score `multi_zh_scores[0]`, boosted when acoustic DTW
+            #     confirms Mandarin phonemes (dtw_yue_minus_zh < 0).
+            target_yue_lp = float(yue_scores[0])
+            target_zh_lp = float(multi_zh_scores[0])
+            lp_yue_minus_zh = target_yue_lp - target_zh_lp
+
+            # Mandarin detector: catches BOTH multi-char Mandarin (肠粉/叉烧包/艇仔粥/鸡骨草 via lp_yue_minus_zh)
+            # AND sneaky 2-char / accented Mandarin (via speaker-independent acoustic dtw_yue_minus_zh)!
+            strong_acoustic_mandarin = dtw_zh >= 0.84 and dtw_yue_minus_zh <= -0.012
+            is_mandarin_pronunciation = strong_acoustic_mandarin or (
+                (target_zh_lp >= OTHER_BASELINE_LP or target_yue_lp >= OTHER_BASELINE_LP)
+                and (
+                    (lp_yue_minus_zh < 0.35 and dtw_yue_minus_zh < 0.0)
+                    or (dtw_yue_minus_zh < -0.006)
+                    or (lp_yue_minus_zh < -0.15)
+                )
+            )
+
+            # Candidate log-probs for softmax: [cantonese_correct, mishear_1..k, mandarin, other_baseline]
+            # Target word strictly uses pure Cantonese yue_scores[0] (NEVER multi_zh_scores[0]!)
+            combined_lps = [target_yue_lp]
+            for idx in range(1, len(all_words)):
+                lp = max(multi_zh_scores[idx], yue_scores[idx] - 0.55)
                 combined_lps.append(lp)
 
-            # Softmax over [target, mishear_1..k, other_baseline] (n = len(all_words) + 1)
-            probs_all = softmax_scores(combined_lps + [OTHER_BASELINE_LP], temperature=SOFTMAX_TEMP)
+            # Include mandarin_lp as a competing option in softmax when Mandarin is detected
+            mandarin_lp = max(target_zh_lp + 1.2, OTHER_BASELINE_LP + 1.0) if is_mandarin_pronunciation else (target_zh_lp - 1.5)
+            probs_all = softmax_scores(combined_lps + [mandarin_lp, OTHER_BASELINE_LP], temperature=SOFTMAX_TEMP)
             target_prob = probs_all[0]
+            mishear_probs = probs_all[1:-2]
+            mandarin_prob = probs_all[-2]
             other_prob = probs_all[-1]
-            mishear_probs = probs_all[1:-1]
-            n = len(probs_all)
+            # n = target + mishears + other (keep consistent 0.7/n mishear threshold)
+            n = len(all_words) + 1
             threshold = 0.7 / n
 
             best_m_idx = max(range(len(mishears)), key=lambda i: mishear_probs[i]) if mishears else -1
             top_mishear_text = mishears[best_m_idx] if best_m_idx >= 0 else ""
             top_mishear_prob = float(mishear_probs[best_m_idx]) if best_m_idx >= 0 else 0.0
             top_mishear_lp = float(combined_lps[1 + best_m_idx]) if best_m_idx >= 0 else -20.0
-            target_lp = float(combined_lps[0])
+            target_lp = target_yue_lp
 
             # Determine winning choice cleanly
-            if other_prob >= max(target_prob, top_mishear_prob):
+            if other_prob >= max(target_prob, top_mishear_prob, mandarin_prob):
                 choice = "other"
+            elif is_mandarin_pronunciation and max(target_yue_lp, target_zh_lp) >= top_mishear_lp - 0.3:
+                choice = "mandarin"
             elif target_prob >= top_mishear_prob:
                 choice = "correct"
             else:
@@ -314,17 +410,26 @@ class WhisperMishearEngine:
 
             is_confident_correct = (
                 choice == "correct"
+                and (not is_mandarin_pronunciation)
                 and target_lp >= OTHER_BASELINE_LP
-                and (target_prob >= 0.45 or target_prob >= top_mishear_prob * 1.5)
+                and (target_prob >= 0.40 or target_prob >= top_mishear_prob * 1.5)
             )
             is_unrelated = choice == "other" or top_mishear_lp <= OTHER_BASELINE_LP
-            # Strict BUG-61/62 rule: trigger mishear ONLY when NOT confident-correct,
+            # Strict BUG-61/62 rule: trigger mishear ONLY when NOT confident-correct, NOT Mandarin target,
             # the mishear beats the unrelated baseline (top_mishear_lp > OTHER_BASELINE_LP),
             # AND top_mishear_prob > 0.7 / n!
-            threshold_met = (not is_confident_correct) and (not is_unrelated) and (top_mishear_prob > threshold)
+            threshold_met = (
+                (not is_confident_correct)
+                and (choice != "mandarin")
+                and (not is_unrelated)
+                and (top_mishear_prob > threshold)
+            )
             assigned_card_id = target_card_id if threshold_met else ""
 
-            prob_dict = {"correct": round(target_prob, 4)}
+            prob_dict = {
+                "correct": round(target_prob, 4),
+                "mandarin": round(mandarin_prob, 4),
+            }
             for i, m in enumerate(mishears):
                 prob_dict[f"mishear_{i + 1}:{m}"] = round(float(mishear_probs[i]), 4)
             prob_dict["other"] = round(other_prob, 4)
@@ -334,15 +439,22 @@ class WhisperMishearEngine:
                 "engine": "whisper-conditional-ll",
                 "device": self.device,
                 "isolated_word_mode": True,
+                "strict_cantonese_mode": True,
                 "elapsed_sec": elapsed,
                 "audio_rms": round(rms, 4),
                 "target_card_id": target_card_id,
                 "n": n,
                 "threshold": round(threshold, 4),
                 "choice": choice,
+                "is_mandarin": bool(choice == "mandarin"),
                 "correct_prob": round(target_prob, 4),
+                "mandarin_prob": round(mandarin_prob, 4),
                 "other_prob": round(other_prob, 4),
                 "target_avg_logprob": round(target_lp, 3),
+                "target_zh_logprob": round(target_zh_lp, 3),
+                "dtw_yue": round(dtw_yue, 4),
+                "dtw_zh": round(dtw_zh, 4),
+                "dtw_yue_minus_zh": round(dtw_yue_minus_zh, 4),
                 "top_mishear_variant": top_mishear_text,
                 "top_mishear_variant_desc": f"{word_target} → {top_mishear_text}" if top_mishear_text else "",
                 "top_mishear_prob": round(top_mishear_prob, 4),

@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChapterConfig, PlayerProfile } from '../types';
+import { ChapterConfig, LlmCoachFeedback, PlayerProfile } from '../types';
 import { useMicRecorder } from '../audio/mic';
 import { getNpcConfusedAudioUrl, playManagedVoiceAudio, playSfx, stopAllVoiceAudio } from '../audio/sfx';
 import { PixelIcon } from './PixelIcon';
 import { LiuAvatar } from './LiuAvatar';
 import { MishearCgCutscene } from './MishearCgCutscene';
+import { LlmCoachPopup } from './LlmCoachPopup';
 import { PauseModal } from './PauseModal';
 import { ZhihuTipCollectPill } from './ZhihuTipCollectPill';
 import { MISHEAR_CG_MAP } from '../data/mishearCgs';
@@ -388,6 +389,7 @@ export const HerbalChapter3: React.FC<Props> = ({
   const [coinBurst, setCoinBurst] = useState<{ amount: number; label: string; key: number } | null>(null);
   const [coinHudPop, setCoinHudPop] = useState(0);
   const [activeMishearCgId, setActiveMishearCgId] = useState<string | null>(null);
+  const [llmCoach, setLlmCoach] = useState<LlmCoachFeedback | null>(null);
   const [mishears, setMishears] = useState<string[]>([]);
   const seenMishearLocalRef = useRef<Set<string>>(new Set(profile.mishear_history || []));
   const eveningRewardGivenRef = useRef(false);
@@ -621,7 +623,11 @@ export const HerbalChapter3: React.FC<Props> = ({
         chapterId: 'ch3_herbal',
         targetCardId: nextHerb.cardId,
         targetWord: nextHerb.nameZh,
+        useLlmPrecision: Boolean(profile.llm_precision_mode),
       });
+      if (profile.llm_precision_mode && jev?.llm_coach?.ok) {
+        setLlmCoach(jev.llm_coach);
+      }
       // BUG-61: Strictly trigger mishear ONLY when THIS herb's independent mishear prob > 0.7 / n!
       const assignedId = jev?.ok && jev.threshold_met && jev.assigned_card_id ? jev.assigned_card_id : '';
       if (!assignedId || !MISHEAR_CG_MAP[assignedId]) return false;
@@ -792,6 +798,18 @@ export const HerbalChapter3: React.FC<Props> = ({
         window.setTimeout(() => {
           setStep('promise');
         }, 1250);
+      }
+      if (profile.llm_precision_mode && audioBlob && audioBlob.size > 0) {
+        void classifyAudioWithJev({
+          playerId: profile.player_id,
+          audioBlob,
+          chapterId: 'ch3_herbal',
+          targetCardId: matched.cardId,
+          targetWord: matched.nameZh,
+          useLlmPrecision: true,
+        }).then((j) => {
+          if (j?.llm_coach?.ok) setLlmCoach(j.llm_coach);
+        });
       }
     } else if (await runJevHerbalMishear(text)) {
       return;
@@ -1863,6 +1881,13 @@ export const HerbalChapter3: React.FC<Props> = ({
           onClose={() => setActiveMishearCgId(null)}
         />
       )}
+
+      <LlmCoachPopup
+        enabled={Boolean(profile.llm_precision_mode)}
+        coach={llmCoach}
+        lang={lang}
+        onClose={() => setLlmCoach(null)}
+      />
 
       <PauseModal
         open={paused}

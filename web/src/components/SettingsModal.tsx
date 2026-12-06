@@ -218,6 +218,42 @@ export const SettingsModal: React.FC<Props> = ({
             </button>
           </div>
 
+          {/* BUG-63: Optional Cloud LLM Precision Mode (DeepSeek Voice Coach Popup) */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 8,
+              padding: '8px 10px',
+              background: profile.llm_precision_mode ? '#ecfdf5' : '#faf5ec',
+              border: `2px solid ${profile.llm_precision_mode ? 'var(--jade-dark)' : 'var(--wood-light)'}`,
+              borderRadius: 6,
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: 900, color: 'var(--wood-dark)' }}>
+                {t(lang, '大模型提高评审精度（AI 发音点评）', 'LLM Precision Mode (AI Voice Coach)')}
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                {t(
+                  lang,
+                  '默认已启用本地严格粤普声学评审；开启后同步调用 DeepSeek 语音 API 复核，并在游戏中单独弹出「AI 发音点评」框',
+                  'Local strict Cantonese-vs-Mandarin scoring is always ON; enable to also call DeepSeek Voice API and show an AI Pronunciation Coach popup'
+                )}
+              </div>
+            </div>
+            <button
+              className={`px-btn px-btn-sm ${profile.llm_precision_mode ? 'px-btn-jade' : ''}`}
+              onClick={() => {
+                playSfx('click', profile.sfx_volume);
+                onUpdate({ llm_precision_mode: !profile.llm_precision_mode });
+              }}
+            >
+              {profile.llm_precision_mode ? t(lang, '已开启', 'ON') : t(lang, '关闭', 'OFF')}
+            </button>
+          </div>
+
           {/* Unified Per-Character Cantonese Voicebank Info & Preview */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <div>

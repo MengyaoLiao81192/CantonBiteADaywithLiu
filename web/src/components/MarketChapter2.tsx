@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChapterConfig, PlayerProfile } from '../types';
+import { ChapterConfig, LlmCoachFeedback, PlayerProfile } from '../types';
 import { useMicRecorder } from '../audio/mic';
 import { getNpcConfusedAudioUrl, playManagedVoiceAudio, playSfx, stopAllVoiceAudio } from '../audio/sfx';
 import { PixelIcon } from './PixelIcon';
 import { LiuAvatar } from './LiuAvatar';
 import { MishearCgCutscene } from './MishearCgCutscene';
+import { LlmCoachPopup } from './LlmCoachPopup';
 import { PauseModal } from './PauseModal';
 import { ZhihuTipCollectPill } from './ZhihuTipCollectPill';
 import { MISHEAR_CG_MAP } from '../data/mishearCgs';
@@ -505,6 +506,7 @@ export const MarketChapter2: React.FC<Props> = ({
   const [coinBurst, setCoinBurst] = useState<{ amount: number; label: string; key: number } | null>(null);
   const [coinHudPop, setCoinHudPop] = useState(0);
   const [activeMishearCgId, setActiveMishearCgId] = useState<string | null>(null);
+  const [llmCoach, setLlmCoach] = useState<LlmCoachFeedback | null>(null);
   const [mishears, setMishears] = useState<string[]>([]);
   const [cantoneseTalkCount, setCantoneseTalkCount] = useState(0);
   const [nonCantoneseTalkCount, setNonCantoneseTalkCount] = useState(0);
@@ -678,7 +680,11 @@ export const MarketChapter2: React.FC<Props> = ({
         chapterId: 'ch2_market',
         targetCardId: targetPhraseCardId,
         targetWord: selectedItem?.nameZh || activeStall.nameZh,
+        useLlmPrecision: Boolean(profile.llm_precision_mode),
       });
+      if (profile.llm_precision_mode && jev?.llm_coach?.ok) {
+        setLlmCoach(jev.llm_coach);
+      }
       // Strictly trigger mishear ONLY when top_mishear_prob > 0.7 / n (threshold_met === true)!
       const assignedId = jev?.ok && jev.threshold_met && jev.assigned_card_id ? jev.assigned_card_id : '';
       if (!assignedId || !MISHEAR_CG_MAP[assignedId]) return false;
@@ -993,6 +999,26 @@ export const MarketChapter2: React.FC<Props> = ({
     setStallMood(nextMood);
     if (replies.length > 0) {
       setOwnerReply(replies.join(' '));
+      if (profile.llm_precision_mode && audioBlob && audioBlob.size > 0) {
+        const targetPhraseCardId =
+          selectedItem?.id === 'scallion'
+            ? 'C2_05'
+            : selectedItem && !selectedItem.hasPriceTag && !revealedPrices[selectedItem.id]
+              ? 'C2_02'
+              : stallMood < 65
+                ? 'C2_01'
+                : 'C2_03';
+        void classifyAudioWithJev({
+          playerId: profile.player_id,
+          audioBlob,
+          chapterId: 'ch2_market',
+          targetCardId: targetPhraseCardId,
+          targetWord: selectedItem?.nameZh || activeStall.nameZh,
+          useLlmPrecision: true,
+        }).then((j) => {
+          if (j?.llm_coach?.ok) setLlmCoach(j.llm_coach);
+        });
+      }
     } else if (await runJevAudioMishear(text)) {
       return;
     } else if (selectedItem) {
@@ -2292,6 +2318,13 @@ export const MarketChapter2: React.FC<Props> = ({
           onClose={() => setActiveMishearCgId(null)}
         />
       )}
+
+      <LlmCoachPopup
+        enabled={Boolean(profile.llm_precision_mode)}
+        coach={llmCoach}
+        lang={lang}
+        onClose={() => setLlmCoach(null)}
+      />
 
       <PauseModal
         open={paused}

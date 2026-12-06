@@ -462,6 +462,13 @@
 
 ---
 
+### `BUG-63` · 默认启用本地严格粤普声学评审（拦截普通话蒙混过关）+ 设置新增「大模型提高评审精度」开关 + 开启后游戏内弹出独立「AI 粤语发音点评」云端复核框
+- **用户需求**：版本 1（本地严格粤普对抗）默认始终启用，同时在设置中新增「大模型提高评审精度」开关；开启后同步调用 DeepSeek 云端语音 API 提高评审精度，并在游戏中单独弹出一个框展示 AI 发音点评；关闭开关时绝不调用云端 API、绝不弹出该框。
+- **开发状态**：`[x]` 已修复（1. **版本 1 本地严格粤普拦截默认常驻**：升级 [whisper_mishear_server.py](file:///Users/viola/canton-bite-game/scripts/whisper_mishear_server.py) 目标词仅由纯粤语 Whisper 打分并结合声学中层 DTW `dtw_yue_minus_zh` 严格拦截普通话发音（不再让普通话蒙混过关），[voice.js](file:///Users/viola/canton-bite-game/server/routes/voice.js) 对所有带录音请求启用普通话拦截；2. **版本 2 DeepSeek 云端发音点评按需开关**：新建 [deepseekVoiceCoach.js](file:///Users/viola/canton-bite-game/server/lib/deepseekVoiceCoach.js)（对接官方 `POST /v1/tools/asr` + `POST /chat/completions`，仅读取本地 gitignored `.env` 中的 `DEEPSEEK_API_KEY`，输入/输出临时 WAV 分离防碰撞并在 `finally` 清理）；[voice.js](file:///Users/viola/canton-bite-game/server/routes/voice.js) 仅在请求携带 `use_llm_precision=true` 时调用 DeepSeek 复核并返回 `llm_coach`，未开启时恒为 `null`；3. **设置持久化开关 + 独立发音点评弹窗**：[types.ts](file:///Users/viola/canton-bite-game/web/src/types.ts)、[profile.ts](file:///Users/viola/canton-bite-game/web/src/state/profile.ts)（默认 `llm_precision_mode: false`）与 [SettingsModal.tsx](file:///Users/viola/canton-bite-game/web/src/components/SettingsModal.tsx) 新增三语开关「大模型提高评审精度（AI 发音点评）」；新建零彩色 Emoji 像素风独立浮框 [LlmCoachPopup.tsx](file:///Users/viola/canton-bite-game/web/src/components/LlmCoachPopup.tsx)（仅在 `enabled && coach?.ok` 时渲染，含判定标签、得分、云端听写、中英双语发音点评、API 耗时与关闭按钮），并完整接入 [GameplayScreen.tsx](file:///Users/viola/canton-bite-game/web/src/pages/GameplayScreen.tsx)、[MarketChapter2.tsx](file:///Users/viola/canton-bite-game/web/src/components/MarketChapter2.tsx) 与 [HerbalChapter3.tsx](file:///Users/viola/canton-bite-game/web/src/components/HerbalChapter3.tsx) 全部三关麦克风评测；4. 前端零错构建 `index-BWTvR4_Y.js`、重启 `:3001` 与 `:3002`、后端单测 **12/12 PASS**、线上实测开关关（`llm_coach=null`）vs 开关开（粤语 `92分 cantonese_pass` + 普通话 `38分 mandarin_reject` 精准拦截并带粤语声调点评）全通过、零彩色 Emoji，已推送 `feat/audio-whisper-ll`，提交 QA 验收）
+- **QA 验收状态**：`[ ]` 待 QA 独立验收
+
+---
+
 ## 三、 QA 调试 Agent 验收日志（由 Rex `agy` `gemini-4-neon-medium` 填写）
 
 > 待开发修复全部 5 项 Bug 后，由 Rex 窗口中的 `gemini-4-neon-medium` 调试 Agent 逐项执行模拟调试并在此追加验收报告。

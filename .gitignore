@@ -29,5 +29,6 @@ scripts/breeze_anchors_v2/
 server/mishear_logs/audio/
 server/mishear_logs/*.jsonl
 
-# Local experimental benchmark lab
+# Local experimental benchmark lab & Whisper reference audio cache
 lab/
+.cache_whisper_ref_audio/

@@ -4,6 +4,7 @@ import {
   ChapterConfig,
   HotEventResult,
   LiuState,
+  LlmCoachFeedback,
   MorphState,
   NpcProfile,
   PlayerProfile,
@@ -16,6 +17,7 @@ import { getNpcConfusedAudioUrl, playCardAudio, playManagedVoiceAudio, playSfx, 
 import { PixelIcon } from '../components/PixelIcon';
 import { LiuAvatar } from '../components/LiuAvatar';
 import { MishearCgCutscene } from '../components/MishearCgCutscene';
+import { LlmCoachPopup } from '../components/LlmCoachPopup';
 import { PauseModal } from '../components/PauseModal';
 import { GameplaySpotlightGuide, SpotlightStep } from '../components/GameplaySpotlightGuide';
 import { ZhihuTipCollectPill } from '../components/ZhihuTipCollectPill';
@@ -293,6 +295,8 @@ export const GameplayScreen: React.FC<Props> = ({
   // ZH-06 Hot Event guest banner
   const [hotEvent, setHotEvent] = useState<HotEventResult | null>(null);
   const [hotEventOpen, setHotEventOpen] = useState<boolean>(false);
+  // BUG-63: Standalone Cloud AI Pronunciation Coach popup (shown ONLY when Settings toggle is ON)
+  const [llmCoach, setLlmCoach] = useState<LlmCoachFeedback | null>(null);
 
   // Timer, Patience Meter, Urge, Walk-away & Retention
   const [timeLeft, setTimeLeft] = useState<number>(35);
@@ -729,6 +733,11 @@ export const GameplayScreen: React.FC<Props> = ({
   const applyEvaluation = (rawRes: VoiceEvalResult, usedCard?: CardItem) => {
     setFillerBubble(null);
     let res = rawRes;
+    if (profile.llm_precision_mode && rawRes.llm_coach?.ok) {
+      setLlmCoach(rawRes.llm_coach);
+    } else if (!profile.llm_precision_mode) {
+      setLlmCoach(null);
+    }
 
     // BUG-54: In Guangdong wet markets, shoppers call ANY stall owner 老板 / 老细 regardless of gender!
     if (chapter.chapter_id === 'ch2_market' && res.gender_greeting) {
@@ -1092,12 +1101,13 @@ export const GameplayScreen: React.FC<Props> = ({
         audioBlob: rec.audioBlob,
         spokenText: rec.spokenText,
         avgRms: rec.avgRms,
+        useLlmPrecision: Boolean(profile.llm_precision_mode),
       });
       applyEvaluation(res, targetCard);
     } finally {
       setBusy(false);
     }
-  }, [round, targetCard, stopRecording, profile.player_id, chapter.chapter_id, activeObjectId, leavingWarning]);
+  }, [round, targetCard, stopRecording, profile.player_id, profile.llm_precision_mode, chapter.chapter_id, activeObjectId, leavingWarning]);
 
   const finishSubmitRef = useRef(finishAndSubmitRecording);
   finishSubmitRef.current = finishAndSubmitRecording;
@@ -2679,6 +2689,13 @@ export const GameplayScreen: React.FC<Props> = ({
         sfxVolume={profile.sfx_volume}
         onNext={() => setSpotlightStep((cur) => (cur === 1 ? 2 : cur === 2 ? 3 : null))}
         onFinish={completeSpotlightGuide}
+      />
+
+      <LlmCoachPopup
+        enabled={Boolean(profile.llm_precision_mode)}
+        coach={llmCoach}
+        lang={lang}
+        onClose={() => setLlmCoach(null)}
       />
 
       <PauseModal

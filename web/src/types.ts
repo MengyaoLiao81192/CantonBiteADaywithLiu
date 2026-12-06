@@ -197,6 +197,20 @@ export interface ChaptersPayload {
   chapters: ChapterConfig[];
 }
 
+export interface LlmCoachFeedback {
+  ok: boolean;
+  provider: string;
+  model: string;
+  verdict: 'cantonese_pass' | 'mandarin_reject' | 'mishear' | 'other';
+  score: number;
+  is_mandarin: boolean;
+  heard_text: string;
+  matched_mishear: string | null;
+  feedback_zh: string;
+  feedback_en: string;
+  elapsed_ms: number;
+}
+
 export interface VoiceEvalResult {
   score: number;
   tier: 1 | 2 | 3;
@@ -227,6 +241,7 @@ export interface VoiceEvalResult {
     fallback_assigned?: boolean;
     cg_url?: string | null;
   } | null;
+  llm_coach?: LlmCoachFeedback | null;
   needs_rescue: boolean;
   rescue_keywords: string[];
   morph_state?: MorphState;
@@ -264,6 +279,7 @@ export interface PlayerProfile {
   role: RoleMode;
   lang: LangCode;
   fallback_mode: boolean;
+  llm_precision_mode?: boolean;
   bgm_volume: number;
   sfx_volume: number;
   voice_scheme?: VoiceScheme;

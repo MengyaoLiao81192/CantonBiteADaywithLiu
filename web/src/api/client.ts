@@ -1,4 +1,4 @@
-import { ChaptersPayload, HotEventResult, LangCode, VoiceEvalResult, ZhihuHintResult } from '../types';
+import { ChaptersPayload, HotEventResult, LangCode, LlmCoachFeedback, VoiceEvalResult, ZhihuHintResult } from '../types';
 
 export async function fetchChapters(playerId: string): Promise<ChaptersPayload> {
   const res = await fetch('/api/game/chapters', {
@@ -20,6 +20,7 @@ export async function evaluateVoice(params: {
   spokenText?: string;
   audioBlob?: Blob;
   avgRms?: number;
+  useLlmPrecision?: boolean;
 }): Promise<VoiceEvalResult> {
   const {
     playerId,
@@ -32,6 +33,7 @@ export async function evaluateVoice(params: {
     spokenText,
     audioBlob,
     avgRms,
+    useLlmPrecision,
   } = params;
 
   if (audioBlob) {
@@ -41,6 +43,7 @@ export async function evaluateVoice(params: {
     form.append('target_card_id', targetCardId);
     if (objectId) form.append('object_id', objectId);
     if (isRetention) form.append('is_retention', 'true');
+    if (useLlmPrecision) form.append('use_llm_precision', 'true');
     if (spokenText) form.append('spoken_text', spokenText);
     if (typeof avgRms === 'number') form.append('avg_rms', String(avgRms));
     form.append('audio_file', audioBlob, 'utterance.webm');
@@ -161,6 +164,7 @@ export interface JevAudioClassifyResult {
   threshold_met?: boolean;
   fallback_assigned?: boolean;
   cg_url?: string | null;
+  llm_coach?: LlmCoachFeedback | null;
 }
 
 export async function classifyAudioWithJev(params: {
@@ -169,12 +173,14 @@ export async function classifyAudioWithJev(params: {
   chapterId: string;
   targetCardId?: string;
   targetWord?: string;
+  useLlmPrecision?: boolean;
 }): Promise<JevAudioClassifyResult | null> {
   try {
     const form = new FormData();
     form.append('chapter_id', params.chapterId);
     if (params.targetCardId) form.append('target_card_id', params.targetCardId);
     if (params.targetWord) form.append('target_word', params.targetWord);
+    if (params.useLlmPrecision) form.append('use_llm_precision', 'true');
     form.append('audio_file', params.audioBlob, 'mishear.webm');
 
     const res = await fetch('/api/game/classify-audio-jev', {
