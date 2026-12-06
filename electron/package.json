@@ -1,0 +1,133 @@
+{
+  "name": "canton-bite-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《揾食广东：刘看山的一天》(Canton Bite: A Day with Liu) Desktop App",
+  "author": "Canton Bite Team",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack:dir": "electron-builder --dir",
+    "dist:mac": "electron-builder --mac dmg --arm64",
+    "dist:mac:arm64": "electron-builder --mac dmg zip --arm64",
+    "dist:mac:x64": "electron-builder --mac dmg zip --x64",
+    "dist:mac:all": "electron-builder --mac dmg zip --arm64 --x64",
+    "dist:win": "electron-builder --win nsis portable --x64",
+    "dist:win:x64": "electron-builder --win nsis portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.cantonbite.adaywithliu",
+    "productName": "揾食广东：刘看山的一天",
+    "copyright": "Copyright © 2026 Canton Bite Team",
+    "directories": {
+      "output": "../dist-electron",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../server",
+        "to": "game/server",
+        "filter": [
+          "**/*",
+          "!mishear_logs/audio/**",
+          "!mishear_logs/*.jsonl",
+          "!tests/**"
+        ]
+      },
+      {
+        "from": "../data",
+        "to": "game/data",
+        "filter": [
+          "chapters.json"
+        ]
+      },
+      {
+        "from": "../web/dist",
+        "to": "game/web/dist"
+      },
+      {
+        "from": "../node_modules",
+        "to": "game/node_modules"
+      },
+      {
+        "from": "../package.json",
+        "to": "game/package.json"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.games",
+      "icon": "assets/icon.icns",
+      "artifactName": "CantonBite-${version}-mac-${arch}.${ext}",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "《揾食广东：刘看山的一天》需要使用麦克风收听你的粤语发音并进行实时评分。"
+      },
+      "identity": null
+    },
+    "dmg": {
+      "title": "Canton Bite",
+      "icon": "assets/icon.icns"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "executableName": "CantonBite",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "CantonBite-${version}-win-${arch}-setup.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "揾食广东：刘看山的一天"
+    },
+    "portable": {
+      "artifactName": "CantonBite-${version}-win-${arch}-portable.${ext}"
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Game",
+      "artifactName": "CantonBite-${version}-linux-${arch}.${ext}",
+      "target": [
+        "AppImage"
+      ]
+    }
+  }
+}

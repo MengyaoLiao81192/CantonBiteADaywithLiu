@@ -36,3 +36,10 @@ lab/
 # Demo video raw render assets & intermediate scratch (keep final.mp4 only)
 demo-video/*
 !demo-video/final.mp4
+
+# Electron desktop build outputs & dependencies
+electron/node_modules/
+dist-electron/
+
+# Exported ONNX model binary artifacts (regenerable via `npm run export:jev-onnx`)
+exports/

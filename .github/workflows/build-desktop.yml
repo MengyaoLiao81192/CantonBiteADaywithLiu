@@ -1,0 +1,122 @@
+name: Build Desktop App (macOS Apple / macOS Intel / Windows x86)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish artifacts to a GitHub Release'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      release_tag:
+        description: 'Release tag name (used when create_release=true, e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS Apple Silicon (arm64)
+            artifact_name: canton-bite-macos-apple-arm64
+            os: macos-14
+            build_cmd: npm --prefix electron run dist:mac:arm64
+            file_pattern: |
+              dist-electron/*.dmg
+              dist-electron/*.zip
+          - label: macOS Intel (x64)
+            artifact_name: canton-bite-macos-intel-x64
+            os: macos-14
+            build_cmd: npm --prefix electron run dist:mac:x64
+            file_pattern: |
+              dist-electron/*.dmg
+              dist-electron/*.zip
+          - label: Windows x86 (x64)
+            artifact_name: canton-bite-windows-x86-x64
+            os: windows-latest
+            build_cmd: npm --prefix electron run dist:win:x64
+            file_pattern: |
+              dist-electron/*.exe
+
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install backend production dependencies
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: Build web frontend (web/dist)
+        run: |
+          npm --prefix web install --no-audit --no-fund
+          npm run build:web
+
+      - name: Install Electron builder dependencies
+        run: npm --prefix electron install --no-audit --no-fund
+
+      - name: Package ${{ matrix.label }}
+        run: ${{ matrix.build_cmd }}
+
+      - name: List packaged outputs
+        shell: bash
+        run: ls -lh dist-electron/
+
+      - name: Upload ${{ matrix.label }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.file_pattern }}
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.create_release == 'true'
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh release-assets/
+
+      - name: Create GitHub Release with all desktop installers
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+          name: "揾食广东：刘看山的一天 Desktop (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }})"
+          body: |
+            ## 《揾食广东：刘看山的一天》(Canton Bite) 桌面端安装包
+
+            - **macOS Apple Silicon (M1/M2/M3/M4)**: `CantonBite-*-mac-arm64.dmg` / `.zip`
+            - **macOS Intel**: `CantonBite-*-mac-x64.dmg` / `.zip`
+            - **Windows x86 (64-bit)**: `CantonBite-*-win-x64-setup.exe`（安装版） / `CantonBite-*-win-x64-portable.exe`（免安装便携版）
+          files: release-assets/*
+          draft: false
+          prerelease: false
