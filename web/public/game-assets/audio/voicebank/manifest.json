@@ -1,0 +1,2302 @@
+{
+  "version": 2,
+  "engine": "breeze_tts_2_mlx_4bit",
+  "total_lines": 262,
+  "characters": {
+    "npc_mama": {
+      "name_zh": "西关阿妈（陈姨）",
+      "name_en": "Xiguan Mom (Auntie Chan)",
+      "persona": "热情温柔的西关茶楼老板娘兼寄宿阿妈，说话亲切带笑意，关切又爱轻微唠叨",
+      "base_voice": "zh-HK-HiuMaanNeural",
+      "line_count": 41,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_grandpa_herb": {
+      "name_zh": "凉茶阿爷（林伯）",
+      "name_en": "Grandpa Lam (Herbalist)",
+      "persona": "守铺四十年的老中医掌柜，沉稳慈祥、语速不疾不徐，带着老广的从容与温厚",
+      "base_voice": "zh-HK-WanLungNeural",
+      "line_count": 39,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_uncle_bing": {
+      "name_zh": "早茶熟客·炳叔",
+      "name_en": "Uncle Bing (Teahouse Regular)",
+      "persona": "爱看报叹早茶的退休老顽童阿叔，声音洪亮乐呵、讲究礼仪但被夸靓仔会害羞开心",
+      "base_voice": "zh-HK-WanLungNeural",
+      "line_count": 28,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_sz_student": {
+      "name_zh": "深圳校服高中生·阿杰",
+      "name_en": "Ah Kit (Shenzhen Student)",
+      "persona": "穿蓝白深圳校服的大湾区元气少年，语速轻快活泼，带着熬夜刷题后的直爽与朝气",
+      "base_voice": "zh-HK-WanLungNeural",
+      "line_count": 17,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_auntie_fang": {
+      "name_zh": "午市蔬菜档·芳姐",
+      "name_en": "Auntie Fang (Veggie Vendor)",
+      "persona": "大嗓门爽朗热情的街市菜档阿姨，语速利落有节奏，嘴硬心软爱送葱",
+      "base_voice": "zh-HK-HiuGaaiNeural",
+      "line_count": 27,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_bro_ming": {
+      "name_zh": "猪肉烧腊档·明哥",
+      "name_en": "Bro Ming (Roast Meat Master)",
+      "persona": "香港油麻地学艺归来的干练年轻档主，干脆利落、自信潇洒、带着港式街市烟火气",
+      "base_voice": "zh-HK-WanLungNeural",
+      "line_count": 21,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_uncle_hai": {
+      "name_zh": "海鲜档·海叔",
+      "name_en": "Uncle Hai (Seafood Vendor)",
+      "persona": "豪爽热情的海鲜档老细，中气十足、吆喝感强、对游水海鲜满脸自豪",
+      "base_voice": "zh-HK-WanLungNeural",
+      "line_count": 9,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_auntie_dou": {
+      "name_zh": "豆腐档·豆姨",
+      "name_en": "Auntie Dou (Tofu Maker)",
+      "persona": "晨早石磨做豆腐的温婉手艺人，轻声细语、节奏舒缓、自带西关老街温和气场",
+      "base_voice": "zh-HK-HiuMaanNeural",
+      "line_count": 10,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_liu": {
+      "name_zh": "刘看山",
+      "name_en": "Liu Kanshan",
+      "persona": "第一次来广东寻味的可爱北极狐吉祥物，全程讲标准普通话，语气元气呆萌、充满好奇与轻微慌张感",
+      "base_voice": "zh-CN-XiaoyiNeural",
+      "line_count": 6,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_player": {
+      "name_zh": "我（翻译搭档）",
+      "name_en": "Me (Translator Partner)",
+      "persona": "细心靠谱、温和友好的年轻搭档，日常讲标准普通话，教刘看山特定粤语词汇时自然切出粤语发音",
+      "base_voice": "zh-CN-XiaoxiaoNeural",
+      "line_count": 5,
+      "engine": "breeze_tts_2_mlx_4bit"
+    },
+    "npc_granny_xia": {
+      "name_zh": "晨运霞婆",
+      "name_en": "Granny Xia (Tai Chi Regular)",
+      "persona": "住荔湾湖畔的七十岁西关太极阿婆，温暖慈祥、笑意盈盈、喜爱滚烫艇仔粥",
+      "engine": "breeze_tts_2_mlx_4bit",
+      "line_count": 12
+    },
+    "npc_hk_office": {
+      "name_zh": "湾区白领·阿琳",
+      "name_en": "Alin (GBA Commuter)",
+      "persona": "往返广港的二十七岁干练都市白领，语速明快利落，钟情现拉鲜虾肠粉",
+      "engine": "breeze_tts_2_mlx_4bit",
+      "line_count": 12
+    },
+    "npc_macao_jia": {
+      "name_zh": "澳门寻味妹·嘉嘉",
+      "name_en": "Jiajia from Macao",
+      "persona": "从澳门官也街北上打卡的二十一岁甜美活泼少女，钟爱焦香泮塘马蹄糕",
+      "engine": "breeze_tts_2_mlx_4bit",
+      "line_count": 12
+    }
+  },
+  "legacy_map": {
+    "/game-assets/audio/npc/intro_mama_0.m4a": "/game-assets/audio/voicebank/npc_mama/intro_mama_0.mp3",
+    "/game-assets/audio/npc/quote_npc_mama.m4a": "/game-assets/audio/voicebank/npc_mama/quote_npc_mama.mp3",
+    "/game-assets/audio/npc/quote_npc_grandpa_herb.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/quote_npc_grandpa_herb.mp3",
+    "/game-assets/audio/npc/quote_npc_sz_student.m4a": "/game-assets/audio/voicebank/npc_sz_student/quote_npc_sz_student.mp3",
+    "/game-assets/audio/npc/quote_npc_uncle_bing.m4a": "/game-assets/audio/voicebank/npc_uncle_bing/quote_npc_uncle_bing.mp3",
+    "/game-assets/audio/npc/quote_npc_auntie_fang.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/quote_npc_auntie_fang.mp3",
+    "/game-assets/audio/npc/quote_npc_bro_ming.m4a": "/game-assets/audio/voicebank/npc_bro_ming/quote_npc_bro_ming.mp3",
+    "/game-assets/audio/npc/story_ch1_0.m4a": "/game-assets/audio/voicebank/npc_mama/story_ch1_0.mp3",
+    "/game-assets/audio/npc/req_R1_01.m4a": "/game-assets/audio/voicebank/npc_uncle_bing/req_R1_01.mp3",
+    "/game-assets/audio/npc/req_R1_02.m4a": "/game-assets/audio/voicebank/npc_uncle_bing/req_R1_02.mp3",
+    "/game-assets/audio/npc/req_R1_03.m4a": "/game-assets/audio/voicebank/npc_uncle_bing/req_R1_03.mp3",
+    "/game-assets/audio/npc/story_ch2_0.m4a": "/game-assets/audio/voicebank/npc_mama/story_ch2_0.mp3",
+    "/game-assets/audio/npc/mama_demo_0.m4a": "/game-assets/audio/voicebank/npc_mama/mama_demo_0.mp3",
+    "/game-assets/audio/npc/mama_demo_1.m4a": "/game-assets/audio/voicebank/npc_mama/mama_demo_1.mp3",
+    "/game-assets/audio/npc/req_R2_01.m4a": "/game-assets/audio/voicebank/npc_bro_ming/req_R2_01.mp3",
+    "/game-assets/audio/npc/req_R2_02.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/req_R2_02.mp3",
+    "/game-assets/audio/npc/req_R2_03.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/req_R2_03.mp3",
+    "/game-assets/audio/npc/mom_comfort_market.m4a": "/game-assets/audio/voicebank/npc_mama/mom_comfort_market.mp3",
+    "/game-assets/audio/npc/mom_peek_scold.m4a": "/game-assets/audio/voicebank/npc_mama/mom_peek_scold.mp3",
+    "/game-assets/audio/npc/story_ch3_0.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/story_ch3_0.mp3",
+    "/game-assets/audio/npc/story_ch3_1.m4a": "/game-assets/audio/voicebank/npc_sz_student/story_ch3_1.mp3",
+    "/game-assets/audio/npc/req_R3_01.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/req_R3_01.mp3",
+    "/game-assets/audio/npc/req_R3_02.m4a": "/game-assets/audio/voicebank/npc_sz_student/req_R3_02.mp3",
+    "/game-assets/audio/npc/req_R3_03.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/req_R3_03.mp3",
+    "/game-assets/audio/npc/ch3_pulse_1.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/ch3_pulse_1.mp3",
+    "/game-assets/audio/npc/ch3_symp_1.m4a": "/game-assets/audio/voicebank/npc_sz_student/ch3_symp_1.mp3",
+    "/game-assets/audio/npc/ch3_pulse_2.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/ch3_pulse_2.mp3",
+    "/game-assets/audio/npc/ch3_symp_2.m4a": "/game-assets/audio/voicebank/npc_bro_ming/ch3_symp_2.mp3",
+    "/game-assets/audio/npc/ch3_pulse_3.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/ch3_pulse_3.mp3",
+    "/game-assets/audio/npc/ch3_symp_3.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/ch3_symp_3.mp3",
+    "/game-assets/audio/npc/filler_elder.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/filler_elder.mp3",
+    "/game-assets/audio/npc/filler_normal.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/filler_normal.mp3",
+    "/game-assets/audio/npc/urge_half.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/urge_half.mp3",
+    "/game-assets/audio/npc/walk_away.m4a": "/game-assets/audio/voicebank/npc_bro_ming/walk_away.mp3",
+    "/game-assets/audio/npc/stay_back.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/stay_back.mp3",
+    "/game-assets/audio/cards/C1_01.m4a": "/game-assets/audio/voicebank/npc_mama/card_C1_01.mp3",
+    "/game-assets/audio/cards/C1_02.m4a": "/game-assets/audio/voicebank/npc_mama/card_C1_02.mp3",
+    "/game-assets/audio/cards/C1_03.m4a": "/game-assets/audio/voicebank/npc_mama/card_C1_03.mp3",
+    "/game-assets/audio/cards/C1_04.m4a": "/game-assets/audio/voicebank/npc_uncle_bing/card_C1_04.mp3",
+    "/game-assets/audio/cards/C1_05.m4a": "/game-assets/audio/voicebank/npc_mama/card_C1_05.mp3",
+    "/game-assets/audio/cards/C2_01.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_01.mp3",
+    "/game-assets/audio/cards/C2_02.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_02.mp3",
+    "/game-assets/audio/cards/C2_03.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_03.mp3",
+    "/game-assets/audio/cards/C2_04.m4a": "/game-assets/audio/voicebank/npc_bro_ming/card_C2_04.mp3",
+    "/game-assets/audio/cards/C2_05.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_05.mp3",
+    "/game-assets/audio/cards/C3_01.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_01.mp3",
+    "/game-assets/audio/cards/C3_02.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_02.mp3",
+    "/game-assets/audio/cards/C3_03.m4a": "/game-assets/audio/voicebank/npc_sz_student/card_C3_03.mp3",
+    "/game-assets/audio/cards/C3_04.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_04.mp3",
+    "/game-assets/audio/cards/C3_05.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_05.mp3",
+    "/game-assets/audio/clips/clip_C1_01.m4a": "/game-assets/audio/voicebank/npc_uncle_bing/clip_C1_01.mp3",
+    "/game-assets/audio/clips/clip_C1_02.m4a": "/game-assets/audio/voicebank/npc_sz_student/clip_C1_02.mp3",
+    "/game-assets/audio/clips/clip_C1_03.m4a": "/game-assets/audio/voicebank/npc_mama/clip_C1_03.mp3",
+    "/game-assets/audio/clips/clip_C1_04.m4a": "/game-assets/audio/voicebank/npc_uncle_bing/clip_C1_04.mp3",
+    "/game-assets/audio/clips/clip_C1_05.m4a": "/game-assets/audio/voicebank/npc_player/clip_C1_05.mp3",
+    "/game-assets/audio/clips/clip_C2_01.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/clip_C2_01.mp3",
+    "/game-assets/audio/clips/clip_C2_02.m4a": "/game-assets/audio/voicebank/npc_mama/clip_C2_02.mp3",
+    "/game-assets/audio/clips/clip_C2_03.m4a": "/game-assets/audio/voicebank/npc_mama/clip_C2_03.mp3",
+    "/game-assets/audio/clips/clip_C2_04.m4a": "/game-assets/audio/voicebank/npc_bro_ming/clip_C2_04.mp3",
+    "/game-assets/audio/clips/clip_C2_05.m4a": "/game-assets/audio/voicebank/npc_mama/clip_C2_05.mp3",
+    "/game-assets/audio/clips/clip_C3_01.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_01.mp3",
+    "/game-assets/audio/clips/clip_C3_02.m4a": "/game-assets/audio/voicebank/npc_auntie_dou/clip_C3_02.mp3",
+    "/game-assets/audio/clips/clip_C3_03.m4a": "/game-assets/audio/voicebank/npc_sz_student/clip_C3_03.mp3",
+    "/game-assets/audio/clips/clip_C3_04.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_04.mp3",
+    "/game-assets/audio/clips/clip_C3_05.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_05.mp3",
+    "/game-assets/audio/cards/card_C1_01.m4a": "/game-assets/audio/voicebank/npc_mama/card_C1_01.mp3",
+    "/game-assets/audio/cards/card_C1_02.m4a": "/game-assets/audio/voicebank/npc_mama/card_C1_02.mp3",
+    "/game-assets/audio/cards/card_C1_03.m4a": "/game-assets/audio/voicebank/npc_mama/card_C1_03.mp3",
+    "/game-assets/audio/cards/card_C1_04.m4a": "/game-assets/audio/voicebank/npc_uncle_bing/card_C1_04.mp3",
+    "/game-assets/audio/cards/card_C1_05.m4a": "/game-assets/audio/voicebank/npc_mama/card_C1_05.mp3",
+    "/game-assets/audio/cards/card_C2_01.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_01.mp3",
+    "/game-assets/audio/cards/card_C2_02.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_02.mp3",
+    "/game-assets/audio/cards/card_C2_03.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_03.mp3",
+    "/game-assets/audio/cards/card_C2_04.m4a": "/game-assets/audio/voicebank/npc_bro_ming/card_C2_04.mp3",
+    "/game-assets/audio/cards/card_C2_05.m4a": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_05.mp3",
+    "/game-assets/audio/cards/card_C3_01.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_01.mp3",
+    "/game-assets/audio/cards/card_C3_02.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_02.mp3",
+    "/game-assets/audio/cards/card_C3_03.m4a": "/game-assets/audio/voicebank/npc_sz_student/card_C3_03.mp3",
+    "/game-assets/audio/cards/card_C3_04.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_04.mp3",
+    "/game-assets/audio/cards/card_C3_05.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_05.mp3",
+    "/game-assets/audio/cards/card_C2_18.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_18.mp3",
+    "/game-assets/audio/cards/C2_18.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_18.mp3",
+    "/game-assets/audio/cards/card_C2_19.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_19.mp3",
+    "/game-assets/audio/cards/C2_19.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_19.mp3",
+    "/game-assets/audio/cards/card_C2_20.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_20.mp3",
+    "/game-assets/audio/cards/C2_20.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_20.mp3",
+    "/game-assets/audio/cards/card_C2_21.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_21.mp3",
+    "/game-assets/audio/cards/C2_21.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_21.mp3",
+    "/game-assets/audio/cards/card_C2_22.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_22.mp3",
+    "/game-assets/audio/cards/C2_22.m4a": "/game-assets/audio/voicebank/npc_mama/card_C2_22.mp3",
+    "/game-assets/audio/cards/card_C3_11.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_11.mp3",
+    "/game-assets/audio/cards/C3_11.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_11.mp3",
+    "/game-assets/audio/cards/card_C3_12.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_12.mp3",
+    "/game-assets/audio/cards/C3_12.m4a": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_12.mp3"
+  },
+  "lines": [
+    {
+      "line_id": "intro_mama_0",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/intro_mama_0.mp3",
+      "text": "欢迎嚟到广州西关呀！我系你哋呢几日嘅寄宿阿妈，当返自己屋企就得啦！朝早一齐叹早茶，中午再去街市买餸煲老火汤！",
+      "bytes": 160749
+    },
+    {
+      "line_id": "quote_npc_mama",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/quote_npc_mama.mp3",
+      "text": "得闲饮茶呀！今晚记得返屋企饮靓汤！",
+      "bytes": 39213
+    },
+    {
+      "line_id": "quote_npc_grandpa_herb",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/quote_npc_grandpa_herb.mp3",
+      "text": "嗯……后生仔唔好成日熬夜呀，饮碗凉茶，下下火啦。",
+      "bytes": 81837
+    },
+    {
+      "line_id": "quote_npc_sz_student",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/quote_npc_sz_student.mp3",
+      "text": "呢套深圳校服又舒服又百搭！快啲畀杯菊花茶我续命先！",
+      "bytes": 73773
+    },
+    {
+      "line_id": "quote_npc_uncle_bing",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/quote_npc_uncle_bing.mp3",
+      "text": "哈哈，识做喎！饮茶最紧要系开心嘛！",
+      "bytes": 65133
+    },
+    {
+      "line_id": "quote_npc_auntie_fang",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/quote_npc_auntie_fang.mp3",
+      "text": "哎呀，叫得咁甜！芳姐搭多两棵靓葱畀你啦！",
+      "bytes": 55917
+    },
+    {
+      "line_id": "quote_npc_bro_ming",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/quote_npc_bro_ming.mp3",
+      "text": "要半肥瘦脢头肉系咪？哈哈，识食喎你！",
+      "bytes": 34029
+    },
+    {
+      "line_id": "quote_npc_uncle_hai",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/quote_npc_uncle_hai.mp3",
+      "text": "游水海鲜新鲜到跳起呀！要清蒸定滚汤，海叔帮你拣最靓嗰条！",
+      "bytes": 107181
+    },
+    {
+      "line_id": "quote_npc_auntie_dou",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/quote_npc_auntie_dou.mp3",
+      "text": "老石磨慢慢磨出嚟嘅豆腐，先至够滑够豆香㗎。",
+      "bytes": 61677
+    },
+    {
+      "line_id": "story_ch1_0",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/story_ch1_0.mp3",
+      "text": "朝早八点啦！炳叔坐喺满洲窗边等紧虾饺同叉烧包，你哋帮阿妈招呼吓老街坊吖！",
+      "bytes": 97389
+    },
+    {
+      "line_id": "ev_ch1_01",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/ev_ch1_01.mp3",
+      "text": "早茶四大天王，第一梗系十三道褶嘅虾饺啦！",
+      "bytes": 87597
+    },
+    {
+      "line_id": "ev_ch1_02",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/ev_ch1_02.mp3",
+      "text": "顶住粒橙红蟹籽嘅干蒸烧卖，先至系广式灵魂呀！",
+      "bytes": 82413
+    },
+    {
+      "line_id": "ev_ch1_03",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/ev_ch1_03.mp3",
+      "text": "刚出笼开花三瓣嘅热辣叉烧包嚟啦，趁热食呀！",
+      "bytes": 46701
+    },
+    {
+      "line_id": "ev_ch1_04",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/ev_ch1_04.mp3",
+      "text": "一盅两件叹慢板，呢啲先叫真正饮茶嘛！",
+      "bytes": 81261
+    },
+    {
+      "line_id": "ev_ch1_05",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/ev_ch1_05.mp3",
+      "text": "人哋帮手斟茶要讲「唔该」，顺手两只手指敲两下台面呀！",
+      "bytes": 77229
+    },
+    {
+      "line_id": "req_R1_01",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/req_R1_01.mp3",
+      "text": "靓仔，嚟一笼热辣辣嘅虾饺，唔该晒！",
+      "bytes": 82413
+    },
+    {
+      "line_id": "req_R1_02",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/req_R1_02.mp3",
+      "text": "仲要一笼开花叉烧包呀，配普洱最正！",
+      "bytes": 56493
+    },
+    {
+      "line_id": "req_R1_03",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/req_R1_03.mp3",
+      "text": "嚟，阿叔帮你斟杯热茶！快讲声「唔该」，再行个叩指礼啦！",
+      "bytes": 87597
+    },
+    {
+      "line_id": "story_ch2_0",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/story_ch2_0.mp3",
+      "text": "中午跟阿妈行街市啦！呢度有五十蚊，要买齐猪骨、玉米同青红萝卜煲老火汤。阿妈先示范一次点讲价！",
+      "bytes": 135981
+    },
+    {
+      "line_id": "mama_demo_0",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mama_demo_0.mp3",
+      "text": "行埋档口第一步最简单：喺广东买菜无论男女档主，一律笑住喊声「老板」或者「老细」就啱晒，佢哋即刻笑口常开！",
+      "bytes": 131949
+    },
+    {
+      "line_id": "mama_demo_1",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mama_demo_1.mp3",
+      "text": "跟住顺口问：「呢份菜几多钱呀？平啲啦，下次仲帮衬你！」临走仲可以笑住讲句「搭条葱」！",
+      "bytes": 106605
+    },
+    {
+      "line_id": "market_demo_0",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/market_demo_0.mp3",
+      "text": "先点开右上角「粤菜食谱」，睇下今晚想煮咩菜！屋企已经有蜜枣、姜丝同豉油，我哋喺肉、海鲜、豆腐、蔬菜四个档口入面拣两处去逛就够啦！",
+      "bytes": 175725
+    },
+    {
+      "line_id": "market_demo_1",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/market_demo_1.mp3",
+      "text": "买菜喊档主无论男女都可以直接叫「老板」或者「老细」！先笑住打声招呼「老细恭喜发财」，再拣中意嘅食材问「几多钱呀？」",
+      "bytes": 153837
+    },
+    {
+      "line_id": "req_R2_01",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/req_R2_01.mp3",
+      "text": "靓汤猪骨三十六蚊！买菜无论男女先叫声「老板」或者「老细」氹我开心，再讲「平啲啦」，睇吓砍唔砍到二十二蚊！",
+      "bytes": 125037
+    },
+    {
+      "line_id": "req_R2_02",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/req_R2_02.mp3",
+      "text": "新鲜玉米配青红萝卜！我呢档冇贴价签㗎，快用粤语问声「几多钱」先啦！",
+      "bytes": 77229
+    },
+    {
+      "line_id": "req_R2_03",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/req_R2_03.mp3",
+      "text": "煲汤料买齐啦！成交呢一刻顺口讲句「搭条葱」，阿姨免费塞把靓葱畀你！",
+      "bytes": 91053
+    },
+    {
+      "line_id": "mom_comfort_market",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_comfort_market.mp3",
+      "text": "唔紧要啦傻仔！第一次行广东街市买唔齐食材好正常啫，阿妈雪柜仲有腊肠同鸡蛋，今晚照样有热腾腾嘅腊味煲仔饭食，下次再跟阿妈一齐逛！",
+      "bytes": 179757
+    },
+    {
+      "line_id": "mom_peek_scold",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_peek_scold.mp3",
+      "text": "喂喂，你哋又偷睇猫纸呀？唔好成日靠小抄啦，大胆开口讲粤语，讲歪都冇人笑你㗎！",
+      "bytes": 113517
+    },
+    {
+      "line_id": "market_greet_ming",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/market_greet_ming.mp3",
+      "text": "欢迎光临明哥肉档！今日新鲜猪骨同半肥瘦猪肉馅啱晒煲汤酿菜，想睇边样随便问！",
+      "bytes": 107181
+    },
+    {
+      "line_id": "market_pitch_ming_bones",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/market_pitch_ming_bones.mp3",
+      "text": "靓扇骨三十二蚊一斤，冷水焯水煲青红萝卜汤最清甜！",
+      "bytes": 72045
+    },
+    {
+      "line_id": "market_pitch_ming_mince",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/market_pitch_ming_mince.mp3",
+      "text": "手工剁嘅半肥瘦脢头肉馅二十四蚊，买去整客家酿豆腐一流㗎！",
+      "bytes": 74349
+    },
+    {
+      "line_id": "market_pitch_ming_ribs",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/market_pitch_ming_ribs.mp3",
+      "text": "呢份精选排骨三十六蚊，豉汁蒸排骨够晒嫩滑！",
+      "bytes": 62829
+    },
+    {
+      "line_id": "market_greet_hai",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/market_greet_hai.mp3",
+      "text": "生猛海鲜刚刚落货呀！海鲈鱼、大鱼头游水咁新鲜，拣中边条开口问海叔啦！",
+      "bytes": 133677
+    },
+    {
+      "line_id": "market_pitch_hai_bass",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/market_pitch_hai_bass.mp3",
+      "text": "游水海鲈鱼三十四蚊一条，清蒸七分钟淋蒸鱼豉油，鲜到掉眉毛呀！",
+      "bytes": 89325
+    },
+    {
+      "line_id": "market_pitch_hai_head",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/market_pitch_hai_head.mp3",
+      "text": "水库大鱼头二十八蚊，配嫩豆腐滚出奶白鱼汤最正！",
+      "bytes": 73773
+    },
+    {
+      "line_id": "market_pitch_hai_shrimp",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/market_pitch_hai_shrimp.mp3",
+      "text": "活蹦乱跳基围虾三十八蚊半斤，白灼蘸蒜蓉生抽最鲜甜！",
+      "bytes": 88173
+    },
+    {
+      "line_id": "market_greet_dou",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/market_greet_dou.mp3",
+      "text": "晨早石磨现做嘅手工豆腐呀，水豆腐啱酿肉，嫩豆腐啱滚鱼汤，睇中边盒同豆姨讲声啦。",
+      "bytes": 133101
+    },
+    {
+      "line_id": "market_pitch_dou_firm",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/market_pitch_dou_firm.mp3",
+      "text": "老石磨水豆腐十二蚊一大板，实净唔散，酿猪肉煎到金黄最香。",
+      "bytes": 93933
+    },
+    {
+      "line_id": "market_pitch_dou_soft",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/market_pitch_dou_soft.mp3",
+      "text": "入口即化滑嫩豆腐十蚊，落锅配大鱼头滚汤滑捋捋㗎。",
+      "bytes": 80685
+    },
+    {
+      "line_id": "market_pitch_dou_puff",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/market_pitch_dou_puff.mp3",
+      "text": "现炸金黄豆泡十四蚊一袋，吸满汤汁一口爆汁呀。",
+      "bytes": 70317
+    },
+    {
+      "line_id": "market_greet_fang",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/market_greet_fang.mp3",
+      "text": "带露水嘅靓青菜刚刚运到呀！菜心、青红萝卜玉米、香葱样样齐，拣中边样尽管问价！",
+      "bytes": 85293
+    },
+    {
+      "line_id": "market_pitch_fang_soup",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/market_pitch_fang_soup.mp3",
+      "text": "甜玉米配青红萝卜十六蚊一份，同猪骨煲老火汤甜到入心！",
+      "bytes": 77229
+    },
+    {
+      "line_id": "market_pitch_fang_choy",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/market_pitch_fang_choy.mp3",
+      "text": "正宗增城迟菜心十二蚊，滚水白灼一分钟，清甜爽脆！",
+      "bytes": 61101
+    },
+    {
+      "line_id": "market_pitch_fang_scallion",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/market_pitch_fang_scallion.mp3",
+      "text": "靓香葱平时四蚊一把——不过你识用粤语喊句「搭条葱」，芳姐免费送你！",
+      "bytes": 90477
+    },
+    {
+      "line_id": "story_ch3_0",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/story_ch3_0.mp3",
+      "text": "下午好呀后生仔，入嚟阿爷间老字号凉茶铺帮下手啦。按街坊症状抓药，记住用声音大小控制砂锅火候喎。",
+      "bytes": 176877
+    },
+    {
+      "line_id": "story_ch3_1",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/story_ch3_1.mp3",
+      "text": "阿爷！我周末去澳门官也街食猪扒包，寻晚着住深圳校服刷题熬到三点，而家上火喉咙痛呀！",
+      "bytes": 110637
+    },
+    {
+      "line_id": "req_R3_01",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/req_R3_01.mp3",
+      "text": "隔壁街坊连熬三晚，肝火旺、口干舌燥，抓把「鸡骨草」落锅清肝下火啦。",
+      "bytes": 101997
+    },
+    {
+      "line_id": "req_R3_02",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/req_R3_02.mp3",
+      "text": "放学坐高铁返广州刷题刷到燥热眼干，廿四味太苦我唔敢饮，嚟杯温和清热嘅「菊花茶」续命啦！",
+      "bytes": 110061
+    },
+    {
+      "line_id": "req_R3_03",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/req_R3_03.mp3",
+      "text": "日落暮色到啦，砂锅滚起咯。快啲轻声指挥刘看山转「细火」慢熬，千万唔好大喊变火山喎。",
+      "bytes": 123885
+    },
+    {
+      "line_id": "ch3_pulse_1",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/ch3_pulse_1.mp3",
+      "text": "嗯……脉来端直如按琴弦、一息五至以上——典型嘅「弦数脉」！后生仔，你肝胆郁火偏旺喎。",
+      "bytes": 153261
+    },
+    {
+      "line_id": "ch3_symp_1",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/ch3_symp_1.mp3",
+      "text": "阿爷真系神呀！我连熬三晚刷题，对眼又红又干，朝早起身口苦咽干，成个人仲成日心烦急躁！",
+      "bytes": 118125
+    },
+    {
+      "line_id": "ch3_pulse_2",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/ch3_pulse_2.mp3",
+      "text": "嗯……脉象往来流利、如珠走盘兼跳动偏快——呢个系「滑数脉」。湿热内蕴、困住脾胃啦。",
+      "bytes": 147501
+    },
+    {
+      "line_id": "ch3_symp_2",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/ch3_symp_2.mp3",
+      "text": "系呀阿爷！呢两日回南天湿气重，又食多咗烧腊，搞到成身重坠困倦、胸闷冇胃口！",
+      "bytes": 104301
+    },
+    {
+      "line_id": "ch3_pulse_3",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/ch3_pulse_3.mp3",
+      "text": "指下轻取即得、势浮而数——典型嘅「浮数脉」。风热邪气袭肺，灼伤咽喉啦。",
+      "bytes": 110061
+    },
+    {
+      "line_id": "ch3_symp_3",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/ch3_symp_3.mp3",
+      "text": "讲中晒呀阿爷！我喺街市吹咗阵风又讲太多话，而家喉咙干痛声沙、口渴发热呀！",
+      "bytes": 92781
+    },
+    {
+      "line_id": "filler_elder",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/filler_elder.mp3",
+      "text": "嗯……唔急，容阿伯慢慢听真啲先……",
+      "bytes": 63981
+    },
+    {
+      "line_id": "filler_normal",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/filler_normal.mp3",
+      "text": "等阵呀，畀我谂谂你头先讲乜先……",
+      "bytes": 40365
+    },
+    {
+      "line_id": "urge_half",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/urge_half.mp3",
+      "text": "靓仔快啲啦！我仲赶住返工返学呀！",
+      "bytes": 37485
+    },
+    {
+      "line_id": "walk_away",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/walk_away.mp3",
+      "text": "唉，等咁耐，算啦我唔买啦，行先！",
+      "bytes": 39213
+    },
+    {
+      "line_id": "stay_back",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/stay_back.mp3",
+      "text": "好啦好啦，见你咁有诚意，畀多十秒你啦！",
+      "bytes": 34029
+    },
+    {
+      "line_id": "card_C1_01",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C1_01.mp3",
+      "text": "虾饺",
+      "bytes": 10989
+    },
+    {
+      "line_id": "card_C1_02",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C1_02.mp3",
+      "text": "烧卖",
+      "bytes": 7533
+    },
+    {
+      "line_id": "card_C1_03",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C1_03.mp3",
+      "text": "叉烧包",
+      "bytes": 17325
+    },
+    {
+      "line_id": "card_C1_04",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/card_C1_04.mp3",
+      "text": "饮茶",
+      "bytes": 24813
+    },
+    {
+      "line_id": "card_C1_05",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C1_05.mp3",
+      "text": "唔该",
+      "bytes": 10413
+    },
+    {
+      "line_id": "card_C2_01",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_01.mp3",
+      "text": "靓仔，靓女",
+      "bytes": 20205
+    },
+    {
+      "line_id": "card_C2_02",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_02.mp3",
+      "text": "几多钱",
+      "bytes": 13293
+    },
+    {
+      "line_id": "card_C2_03",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C2_03.mp3",
+      "text": "平啲啦",
+      "bytes": 9837
+    },
+    {
+      "line_id": "card_C2_04",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/card_C2_04.mp3",
+      "text": "叉烧饭",
+      "bytes": 10989
+    },
+    {
+      "line_id": "card_C2_05",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_05.mp3",
+      "text": "搭条葱",
+      "bytes": 15021
+    },
+    {
+      "line_id": "card_C3_01",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_01.mp3",
+      "text": "鸡骨草",
+      "bytes": 13869
+    },
+    {
+      "line_id": "card_C3_02",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_02.mp3",
+      "text": "罗汉果",
+      "bytes": 12141
+    },
+    {
+      "line_id": "card_C3_03",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/card_C3_03.mp3",
+      "text": "菊花茶",
+      "bytes": 10989
+    },
+    {
+      "line_id": "card_C3_04",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_04.mp3",
+      "text": "大火",
+      "bytes": 11565
+    },
+    {
+      "line_id": "card_C3_05",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_05.mp3",
+      "text": "细火",
+      "bytes": 11565
+    },
+    {
+      "line_id": "clip_C1_01",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/clip_C1_01.mp3",
+      "text": "老细，唔该一笼新鲜出炉嘅水晶虾饺，要趁热食先够弹牙㗎！",
+      "bytes": 98541
+    },
+    {
+      "line_id": "clip_C1_02",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/clip_C1_02.mp3",
+      "text": "阿妈，饮早茶梗系要叫返笼蟹籽干蒸烧卖，配埋壶普洱先系人生享受呀！",
+      "bytes": 88173
+    },
+    {
+      "line_id": "clip_C1_03",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/clip_C1_03.mp3",
+      "text": "呢度嘅叉烧包蒸到笑口常开，咬一啖蜜汁香到飞起，真系正！",
+      "bytes": 76077
+    },
+    {
+      "line_id": "clip_C1_04",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/clip_C1_04.mp3",
+      "text": "喂老友，好耐冇见啦，得闲饮茶呀！一盅两件慢慢倾！",
+      "bytes": 83565
+    },
+    {
+      "line_id": "clip_C2_01",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/clip_C2_01.mp3",
+      "text": "靓仔！今日啲菜新鲜到滴水呀，买返两斤返去煲汤啦靓仔！",
+      "bytes": 70893
+    },
+    {
+      "line_id": "clip_C2_02",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/clip_C2_02.mp3",
+      "text": "老板娘，呢扎菜心同埋呢块半肥瘦猪肉几多钱一斤呀？",
+      "bytes": 54189
+    },
+    {
+      "line_id": "clip_C2_03",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/clip_C2_03.mp3",
+      "text": "街坊熟客啦，平啲啦靓女！我日日都帮衬你个档口㗎！",
+      "bytes": 72045
+    },
+    {
+      "line_id": "clip_C2_04",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/clip_C2_04.mp3",
+      "text": "黯然销魂饭！一碗热辣辣嘅半肥瘦叉烧饭加只流心荷包蛋，食完真系想喊呀！",
+      "bytes": 87597
+    },
+    {
+      "line_id": "clip_C2_05",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/clip_C2_05.mp3",
+      "text": "阿姐，买咗咁多煲汤料，唔该顺手搭条葱畀我返去滚汤啦！",
+      "bytes": 73197
+    },
+    {
+      "line_id": "clip_C3_01",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_01.mp3",
+      "text": "后生仔成日捱夜写代码，湿热上火啦，快啲饮返碗鸡骨草下下火！",
+      "bytes": 122157
+    },
+    {
+      "line_id": "clip_C3_02",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/clip_C3_02.mp3",
+      "text": "拍戏讲到把声都沙晒，阿爷煲嘅罗汉果凉茶清甜润喉，一饮就舒服晒！",
+      "bytes": 105453
+    },
+    {
+      "line_id": "clip_C3_03",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/clip_C3_03.mp3",
+      "text": "怕廿四味太苦？饮杯冰镇菊花茶啦，清肝明目，熬夜救星呀！",
+      "bytes": 79533
+    },
+    {
+      "line_id": "clip_C3_04",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_04.mp3",
+      "text": "煲广东老火靓汤同凉茶，一开波梗系要用大火滚起，逼出晒药材香气！",
+      "bytes": 100845
+    },
+    {
+      "line_id": "clip_C3_05",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_05.mp3",
+      "text": "滚起之后即刻转细火慢慢熬，做人同煲汤一样，细火先熬得出真功夫！",
+      "bytes": 99117
+    },
+    {
+      "line_id": "codex_npc_mama_1",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/codex_npc_mama_1.mp3",
+      "text": "朝早四点起身蒸虾饺系辛苦啲，不过见大家食得开心，阿妈就觉得乜都抵返晒啦！",
+      "bytes": 97965
+    },
+    {
+      "line_id": "codex_npc_mama_2",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/codex_npc_mama_2.mp3",
+      "text": "后生仔唔好成日叫外卖呀，有咩烦心事，返嚟饮碗青红萝卜猪骨汤就乜都冇事㗎啦。",
+      "bytes": 101997
+    },
+    {
+      "line_id": "codex_npc_mama_3",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/codex_npc_mama_3.mp3",
+      "text": "行街市买餸最紧要识睇秤，阿妈个心算快过计算机，边个档主都呃唔到我㗎！",
+      "bytes": 105453
+    },
+    {
+      "line_id": "codex_npc_mama_4",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/codex_npc_mama_4.mp3",
+      "text": "得闲记得返嚟饮茶呀，阿妈永远留定一笼热辣辣嘅水晶虾饺畀你哋！",
+      "bytes": 81261
+    },
+    {
+      "line_id": "codex_npc_grandpa_herb_1",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/codex_npc_grandpa_herb_1.mp3",
+      "text": "守住呢个铜葫芦四十年，街坊行过望一眼，我就大概知佢昨晚有冇熬夜上火啦。",
+      "bytes": 125613
+    },
+    {
+      "line_id": "codex_npc_grandpa_herb_2",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/codex_npc_grandpa_herb_2.mp3",
+      "text": "凉茶虽然苦口，不过良药苦口利于病，一啖饮落去，成个喉咙即刻舒爽晒。",
+      "bytes": 103149
+    },
+    {
+      "line_id": "codex_npc_grandpa_herb_3",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/codex_npc_grandpa_herb_3.mp3",
+      "text": "年轻人拼搏系好事，不过身体先系本钱，唔好成日捱夜到两三点先瞓呀。",
+      "bytes": 104877
+    },
+    {
+      "line_id": "codex_npc_grandpa_herb_4",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/codex_npc_grandpa_herb_4.mp3",
+      "text": "日落前阿爷总系会温住一壶靓凉茶，等晚归嘅老街坊经过顺手饮返杯暖暖胃。",
+      "bytes": 107181
+    },
+    {
+      "line_id": "codex_npc_sz_student_1",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/codex_npc_sz_student_1.mp3",
+      "text": "边个话深圳校服土呀？又透气又耐脏，去到大学我都仲要着住佢行街㗎！",
+      "bytes": 70317
+    },
+    {
+      "line_id": "codex_npc_sz_student_2",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/codex_npc_sz_student_2.mp3",
+      "text": "放学搭高铁唔使一个钟就返到广州饮茶，大湾区呢种双城生活真系超方便！",
+      "bytes": 78957
+    },
+    {
+      "line_id": "codex_npc_sz_student_3",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/codex_npc_sz_student_3.mp3",
+      "text": "昨晚刷物理压轴题刷到凌晨两点，今日全靠阿爷杯冰糖菊花茶帮我回血续命！",
+      "bytes": 88749
+    },
+    {
+      "line_id": "codex_npc_sz_student_4",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/codex_npc_sz_student_4.mp3",
+      "text": "粤语同普通话我随时无缝切换㗎，不过同老广街坊吹水，梗系讲广东话最过瘾啦！",
+      "bytes": 92781
+    },
+    {
+      "line_id": "codex_npc_uncle_bing_1",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/codex_npc_uncle_bing_1.mp3",
+      "text": "朝早八点坐喺满洲窗边，一份报纸一壶普洱，呢种叹慢板先系西关人生最高享受！",
+      "bytes": 134253
+    },
+    {
+      "line_id": "codex_npc_uncle_bing_2",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/codex_npc_uncle_bing_2.mp3",
+      "text": "正宗水晶虾饺一定要有十三道褶，皮薄透亮唔穿底，少一道我都食得出㗎！",
+      "bytes": 92781
+    },
+    {
+      "line_id": "codex_npc_uncle_bing_3",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/codex_npc_uncle_bing_3.mp3",
+      "text": "人哋帮手斟茶记得屈起两只手指敲台面，叩指礼呢啲老广规矩，几时都唔可以丢！",
+      "bytes": 110061
+    },
+    {
+      "line_id": "codex_npc_uncle_bing_4",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/codex_npc_uncle_bing_4.mp3",
+      "text": "哎呀……叫咩靓仔啫，阿叔都退休咁多年啦！不过……算你识做，今日呢壶茶我请！",
+      "bytes": 144045
+    },
+    {
+      "line_id": "codex_npc_auntie_fang_1",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/codex_npc_auntie_fang_1.mp3",
+      "text": "我呢档青菜朝早五点刚摘落嚟仲带着露水，唔贴价签系因为——老街坊讲心唔讲金嘛！",
+      "bytes": 122733
+    },
+    {
+      "line_id": "codex_npc_auntie_fang_2",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/codex_npc_auntie_fang_2.mp3",
+      "text": "嘴甜过蜜糖嗰啲后生仔，芳姐边会收贵你呀？顺手再塞多两棵靓香葱畀你返去滚汤！",
+      "bytes": 100269
+    },
+    {
+      "line_id": "codex_npc_auntie_fang_3",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/codex_npc_auntie_fang_3.mp3",
+      "text": "买菜梗系要讲两句价先有街市烟火气㗎嘛，唔好怕丑，大声喊句芳姐平啲啦！",
+      "bytes": 84141
+    },
+    {
+      "line_id": "codex_npc_auntie_fang_4",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/codex_npc_auntie_fang_4.mp3",
+      "text": "哎呀你睇你瘦到咁，呢把菜心唔收你钱啦，返去叫阿妈煮多两碗饭食肥啲！",
+      "bytes": 81837
+    },
+    {
+      "line_id": "codex_npc_bro_ming_1",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/codex_npc_bro_ming_1.mp3",
+      "text": "当年喺油麻地学斩烧味，练到落刀干脆利落、块块厚薄一样，唔会散皮先叫合格！",
+      "bytes": 99693
+    },
+    {
+      "line_id": "codex_npc_bro_ming_2",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/codex_npc_bro_ming_2.mp3",
+      "text": "广东人放工最浪漫嘅事，就系行过烧腊档斩半斤叉烧返屋企加餸，一屋人都笑晒！",
+      "bytes": 111213
+    },
+    {
+      "line_id": "codex_npc_bro_ming_3",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/codex_npc_bro_ming_3.mp3",
+      "text": "食叉烧梗系要拣半肥瘦脢头肉，咬落去焦香带蜜汁，全瘦嗰啲边够口感呀！",
+      "bytes": 92205
+    },
+    {
+      "line_id": "codex_npc_bro_ming_4",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/codex_npc_bro_ming_4.mp3",
+      "text": "见你咁识食，今日块靓位燶边叉烧特登留畀你，再浇多两壳秘制叉烧汁！",
+      "bytes": 88749
+    },
+    {
+      "line_id": "ch3_pulse_intro_1",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/ch3_pulse_intro_1.mp3",
+      "text": "阿爷、两位后生仔，我最近唔系几舒服，伸手畀你哋把下脉先啦！",
+      "bytes": 68013
+    },
+    {
+      "line_id": "ch3_pulse_intro_2",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/ch3_pulse_intro_2.mp3",
+      "text": "阿爷、两位后生仔，我最近唔系几舒服，伸手畀你哋把下脉先啦！",
+      "bytes": 56493
+    },
+    {
+      "line_id": "ch3_pulse_intro_3",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/ch3_pulse_intro_3.mp3",
+      "text": "阿爷、两位后生仔，我最近唔系几舒服，伸手畀你哋把下脉先啦！",
+      "bytes": 68589
+    },
+    {
+      "line_id": "mishear_C1_01_0",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/mishear_C1_01_0.mp3",
+      "text": "哗——！点解蒸笼变咗一锅滚水下饺子啊？！我叫嘅系水晶虾饺，唔系东北水饺啊！",
+      "bytes": 112365
+    },
+    {
+      "line_id": "mishear_C1_02_1",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/mishear_C1_02_1.mp3",
+      "text": "停手啊阿山！呢度系西关茶楼唔系麦田，你要蒸嘅系「烧卖」唔系「收麦」啊！",
+      "bytes": 140013
+    },
+    {
+      "line_id": "mishear_C1_03_1",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/mishear_C1_03_1.mp3",
+      "text": "做咩咁隆重捧把扫把上台啊？我叫嘅系热辣辣会开花嘅「叉烧包」，唔系「擦扫把」啊！",
+      "bytes": 143469
+    },
+    {
+      "line_id": "mishear_C1_04_1",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/mishear_C1_04_1.mp3",
+      "text": "大吉利是！边个叫你鬼鬼祟祟查案啊？我哋老广朝早系嚟「饮茶」叹一盅两件㗎！",
+      "bytes": 131373
+    },
+    {
+      "line_id": "mishear_C1_05_1",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/mishear_C1_05_1.mp3",
+      "text": "哎呀热茶溅到周身都系！叫你讲「唔该」系多谢人，唔系叫你举起个「锅盖」挡茶啊！",
+      "bytes": 115245
+    },
+    {
+      "line_id": "mishear_C2_01_1",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/mishear_C2_01_1.mp3",
+      "text": "两蚊？！你叫我「两蚊」？我档口啲烧腊连条骨都唔止两蚊啦！买菜喊人无论男女叫「老板」「老细」就啱啦！",
+      "bytes": 110061
+    },
+    {
+      "line_id": "mishear_C2_02_0",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/mishear_C2_02_0.mp3",
+      "text": "救命啊！边个大喊「鸡多前」？隔离档十几只走地鸡全部扑过嚟啦！",
+      "bytes": 72045
+    },
+    {
+      "line_id": "mishear_C2_03_1",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/mishear_C2_03_1.mp3",
+      "text": "哈哈，听你一口生硬外地腔，街市价签差啲自动变游客双倍价啰！讲价要软糯啲讲「平啲啦」！",
+      "bytes": 133677
+    },
+    {
+      "line_id": "mishear_C2_04_0",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/mishear_C2_04_0.mp3",
+      "text": "喂喂喂！点解成碟靓叉烧连流心蛋都飞晒上半空啊？！叫你买「叉烧饭」，唔系叫你「插手翻」啊！",
+      "bytes": 90477
+    },
+    {
+      "line_id": "mishear_C2_05_1",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/mishear_C2_05_1.mp3",
+      "text": "阿山咪乱拍啊！我啲靓菜干干净净边有虫！买完菜讲「搭条葱」系叫我送条香葱，唔系「打条虫」啊！",
+      "bytes": 93933
+    },
+    {
+      "line_id": "mishear_C3_01_0",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/mishear_C3_01_0.mp3",
+      "text": "哗——乜嘢霓虹紫光啊？阿山你往砂锅里落咗啲咩？！我开嘅系祛湿「鸡骨草」，唔系「鸡屁股草」啊！",
+      "bytes": 118125
+    },
+    {
+      "line_id": "mishear_C3_02_0",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/mishear_C3_02_0.mp3",
+      "text": "停手啊！你抬只咁大嘅大铁锅硬塞入我个小砂锅度做咩啊？！系利咽润肺嘅「罗汉果」，唔系「罗汉锅」啊！",
+      "bytes": 152109
+    },
+    {
+      "line_id": "mishear_C3_03_0",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/mishear_C3_03_0.mp3",
+      "text": "救命啊阿爷！点解凉茶煲里会冲出一只巨型红花蟹，仲夹住阿山衣领啊？！",
+      "bytes": 67437
+    },
+    {
+      "line_id": "mishear_C3_03_2",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/mishear_C3_03_2.mp3",
+      "text": "哈哈，清肝明目系「菊花」，要食「焗花蟹」得落大排档先有㗎！",
+      "bytes": 93357
+    },
+    {
+      "line_id": "mishear_C3_04_1",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/mishear_C3_04_1.mp3",
+      "text": "阿山咪开环形灯「带货」住啦！叫你睇住「大火」煲滚药材，你一开直播连炉火都冻僵晒啰！",
+      "bytes": 134829
+    },
+    {
+      "line_id": "mishear_C3_05_0",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/mishear_C3_05_0.mp3",
+      "text": "快啲撑起把油纸伞啊！凉茶喷泉冲上天花板啦！叫你转「细火」慢熬，点解吼到变喷火火山啊？！",
+      "bytes": 165933
+    },
+    {
+      "line_id": "card_C1_06",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C1_06.mp3",
+      "text": "艇仔粥",
+      "bytes": 7533
+    },
+    {
+      "line_id": "clip_C1_06",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/clip_C1_06.mp3",
+      "text": "老细，唔该一碗滚烫嘅西关艇仔粥，要多加花生同油条，趁热捞匀食最正！",
+      "bytes": 121581
+    },
+    {
+      "line_id": "card_C1_07",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C1_07.mp3",
+      "text": "肠粉",
+      "bytes": 8685
+    },
+    {
+      "line_id": "clip_C1_07",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/clip_C1_07.mp3",
+      "text": "伙计，来一碟现拉鲜虾布拉肠粉，豉油淋多啲，滑嘟嘟一口一条停唔到口！",
+      "bytes": 101421
+    },
+    {
+      "line_id": "card_C1_08",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C1_08.mp3",
+      "text": "马蹄糕",
+      "bytes": 16749
+    },
+    {
+      "line_id": "clip_C1_08",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/clip_C1_08.mp3",
+      "text": "叹完点心梗系要叫返碟香煎马蹄糕啦，晶莹剔透又爽口弹牙，清甜唔腻！",
+      "bytes": 146349
+    },
+    {
+      "line_id": "card_C2_06",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/card_C2_06.mp3",
+      "text": "煲汤猪骨",
+      "bytes": 13293
+    },
+    {
+      "line_id": "card_C2_07",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/card_C2_07.mp3",
+      "text": "半肥瘦猪肉馅",
+      "bytes": 19629
+    },
+    {
+      "line_id": "card_C2_08",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/card_C2_08.mp3",
+      "text": "精选排骨",
+      "bytes": 12141
+    },
+    {
+      "line_id": "card_C2_09",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/card_C2_09.mp3",
+      "text": "鲜活海鲈鱼",
+      "bytes": 20781
+    },
+    {
+      "line_id": "card_C2_10",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/card_C2_10.mp3",
+      "text": "水库大鱼头",
+      "bytes": 18477
+    },
+    {
+      "line_id": "card_C2_11",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/card_C2_11.mp3",
+      "text": "鲜甜基围虾",
+      "bytes": 15021
+    },
+    {
+      "line_id": "card_C2_12",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/card_C2_12.mp3",
+      "text": "手工水豆腐",
+      "bytes": 19629
+    },
+    {
+      "line_id": "card_C2_13",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/card_C2_13.mp3",
+      "text": "滑溜嫩豆腐",
+      "bytes": 16749
+    },
+    {
+      "line_id": "card_C2_14",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/card_C2_14.mp3",
+      "text": "黄金油豆泡",
+      "bytes": 22509
+    },
+    {
+      "line_id": "card_C2_15",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_15.mp3",
+      "text": "玉米青红萝卜",
+      "bytes": 17901
+    },
+    {
+      "line_id": "card_C2_16",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_16.mp3",
+      "text": "增城迟菜心",
+      "bytes": 16173
+    },
+    {
+      "line_id": "card_C2_17",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/card_C2_17.mp3",
+      "text": "新鲜香葱",
+      "bytes": 21357
+    },
+    {
+      "line_id": "card_C3_06",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_06.mp3",
+      "text": "夏枯草",
+      "bytes": 9261
+    },
+    {
+      "line_id": "clip_C3_06",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_06.mp3",
+      "text": "熬夜肝火旺、眼红口苦？落一撮夏枯草煲夏桑菊，清肝明目最系见效！",
+      "bytes": 118701
+    },
+    {
+      "line_id": "card_C3_07",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_07.mp3",
+      "text": "桑叶",
+      "bytes": 7533
+    },
+    {
+      "line_id": "clip_C3_07",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_07.mp3",
+      "text": "霜降后采嘅老桑叶最清润，疏散风热、平肝明目，煲凉茶少佢唔得！",
+      "bytes": 104301
+    },
+    {
+      "line_id": "card_C3_08",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_08.mp3",
+      "text": "木棉花",
+      "bytes": 15021
+    },
+    {
+      "line_id": "clip_C3_08",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_08.mp3",
+      "text": "呢朵晒干嘅红木棉花系广州英雄花，回南天湿气重，用佢煲五花茶祛湿一流！",
+      "bytes": 139437
+    },
+    {
+      "line_id": "card_C3_09",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_09.mp3",
+      "text": "鸡蛋花",
+      "bytes": 13293
+    },
+    {
+      "line_id": "clip_C3_09",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_09.mp3",
+      "text": "白边黄心嘅鸡蛋花，清香又清热利湿，系岭南五花茶入面最温柔嘅一味药！",
+      "bytes": 123885
+    },
+    {
+      "line_id": "card_C3_10",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_10.mp3",
+      "text": "金银花",
+      "bytes": 13869
+    },
+    {
+      "line_id": "clip_C3_10",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/clip_C3_10.mp3",
+      "text": "喉咙干痛声沙？金银花配罗汉果一齐煲，清热解毒又利咽开音，饮完即刻润晒！",
+      "bytes": 127341
+    },
+    {
+      "line_id": "clip_C1_05",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/clip_C1_05.mp3",
+      "text": "唔该晒阿叔，帮我斟杯茶！礼多人不怪，记住叩指礼呀！",
+      "bytes": 72621
+    },
+    {
+      "line_id": "sfx_liu_happy",
+      "character": "npc_liu",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_liu/sfx_liu_happy.mp3",
+      "text": "诶嘿嘿！",
+      "bytes": 12717
+    },
+    {
+      "line_id": "sfx_liu_huh",
+      "character": "npc_liu",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_liu/sfx_liu_huh.mp3",
+      "text": "咦？！",
+      "bytes": 4077
+    },
+    {
+      "line_id": "sfx_liu_panic",
+      "character": "npc_liu",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_liu/sfx_liu_panic.mp3",
+      "text": "哇啊！",
+      "bytes": 8685
+    },
+    {
+      "line_id": "sfx_liu_unsure",
+      "character": "npc_liu",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_liu/sfx_liu_unsure.mp3",
+      "text": "唔……诶？",
+      "bytes": 22509
+    },
+    {
+      "line_id": "sfx_liu_playful",
+      "character": "npc_liu",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_liu/sfx_liu_playful.mp3",
+      "text": "嘿嘿！",
+      "bytes": 6957
+    },
+    {
+      "line_id": "sfx_liu_awkward",
+      "character": "npc_liu",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_liu/sfx_liu_awkward.mp3",
+      "text": "哎呀……",
+      "bytes": 8685
+    },
+    {
+      "line_id": "codex_npc_cousin_hao_1",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/codex_npc_cousin_hao_1.mp3",
+      "text": "表哥阿豪在此！无论饮早茶定行街市，最紧要食得开心、唱得尽兴，有空记得call表哥去唱K！",
+      "bytes": 104301
+    },
+    {
+      "line_id": "codex_npc_cousin_hao_2",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/codex_npc_cousin_hao_2.mp3",
+      "text": "广东好食好玩嘅地方多到数唔晒，潮汕牛肉、中山乳鸽、顺德双皮奶，跟住表哥走保证唔踩雷！",
+      "bytes": 115245
+    },
+    {
+      "line_id": "codex_npc_cousin_hao_3",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/codex_npc_cousin_hao_3.mp3",
+      "text": "喺广东见到熟人第一句永远系「食咗饭未呀」，呢句唔止问肚饿，仲系最实在嘅关心！",
+      "bytes": 89901
+    },
+    {
+      "line_id": "codex_npc_cousin_hao_4",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/codex_npc_cousin_hao_4.mp3",
+      "text": "步步高配摇滚电吉他，月光光全场大合唱——传统广东旋律玩起KTV一样燃爆全场！",
+      "bytes": 112941
+    },
+    {
+      "line_id": "ktv_greet_yue",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_greet_yue.mp3",
+      "text": "喂！表弟、阿山！凉茶铺收档啦？辛苦晒！食咗饭未呀？",
+      "bytes": 61101
+    },
+    {
+      "line_id": "ktv_invite_yue",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_invite_yue.mp3",
+      "text": "今晚唔准咁早返去瞓呀！表哥包咗西关复古KTV包厢，带你哋飙返首摇滚版广东经典串烧，步步高、彩云追月同月光光，开麦跟住伴奏一齐唱啦！",
+      "bytes": 189549
+    },
+    {
+      "line_id": "feast_intro",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/feast_intro.mp3",
+      "text": "哈哈！老远就闻到阿妈屋企阵老火汤香啦！听说你哋今日喺街市扫晒五道广府拿手菜，表哥点可以唔嚟痴餐呀！",
+      "bytes": 114669
+    },
+    {
+      "line_id": "feast_ask",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/feast_ask.mp3",
+      "text": "哗，成张西关大圆台摆到满满当当！你哋喺广州玩得开唔开心呀？听表哥讲，既然嚟到广东，唔好急住走，多住几日跟表哥周边去揾食先至抵呀！",
+      "bytes": 165933
+    },
+    {
+      "line_id": "travel_chaoshan",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/travel_chaoshan.mp3",
+      "text": "第一站必去潮州古城行广济桥！夜晚睇完灯光秀，即刻冲去打边炉食潮汕鲜切牛肉火锅——吊龙、匙柄、手打牛丸蘸沙茶酱，鲜到眉毛都跳起！",
+      "bytes": 209133
+    },
+    {
+      "line_id": "travel_zhongshan",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/travel_zhongshan.mp3",
+      "text": "第二站去中山孙文西路行南洋骑楼老街，一定要手撕一只刚出炉嘅石岐红烧乳鸽！玻璃脆皮一口爆汁，连骨头都香到吮手指！",
+      "bytes": 137709
+    },
+    {
+      "line_id": "travel_shunde",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/travel_shunde.mp3",
+      "text": "再去顺德清晖园逛岭南名园！世界美食之都唔系浪得虚名，行完园饮碗双皮奶、捞碟晶莹顺德鱼生同毋米粥，老广都羡慕死你！",
+      "bytes": 149229
+    },
+    {
+      "line_id": "travel_kaiping",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/travel_kaiping.mp3",
+      "text": "仲有江门开平碉楼同佛山祖庙！睇完中西合璧嘅金色稻田碉楼，再煲一窝焦香金黄嘅开平瓦煲黄鳝饭，呢趟广东先叫真系圆梦！",
+      "bytes": 144045
+    },
+    {
+      "line_id": "urge_half",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/urge_half.mp3",
+      "text": "靓仔快啲手啦，阿叔壶茶都快饮干喇！",
+      "bytes": 62253
+    },
+    {
+      "line_id": "walk_away",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/walk_away.mp3",
+      "text": "唉，等咗咁耐都未上笼，阿叔去隔篱台算啦！",
+      "bytes": 72045
+    },
+    {
+      "line_id": "stay_back",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/stay_back.mp3",
+      "text": "好啦好啦，见你咁有心，阿叔再坐多阵等你啦！",
+      "bytes": 70893
+    },
+    {
+      "line_id": "filler",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/filler.mp3",
+      "text": "嗯……唔急，等阿叔听真啲你讲咩先……",
+      "bytes": 61677
+    },
+    {
+      "line_id": "thanks",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/thanks.mp3",
+      "text": "唔该晒靓仔！热辣辣够晒新鲜，真系正！",
+      "bytes": 65709
+    },
+    {
+      "line_id": "thanks_tea",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/thanks_tea.mp3",
+      "text": "哈哈，唔使客气！咁有礼貌，真系识做！",
+      "bytes": 50157
+    },
+    {
+      "line_id": "req_R1_04",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/req_R1_04.mp3",
+      "text": "靓仔早安！阿婆打完太极肚饿啦，唔该嚟一碗滚烫嘅西关艇仔粥，多花生脆油条！",
+      "bytes": 114093
+    },
+    {
+      "line_id": "codex_npc_granny_xia_1",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/codex_npc_granny_xia_1.mp3",
+      "text": "朝早六点去荔湾湖公园打完太极，坐低饮啖热茶食碗艇仔粥，成日都精神爽利！",
+      "bytes": 110061
+    },
+    {
+      "line_id": "codex_npc_granny_xia_2",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/codex_npc_granny_xia_2.mp3",
+      "text": "后生仔记得呀，正宗艇仔粥要趁滚烫捞匀油条同花生，又脆又绵先至系西关老味道！",
+      "bytes": 150381
+    },
+    {
+      "line_id": "codex_npc_granny_xia_3",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/codex_npc_granny_xia_3.mp3",
+      "text": "睇你同只小白狐狸咁乖仔，阿婆下次带埋手织平安结落茶楼送畀你哋！",
+      "bytes": 101997
+    },
+    {
+      "line_id": "codex_npc_granny_xia_4",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/codex_npc_granny_xia_4.mp3",
+      "text": "西关早茶唔系赶时间食饱就算，系老街坊倾下计、叹下生活嘅好时光呀！",
+      "bytes": 148653
+    },
+    {
+      "line_id": "urge_half",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/urge_half.mp3",
+      "text": "靓仔快少少呀，阿婆打完太极肚仔咕咕叫啦！",
+      "bytes": 69741
+    },
+    {
+      "line_id": "walk_away",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/walk_away.mp3",
+      "text": "唉，等咁耐碗粥都未到，阿婆行去第二间食算啦！",
+      "bytes": 70317
+    },
+    {
+      "line_id": "stay_back",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/stay_back.mp3",
+      "text": "好啦好啦乖仔，阿婆坐低再等你一阵啦！",
+      "bytes": 61677
+    },
+    {
+      "line_id": "filler",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/filler.mp3",
+      "text": "嗯……后生仔讲慢啲，等阿婆听清楚先……",
+      "bytes": 65709
+    },
+    {
+      "line_id": "thanks",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/thanks.mp3",
+      "text": "唔该晒阿山同靓仔！碗艇仔粥热腾腾又绵滑，真系正！",
+      "bytes": 85869
+    },
+    {
+      "line_id": "req_R1_05",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/req_R1_05.mp3",
+      "text": "唔该晒！赶住搭早班高铁呀，快手嚟一碟现拉鲜虾肠粉，甜豉油淋多两壳！",
+      "bytes": 82413
+    },
+    {
+      "line_id": "codex_npc_hk_office_1",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/codex_npc_hk_office_1.mp3",
+      "text": "朝早喺广州食完鲜虾布拉肠粉，搭四十分钟高铁返香港返工，大湾区双城通勤真系超爽！",
+      "bytes": 96813
+    },
+    {
+      "line_id": "codex_npc_hk_office_2",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/codex_npc_hk_office_2.mp3",
+      "text": "检验一碟布拉肠粉合唔合格，睇佢透唔透光、够唔够滑，同埋嗰勺秘制甜豉油够唔够香！",
+      "bytes": 82989
+    },
+    {
+      "line_id": "codex_npc_hk_office_3",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/codex_npc_hk_office_3.mp3",
+      "text": "返工再忙都要对自己好啲，一碟鲜虾肠配杯港式冻奶茶，成个上午即刻满血复活！",
+      "bytes": 82989
+    },
+    {
+      "line_id": "codex_npc_hk_office_4",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/codex_npc_hk_office_4.mp3",
+      "text": "阿山记粤语好快上手喎！下次嚟中环搵我，我请你饮正宗丝袜奶茶配菠萝油！",
+      "bytes": 76077
+    },
+    {
+      "line_id": "urge_half",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/urge_half.mp3",
+      "text": "唔该快啲手呀！我仲赶住搭早班高铁返香港㗎！",
+      "bytes": 48429
+    },
+    {
+      "line_id": "walk_away",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/walk_away.mp3",
+      "text": "唉唔得啦，再等真系赶唔切班车，我走先啦！",
+      "bytes": 42669
+    },
+    {
+      "line_id": "stay_back",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/stay_back.mp3",
+      "text": "好啦好啦，见你咁落力，畀多十秒你快手上碟！",
+      "bytes": 51885
+    },
+    {
+      "line_id": "filler",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/filler.mp3",
+      "text": "等阵，我听下你头先讲边款肠粉先……",
+      "bytes": 36909
+    },
+    {
+      "line_id": "thanks",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/thanks.mp3",
+      "text": "唔该晒你哋！碟鲜虾肠粉滑嘟嘟又弹牙，赶高铁充满电啦！",
+      "bytes": 72621
+    },
+    {
+      "line_id": "req_R1_06",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/req_R1_06.mp3",
+      "text": "你好呀！我专登从澳门过嚟揾食㗎，想试一碟煎到金黄焦香嘅泮塘马蹄糕，唔该！",
+      "bytes": 114093
+    },
+    {
+      "line_id": "codex_npc_macao_jia_1",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/codex_npc_macao_jia_1.mp3",
+      "text": "我由澳门官也街过嚟广州西关打卡美食㗎！呢碟焦香泮塘马蹄糕晶莹剔透，影相超靓！",
+      "bytes": 110061
+    },
+    {
+      "line_id": "codex_npc_macao_jia_2",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/codex_npc_macao_jia_2.mp3",
+      "text": "马蹄糕最讲究折而不裂、爽口弹牙，煎到两面微黄，每一啖都咬到脆卜卜嘅马蹄粒！",
+      "bytes": 111789
+    },
+    {
+      "line_id": "codex_npc_macao_jia_3",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/codex_npc_macao_jia_3.mp3",
+      "text": "澳门同广州一样都系讲粤语嘅美食天堂，下次换你哋过嚟澳门，我带你食猪扒包同杏仁饼！",
+      "bytes": 104877
+    },
+    {
+      "line_id": "codex_npc_macao_jia_4",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/codex_npc_macao_jia_4.mp3",
+      "text": "咔嚓！同刘看山喺满洲窗前面合张影，呢趟粤港澳早茶之旅真系满分治愈！",
+      "bytes": 91053
+    },
+    {
+      "line_id": "urge_half",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/urge_half.mp3",
+      "text": "唔该快啲呀！我仲想去影满洲窗打卡㗎！",
+      "bytes": 46701
+    },
+    {
+      "line_id": "walk_away",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/walk_away.mp3",
+      "text": "唉等咗咁耐都未有得食，我去下一间老字号打卡先啦！",
+      "bytes": 59949
+    },
+    {
+      "line_id": "stay_back",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/stay_back.mp3",
+      "text": "好呀好呀！我收埋部相机，再等你一下啦！",
+      "bytes": 47853
+    },
+    {
+      "line_id": "filler",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/filler.mp3",
+      "text": "咦，等我听清楚你头先讲乜先呀……",
+      "bytes": 46701
+    },
+    {
+      "line_id": "thanks",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/thanks.mp3",
+      "text": "唔该晒！呢碟马蹄糕清甜又爽脆，真系好好味呀！",
+      "bytes": 60525
+    },
+    {
+      "line_id": "ktv_sing_1",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_sing_1.mp3",
+      "text": "朝早叹早茶虾饺热辣辣，满洲窗光影照满西关街！",
+      "bytes": 241965
+    },
+    {
+      "line_id": "ktv_sing_2",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_sing_2.mp3",
+      "text": "行街市喊句靓仔平啲啦，买齐靓餸今晚齐齐加菜！",
+      "bytes": 161325
+    },
+    {
+      "line_id": "ktv_sing_3",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_sing_3.mp3",
+      "text": "步步高声笑哈哈，湾区揾食最开心！",
+      "bytes": 91629
+    },
+    {
+      "line_id": "ktv_sing_4",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_sing_4.mp3",
+      "text": "夕阳照落凉茶铺，砂锅慢火细熬回甘苦中带甜，",
+      "bytes": 171117
+    },
+    {
+      "line_id": "ktv_sing_5",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_sing_5.mp3",
+      "text": "一句食咗饭未呀，系最暖心嘅牵挂，能食能笑最开心！",
+      "bytes": 186093
+    },
+    {
+      "line_id": "ktv_sing_6",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_sing_6.mp3",
+      "text": "月光光照地堂，虾饺烧卖牛肉锅齐齐香！",
+      "bytes": 229293
+    },
+    {
+      "line_id": "ktv_sing_7",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_sing_7.mp3",
+      "text": "唔怕讲错空耳笑翻天，广府街坊永远当你一家人！",
+      "bytes": 162477
+    },
+    {
+      "line_id": "ktv_sing_8",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_sing_8.mp3",
+      "text": "举高双手大声唱，有缘再返广东叹早茶！",
+      "bytes": 100269
+    },
+    {
+      "line_id": "card_C2_18",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C2_18.mp3",
+      "text": "青红萝卜玉米猪骨汤",
+      "bytes": 48429
+    },
+    {
+      "line_id": "card_C2_19",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C2_19.mp3",
+      "text": "清蒸海鲈鱼",
+      "bytes": 23085
+    },
+    {
+      "line_id": "card_C2_20",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C2_20.mp3",
+      "text": "客家酿豆腐",
+      "bytes": 21933
+    },
+    {
+      "line_id": "card_C2_21",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C2_21.mp3",
+      "text": "奶白鱼头豆腐汤",
+      "bytes": 34605
+    },
+    {
+      "line_id": "card_C2_22",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/card_C2_22.mp3",
+      "text": "白灼广东菜心",
+      "bytes": 21357
+    },
+    {
+      "line_id": "card_C3_11",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_11.mp3",
+      "text": "湿气重",
+      "bytes": 15597
+    },
+    {
+      "line_id": "card_C3_12",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_12.mp3",
+      "text": "上火，热气",
+      "bytes": 28269
+    },
+    {
+      "line_id": "chat_changfen",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/chat_changfen.mp3",
+      "text": "看山兄！早茶点少得现拉鲜虾肠粉呀？趁热淋上秘制甜豉油，隔篱台都闻到香！",
+      "bytes": 92781
+    },
+    {
+      "line_id": "mom_rescue_R1_01",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_rescue_R1_01.mp3",
+      "text": "炳叔唔好意思呀，阿妈帮手落单！热辣辣水晶虾饺即刻上台！",
+      "bytes": 76077
+    },
+    {
+      "line_id": "mom_rescue_R1_02",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_rescue_R1_02.mp3",
+      "text": "炳叔唔使急，阿妈嚟啦！一笼开花叉烧包马上送到！",
+      "bytes": 68013
+    },
+    {
+      "line_id": "mom_rescue_R1_03",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_rescue_R1_03.mp3",
+      "text": "哈哈唔该晒炳叔斟茶！阿妈教佢行返个叩指礼先！",
+      "bytes": 64557
+    },
+    {
+      "line_id": "mom_rescue_R1_04",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_rescue_R1_04.mp3",
+      "text": "霞婆久等啦，阿妈即刻端碗滚烫西关艇仔粥畀你，多花生脆油条！",
+      "bytes": 78381
+    },
+    {
+      "line_id": "mom_rescue_R1_05",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_rescue_R1_05.mp3",
+      "text": "阿琳唔好急，阿妈快手帮你上一碟现拉鲜虾肠粉，甜豉油淋足两壳！",
+      "bytes": 84141
+    },
+    {
+      "line_id": "mom_rescue_R1_06",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_rescue_R1_06.mp3",
+      "text": "嘉嘉久等啦，阿妈即刻上一碟煎到金黄焦香嘅泮塘马蹄糕！",
+      "bytes": 64557
+    },
+    {
+      "line_id": "mom_rescue_generic",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/mom_rescue_generic.mp3",
+      "text": "各位街坊唔好意思呀，阿妈帮手招呼！你要嘅嘢即刻准备好！",
+      "bytes": 72621
+    },
+    {
+      "line_id": "confused_npc_mama",
+      "character": "npc_mama",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_mama/confused_npc_mama.mp3",
+      "text": "嗯？傻仔，你啱啱讲咩呀？阿妈冇听明白，慢慢再讲多次啦。",
+      "bytes": 69165
+    },
+    {
+      "line_id": "confused_npc_grandpa_herb",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/confused_npc_grandpa_herb.mp3",
+      "text": "嗯？后生仔，你啱啱讲咩呀？阿爷年纪大冇听明白，再讲慢啲啦。",
+      "bytes": 74925
+    },
+    {
+      "line_id": "confused_npc_uncle_bing",
+      "character": "npc_uncle_bing",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_bing/confused_npc_uncle_bing.mp3",
+      "text": "嗯？靓仔，你啱啱讲咩呀？阿叔冇听明白喎，再讲一次啦。",
+      "bytes": 85869
+    },
+    {
+      "line_id": "confused_npc_auntie_fang",
+      "character": "npc_auntie_fang",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_fang/confused_npc_auntie_fang.mp3",
+      "text": "嗯？靓仔，街市咁嘈你啱啱讲咩呀？芳姐冇听明白喎。",
+      "bytes": 57069
+    },
+    {
+      "line_id": "confused_npc_bro_ming",
+      "character": "npc_bro_ming",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_bro_ming/confused_npc_bro_ming.mp3",
+      "text": "嗯？靓仔，你啱啱讲咩呀？明哥冇听明白，再讲清楚啲啦。",
+      "bytes": 58797
+    },
+    {
+      "line_id": "confused_npc_auntie_dou",
+      "character": "npc_auntie_dou",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_auntie_dou/confused_npc_auntie_dou.mp3",
+      "text": "嗯？后生仔，你啱啱讲咩呀？豆姨冇听明白，唔使急慢慢讲。",
+      "bytes": 73197
+    },
+    {
+      "line_id": "confused_npc_uncle_hai",
+      "character": "npc_uncle_hai",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_uncle_hai/confused_npc_uncle_hai.mp3",
+      "text": "嗯？靓仔，水泵咁响你啱啱讲咩呀？海叔冇听明白，大声啲再讲多次。",
+      "bytes": 97389
+    },
+    {
+      "line_id": "confused_npc_sz_student",
+      "character": "npc_sz_student",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_sz_student/confused_npc_sz_student.mp3",
+      "text": "嗯？靓仔，你啱啱讲咩呀？我冇听明白喎，再讲一次得唔得。",
+      "bytes": 59373
+    },
+    {
+      "line_id": "confused_npc_granny_xia",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/confused_npc_granny_xia.mp3",
+      "text": "嗯？乖孙，你啱啱讲咩呀？阿婆冇听明白，大声啲再讲多次啦。",
+      "bytes": 131373
+    },
+    {
+      "line_id": "confused_npc_hk_office",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/confused_npc_hk_office.mp3",
+      "text": "嗯？靓仔，你啱啱讲咩呀？我冇听明白喎，麻烦再讲一次。",
+      "bytes": 61677
+    },
+    {
+      "line_id": "confused_npc_macao_jia",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/confused_npc_macao_jia.mp3",
+      "text": "嗯？靓仔，你啱啱讲咩呀？我冇听明白呀，再讲一次好唔好。",
+      "bytes": 76077
+    },
+    {
+      "line_id": "confused_npc_cousin_hao",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/confused_npc_cousin_hao.mp3",
+      "text": "嗯？靓仔，你啱啱讲咩呀？表哥冇听明白喎，再讲一次啦。",
+      "bytes": 62829
+    },
+    {
+      "line_id": "sfx_player_reassure",
+      "character": "npc_player",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_player/sfx_player_reassure.mp3",
+      "text": "[笑] 嗯哼~",
+      "bytes": 58797
+    },
+    {
+      "line_id": "sfx_player_guide",
+      "character": "npc_player",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_player/sfx_player_guide.mp3",
+      "text": "嘿！嗯~",
+      "bytes": 4077
+    },
+    {
+      "line_id": "sfx_player_tip",
+      "character": "npc_player",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_player/sfx_player_tip.mp3",
+      "text": "啊哈！哦~",
+      "bytes": 55917
+    },
+    {
+      "line_id": "sfx_player_wait",
+      "character": "npc_player",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_player/sfx_player_wait.mp3",
+      "text": "诶诶诶！",
+      "bytes": 24237
+    },
+    {
+      "line_id": "sfx_player_nope",
+      "character": "npc_player",
+      "lang": "sfx",
+      "url": "/game-assets/audio/voicebank/npc_player/sfx_player_nope.mp3",
+      "text": "哎呀……哈哈！",
+      "bytes": 32301
+    },
+    {
+      "line_id": "ktv_encourage_yue",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_encourage_yue.mp3",
+      "text": "哎呀！听说阿山唔识讲粤语？唔理三七二十一啦，嚟到广东唱K最紧要大胆唱！唱错、空耳都完全冇所谓，表哥陪你笑住唱先至够开心！",
+      "bytes": 173421
+    },
+    {
+      "line_id": "ktv_invite_ygg_yue",
+      "character": "npc_cousin_hao",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_cousin_hao/ktv_invite_ygg_yue.mp3",
+      "text": "今晚唔准咁早返去瞓呀！表哥包咗西关复古KTV包厢，带你哋唱首最暖心嘅广东原歌谣月光光，跟唱、合唱、独唱定纯听表哥唱都随你拣！",
+      "bytes": 163629
+    },
+    {
+      "line_id": "mishear_C1_06_1",
+      "character": "npc_granny_xia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_granny_xia/mishear_C1_06_1.mp3",
+      "text": "哎哟乖孙快啲放落嚟！阿婆叫嘅系荔湾「艇仔粥」，唔系杂技表演「停在竹」呀哈哈！",
+      "bytes": 149805
+    },
+    {
+      "line_id": "mishear_C1_07_1",
+      "character": "npc_hk_office",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_hk_office/mishear_C1_07_1.mp3",
+      "text": "哗！条粉长过我张办公台啦！我系想食滑嘟嘟嘅布拉「肠粉」，唔系装修「墙粉」啊！",
+      "bytes": 71469
+    },
+    {
+      "line_id": "mishear_C1_08_1",
+      "character": "npc_macao_jia",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_macao_jia/mishear_C1_08_1.mp3",
+      "text": "哈哈快啲影低佢！我系要香煎泮塘「马蹄糕」，点解变咗杂技「马踢高」㗎！",
+      "bytes": 95085
+    },
+    {
+      "line_id": "mishear_C3_06_1",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/mishear_C3_06_1.mp3",
+      "text": "哈哈哈，边有吓哭草呀！清肝明目嘅系夏桑菊里头味「夏枯草」，仲唔快啲安抚吓佢？",
+      "bytes": 115821
+    },
+    {
+      "line_id": "mishear_C3_08_1",
+      "character": "npc_grandpa_herb",
+      "lang": "yue",
+      "url": "/game-assets/audio/voicebank/npc_grandpa_herb/mishear_C3_08_1.mp3",
+      "text": "停手停手啊！枕头芯唔食得㗎！台面嗰堆红当当嘅广州英雄花先系祛湿「木棉花」啊！",
+      "bytes": 130221
+    }
+  ]
+}

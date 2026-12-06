@@ -1,0 +1,15 @@
+# Python dependencies for the local Qwen-Audio-3.1-Jev-Tiny audio decision sidecar
+# Requires Python >= 3.10 and ffmpeg on PATH.
+torch>=2.5.0
+torchaudio>=2.5.0
+transformers>=5.3.0
+huggingface_hub>=0.36,<2
+safetensors>=0.7.0
+soundfile>=0.13.1
+numpy>=1.26.4
+einops>=0.8.1
+PyYAML>=6.0.3
+regex>=2024.11.6
+tqdm>=4.67.1
+packaging>=24.2
+psutil>=7.0.0

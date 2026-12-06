@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "files": {
+    "Runtime/FunASR/Acknowledge.md": {
+      "published_sha256": "845bdcd5b6871b4c2d91d97226df7294ef1a687d9a1dc131e959c9f811f4d747",
+      "source_sha256": "845bdcd5b6871b4c2d91d97226df7294ef1a687d9a1dc131e959c9f811f4d747"
+    },
+    "Runtime/FunASR/LICENSE": {
+      "published_sha256": "f382b62dcc61fc566b9215b1e3b604b539bfd96ed52ae1eeff5090f6dc176057"
+    },
+    "Runtime/FunASR/funasr/__init__.py": {
+      "published_sha256": "0027602801f2c4bc62852974e725da487ee85b691fc7b6aee1604a48b222993b",
+      "source_sha256": "5100f1a66ff410f096ba0f42bc446f41a79c2de241c061aa4d00e8f3b427b97e"
+    },
+    "Runtime/FunASR/funasr/frontends/__init__.py": {
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Runtime/FunASR/funasr/frontends/whisper_frontend.py": {
+      "published_sha256": "631b5daeed600d2a16d01b8a21c656f391d69ced18ea37533f629ad0b1a4c89d",
+      "source_sha256": "59be43b301d11645444c9702e6207dce08319826762efb3986787f504c3dc04b"
+    },
+    "Runtime/FunASR/funasr/models/__init__.py": {
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Runtime/FunASR/funasr/models/sense_voice/__init__.py": {
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Runtime/FunASR/funasr/models/sense_voice/whisper_lib/LICENSE": {
+      "published_sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+    },
+    "Runtime/FunASR/funasr/models/sense_voice/whisper_lib/__init__.py": {
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Runtime/FunASR/funasr/models/sense_voice/whisper_lib/audio.py": {
+      "published_sha256": "b45093d5211a5f64c5e18e0c619673274db13fe7f202b38c9f6a4bc8a1b48c94",
+      "source_sha256": "c399468004dc8693d68f667f0f631a08bef7c27b78b95c5f3640b5448ef2d623"
+    },
+    "Runtime/FunASR/funasr/utils/__init__.py": {
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Runtime/FunASR/funasr/utils/load_utils.py": {
+      "published_sha256": "eb7898e5a87c267ddffd25d99c28de65bf95264b3c9f097e63394f723e3d6d6a",
+      "source_sha256": "7d4db64f0745564ed51a537aaccc2d51557184a3fdd51d41abf6c59d1c7b3234"
+    }
+  }
+}

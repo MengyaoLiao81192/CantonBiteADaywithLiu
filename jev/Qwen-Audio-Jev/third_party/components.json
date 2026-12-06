@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "scope": "Direct application, frontend and model-execution components plus bundled frontend source. Installed distributions retain their own transitive-dependency licenses; this source inventory does not redistribute their binaries.",
+  "components": [
+    {
+      "id": "causal-conv1d",
+      "name": "causal-conv1d",
+      "upstream_url": "https://github.com/Dao-AILab/causal-conv1d",
+      "reference": {
+        "type": "git_commit",
+        "value": "82867a9d2e6907cc0f637ac6aff318f696838548",
+        "source_url": "https://raw.githubusercontent.com/Dao-AILab/causal-conv1d/82867a9d2e6907cc0f637ac6aff318f696838548/LICENSE"
+      },
+      "license": "BSD-3-Clause",
+      "license_files": [
+        {
+          "path": "third_party/licenses/causal-conv1d/LICENSE",
+          "sha256": "8c9ccb96c065e706135b6cbad279b721da6156e51f3a5f27c6b3329af9416d73",
+          "source_url": "https://raw.githubusercontent.com/Dao-AILab/causal-conv1d/82867a9d2e6907cc0f637ac6aff318f696838548/LICENSE"
+        }
+      ],
+      "delivery": "external",
+      "role": "Gated delta-network causal convolution",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Upstream v1.5.0.post8 license reference only; runtime CUDA ABI must be matched separately."
+      }
+    },
+    {
+      "id": "einops",
+      "name": "einops",
+      "upstream_url": "https://github.com/arogozhnikov/einops",
+      "reference": {
+        "type": "package_version",
+        "value": "0.8.1",
+        "source_url": "https://pypi.org/project/einops/0.8.1/",
+        "artifact_url": "https://files.pythonhosted.org/packages/e5/81/df4fbe24dff8ba3934af99044188e20a98ed441ad17a274539b74e82e126/einops-0.8.1.tar.gz",
+        "artifact_sha256": "de5d960a7a761225532e0f1959e5315ebeafc0cd43394732f103ca44b9837e84"
+      },
+      "license": "MIT",
+      "license_files": [
+        {
+          "path": "third_party/licenses/einops/LICENSE",
+          "sha256": "30d984364296f51ffaecad4b01ee127e95250c5068918d4b66fc96206723e434",
+          "source_path": "einops-0.8.1/LICENSE",
+          "source_url": "https://files.pythonhosted.org/packages/e5/81/df4fbe24dff8ba3934af99044188e20a98ed441ad17a274539b74e82e126/einops-0.8.1.tar.gz"
+        }
+      ],
+      "delivery": "external",
+      "role": "Tensor shape operations",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "License texts copied unchanged from the SHA256-verified official PyPI source distribution. This reference identifies licensing material; runtime compatibility is documented separately."
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "upstream_url": "https://ffmpeg.org",
+      "reference": {
+        "type": "git_commit",
+        "value": "b08d7969c550a804a59511c7b83f2dd8cc0499b8",
+        "source_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/b08d7969c550a804a59511c7b83f2dd8cc0499b8/LICENSE.md"
+      },
+      "license": "LicenseRef-FFmpeg-Build-Dependent",
+      "license_files": [
+        {
+          "path": "third_party/licenses/ffmpeg/LICENSE.md",
+          "sha256": "cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2",
+          "source_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/b08d7969c550a804a59511c7b83f2dd8cc0499b8/LICENSE.md"
+        },
+        {
+          "path": "third_party/licenses/ffmpeg/COPYING.LGPLv2.1",
+          "sha256": "b634ab5640e258563c536e658cad87080553df6f34f62269a21d554844e58bfe",
+          "source_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/b08d7969c550a804a59511c7b83f2dd8cc0499b8/COPYING.LGPLv2.1"
+        },
+        {
+          "path": "third_party/licenses/ffmpeg/COPYING.LGPLv3",
+          "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+          "source_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/b08d7969c550a804a59511c7b83f2dd8cc0499b8/COPYING.LGPLv3"
+        },
+        {
+          "path": "third_party/licenses/ffmpeg/COPYING.GPLv2",
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+          "source_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/b08d7969c550a804a59511c7b83f2dd8cc0499b8/COPYING.GPLv2"
+        },
+        {
+          "path": "third_party/licenses/ffmpeg/COPYING.GPLv3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+          "source_url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/b08d7969c550a804a59511c7b83f2dd8cc0499b8/COPYING.GPLv3"
+        }
+      ],
+      "delivery": "external",
+      "role": "Decodes and resamples local audio for the bundled frontend",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Official n7.1 source licensing document plus complete GPL/LGPL texts. The license of an installed FFmpeg executable depends on its enabled components and build flags; use ffmpeg -version and its accompanying distribution notices. No FFmpeg binary is bundled by this repository and these references do not grant a new license to vendor binaries."
+      }
+    },
+    {
+      "id": "fla",
+      "name": "Flash Linear Attention",
+      "upstream_url": "https://github.com/fla-org/flash-linear-attention",
+      "reference": {
+        "type": "git_commit",
+        "value": "9e82a80fdaefcd7c9cc3da51ea36d6a9e1587bd1",
+        "source_url": "https://raw.githubusercontent.com/fla-org/flash-linear-attention/9e82a80fdaefcd7c9cc3da51ea36d6a9e1587bd1/LICENSE"
+      },
+      "license": "MIT",
+      "license_files": [
+        {
+          "path": "third_party/licenses/fla/LICENSE",
+          "sha256": "41a83c8187efc1e3ccc21909e806a9e52338e69448554d9754706c3d1cd610e7",
+          "source_url": "https://raw.githubusercontent.com/fla-org/flash-linear-attention/9e82a80fdaefcd7c9cc3da51ea36d6a9e1587bd1/LICENSE"
+        }
+      ],
+      "delivery": "external",
+      "role": "Gated delta-network layers",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Authentic public upstream license reference; required GatedDeltaNet constructor and kernel APIs must be checked against the released runtime."
+      }
+    },
+    {
+      "id": "funasr-runtime",
+      "name": "FunASR",
+      "upstream_url": "https://github.com/modelscope/FunASR",
+      "reference": {
+        "type": "git_commit",
+        "value": "7fdb20978d235c0f9ff27c42cab4b1f5912b78ba",
+        "source_url": "https://raw.githubusercontent.com/modelscope/FunASR/7fdb20978d235c0f9ff27c42cab4b1f5912b78ba/LICENSE"
+      },
+      "license": "MIT",
+      "license_files": [
+        {
+          "path": "third_party/runtime/FunASR/LICENSE",
+          "sha256": "f382b62dcc61fc566b9215b1e3b604b539bfd96ed52ae1eeff5090f6dc176057",
+          "source_url": "https://raw.githubusercontent.com/modelscope/FunASR/7fdb20978d235c0f9ff27c42cab4b1f5912b78ba/LICENSE"
+        }
+      ],
+      "delivery": "bundled",
+      "role": "Selected local audio decoding and frontend code",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Upstream MIT license reference; custom interfaces are project modifications. Retained upstream per-file license notices take precedence. Existing package setup classifiers conflict and are not used as license evidence. The curated frontend retains FunASR acknowledgments and original notices; OpenAI Whisper helper files are attributed separately. Qwen-Audio-Jev changes are listed in third_party/runtime/portability_changes.json."
+      },
+      "covered_paths": [
+        "third_party/runtime/FunASR"
+      ]
+    },
+    {
+      "id": "libsndfile",
+      "name": "libsndfile",
+      "upstream_url": "https://github.com/libsndfile/libsndfile",
+      "reference": {
+        "type": "git_commit",
+        "value": "72f6af15e8f85157bd622ed45b979025828b7001",
+        "source_url": "https://raw.githubusercontent.com/libsndfile/libsndfile/72f6af15e8f85157bd622ed45b979025828b7001/COPYING"
+      },
+      "license": "LGPL-2.1-or-later",
+      "license_files": [
+        {
+          "path": "third_party/licenses/libsndfile/COPYING",
+          "sha256": "ad01ea5cd2755f6048383c8d54c88459cd6fcb17757c5c8892f8c5ea060f6140",
+          "source_url": "https://raw.githubusercontent.com/libsndfile/libsndfile/72f6af15e8f85157bd622ed45b979025828b7001/COPYING"
+        }
+      ],
+      "delivery": "external",
+      "role": "Native audio library that may be bundled in SoundFile wheels",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Official 1.2.2 license reference. Use the license and native-library version supplied by the selected SoundFile wheel or system package."
+      }
+    },
+    {
+      "id": "megatron-runtime",
+      "name": "Megatron-LM / Megatron Core",
+      "upstream_url": "https://github.com/NVIDIA/Megatron-LM",
+      "reference": {
+        "type": "git_commit",
+        "value": "7ee599a25ca15f042c1087176b73ebddb0566d02",
+        "source_url": "https://raw.githubusercontent.com/NVIDIA/Megatron-LM/7ee599a25ca15f042c1087176b73ebddb0566d02/LICENSE"
+      },
+      "license": "BSD-3-Clause AND Apache-2.0 AND MIT",
+      "license_files": [
+        {
+          "path": "third_party/licenses/megatron-runtime/LICENSE",
+          "sha256": "9ae2a6f38b8760969b6ce3b5f8a291cbf462dcd1cd3ba787f6233b5e350e3d8a",
+          "source_url": "https://raw.githubusercontent.com/NVIDIA/Megatron-LM/7ee599a25ca15f042c1087176b73ebddb0566d02/LICENSE"
+        }
+      ],
+      "delivery": "bundled",
+      "role": "Attribution for adapted HF audio encoder and adaptor code",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "The public Core 0.10.0 release provides the upstream licensing reference. The HF audio implementation retains its original NVIDIA copyright notice."
+      },
+      "covered_paths": [
+        "src/qwen_audio_jev/hf/audio_jev.py"
+      ]
+    },
+    {
+      "id": "numpy",
+      "name": "numpy",
+      "upstream_url": "https://github.com/numpy/numpy",
+      "reference": {
+        "type": "package_version",
+        "value": "1.26.4",
+        "source_url": "https://pypi.org/project/numpy/1.26.4/",
+        "artifact_url": "https://files.pythonhosted.org/packages/65/6e/09db70a523a96d25e115e71cc56a6f9031e7b8cd166c1ac8438307c14058/numpy-1.26.4.tar.gz",
+        "artifact_sha256": "2a02aba9ed12e4ac4eb3ea9421c420301a0c6460d9830d74a9df87efa4912010"
+      },
+      "license": "BSD-3-Clause",
+      "license_files": [
+        {
+          "path": "third_party/licenses/numpy/LICENSE.txt",
+          "sha256": "263223390c43a9d4a0841e0209265fd927a198f8e89c8eee809b7437d7e5e8c2",
+          "source_path": "numpy-1.26.4/LICENSE.txt",
+          "source_url": "https://files.pythonhosted.org/packages/65/6e/09db70a523a96d25e115e71cc56a6f9031e7b8cd166c1ac8438307c14058/numpy-1.26.4.tar.gz"
+        },
+        {
+          "path": "third_party/licenses/numpy/LICENSES_bundled.txt",
+          "sha256": "37ce73ee1f411de26fecc349fccba81480de4e6ee8213fa56895fa37c193cd84",
+          "source_path": "numpy-1.26.4/LICENSES_bundled.txt",
+          "source_url": "https://files.pythonhosted.org/packages/65/6e/09db70a523a96d25e115e71cc56a6f9031e7b8cd166c1ac8438307c14058/numpy-1.26.4.tar.gz"
+        }
+      ],
+      "delivery": "external",
+      "role": "Audio and tensor preprocessing",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "License texts copied unchanged from the SHA256-verified official PyPI source distribution. This reference identifies licensing material; runtime compatibility is documented separately."
+      },
+      "license_scope": "The SPDX label names the primary project license. Additional bundled-component terms and notices are retained in the referenced complete distribution license or upstream bundled-source notice list; it does not assign BSD terms to every dependency."
+    },
+    {
+      "id": "packaging",
+      "name": "packaging",
+      "upstream_url": "https://github.com/pypa/packaging",
+      "reference": {
+        "type": "package_version",
+        "value": "25.0",
+        "source_url": "https://pypi.org/project/packaging/25.0/",
+        "artifact_url": "https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz",
+        "artifact_sha256": "d443872c98d677bf60f6a1f2f8c1cb748e8fe762d2bf9d3148b5599295b0fc4f"
+      },
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "license_files": [
+        {
+          "path": "third_party/licenses/packaging/LICENSE",
+          "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+          "source_path": "packaging-25.0/LICENSE",
+          "source_url": "https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz"
+        },
+        {
+          "path": "third_party/licenses/packaging/LICENSE.APACHE",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "source_path": "packaging-25.0/LICENSE.APACHE",
+          "source_url": "https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz"
+        },
+        {
+          "path": "third_party/licenses/packaging/LICENSE.BSD",
+          "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+          "source_path": "packaging-25.0/LICENSE.BSD",
+          "source_url": "https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz"
+        }
+      ],
+      "delivery": "external",
+      "role": "Runtime version checks",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "License texts copied unchanged from the SHA256-verified official PyPI source distribution. This reference identifies licensing material; runtime compatibility is documented separately."
+      }
+    },
+    {
+      "id": "psutil",
+      "name": "psutil",
+      "upstream_url": "https://github.com/giampaolo/psutil",
+      "reference": {
+        "type": "package_version",
+        "value": "7.0.0",
+        "source_url": "https://pypi.org/project/psutil/7.0.0/",
+        "artifact_url": "https://files.pythonhosted.org/packages/2a/80/336820c1ad9286a4ded7e845b2eccfcb27851ab8ac6abece774a6ff4d3de/psutil-7.0.0.tar.gz",
+        "artifact_sha256": "7be9c3eba38beccb6495ea33afd982a44074b78f28c434a1f51cc07fd315c456"
+      },
+      "license": "BSD-3-Clause",
+      "license_files": [
+        {
+          "path": "third_party/licenses/psutil/LICENSE",
+          "sha256": "b89c063b3786e28e0c0a38f1931db61fed35e69dd2a2966fbecffee0f46c8d10",
+          "source_path": "psutil-7.0.0/LICENSE",
+          "source_url": "https://files.pythonhosted.org/packages/2a/80/336820c1ad9286a4ded7e845b2eccfcb27851ab8ac6abece774a6ff4d3de/psutil-7.0.0.tar.gz"
+        }
+      ],
+      "delivery": "external",
+      "role": "Runtime process/resource checks",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "License texts copied unchanged from the SHA256-verified official PyPI source distribution. This reference identifies licensing material; runtime compatibility is documented separately."
+      }
+    },
+    {
+      "id": "pyyaml",
+      "name": "PyYAML",
+      "upstream_url": "https://github.com/yaml/pyyaml",
+      "reference": {
+        "type": "package_version",
+        "value": "6.0.3",
+        "source_url": "https://pypi.org/project/PyYAML/6.0.3/",
+        "artifact_url": "https://files.pythonhosted.org/packages/05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2/pyyaml-6.0.3.tar.gz",
+        "artifact_sha256": "d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f"
+      },
+      "license": "MIT",
+      "license_files": [
+        {
+          "path": "third_party/licenses/pyyaml/LICENSE",
+          "sha256": "8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4",
+          "source_path": "pyyaml-6.0.3/LICENSE",
+          "source_url": "https://files.pythonhosted.org/packages/05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2/pyyaml-6.0.3.tar.gz"
+        }
+      ],
+      "delivery": "external",
+      "role": "Request/configuration parsing",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "License texts copied unchanged from the SHA256-verified official PyPI source distribution. This reference identifies licensing material; runtime compatibility is documented separately."
+      }
+    },
+    {
+      "id": "regex",
+      "name": "regex",
+      "upstream_url": "https://github.com/mrabarnett/mrab-regex",
+      "reference": {
+        "type": "package_version",
+        "value": "2024.11.6",
+        "source_url": "https://pypi.org/project/regex/2024.11.6/",
+        "artifact_url": "https://files.pythonhosted.org/packages/8e/5f/bd69653fbfb76cf8604468d3b4ec4c403197144c7bfe0e6a5fc9e02a07cb/regex-2024.11.6.tar.gz",
+        "artifact_sha256": "7ab159b063c52a0333c884e4679f8d7a85112ee3078fe3d9004b2dd875585519"
+      },
+      "license": "Apache-2.0 AND CNRI-Python",
+      "license_files": [
+        {
+          "path": "third_party/licenses/regex/LICENSE.txt",
+          "sha256": "bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d",
+          "source_path": "regex-2024.11.6/LICENSE.txt",
+          "source_url": "https://files.pythonhosted.org/packages/8e/5f/bd69653fbfb76cf8604468d3b4ec4c403197144c7bfe0e6a5fc9e02a07cb/regex-2024.11.6.tar.gz"
+        },
+        {
+          "path": "third_party/licenses/regex/CNRI-Python.txt",
+          "sha256": "40a606b67c12b0cc29f69f0493fd83d79995d2077d36b8cdb925dcb74e002c51",
+          "source_url": "https://spdx.org/licenses/CNRI-Python.txt"
+        }
+      ],
+      "delivery": "external",
+      "role": "Tokenizer regular expressions",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "License texts copied unchanged from the SHA256-verified official PyPI source distribution. This reference identifies licensing material; runtime compatibility is documented separately. Original root LICENSE identifies CNRI Python1.6 terms in addition to Apache2; the complete canonical CNRI-Python text is retained from the SPDX license registry."
+      }
+    },
+    {
+      "id": "setuptools",
+      "name": "setuptools",
+      "upstream_url": "https://github.com/pypa/setuptools",
+      "reference": {
+        "type": "package_version",
+        "value": "84.2.1",
+        "source_url": "https://pypi.org/project/setuptools/84.2.1/"
+      },
+      "license": "MIT",
+      "license_files": [
+        {
+          "path": "third_party/licenses/setuptools/LICENSE",
+          "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+          "source_path": "setuptools-84.2.1.dist-info/licenses/LICENSE"
+        }
+      ],
+      "delivery": "external",
+      "role": "Build backend",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Exact installed distribution license copied unchanged. The complete license contains applicable third-party notices. Installed package is external, not redistributed here."
+      }
+    },
+    {
+      "id": "soundfile",
+      "name": "soundfile",
+      "upstream_url": "https://github.com/bastibe/python-soundfile",
+      "reference": {
+        "type": "package_version",
+        "value": "0.13.1",
+        "source_url": "https://pypi.org/project/soundfile/0.13.1/",
+        "artifact_url": "https://files.pythonhosted.org/packages/e1/41/9b873a8c055582859b239be17902a85339bec6a30ad162f98c9b0288a2cc/soundfile-0.13.1.tar.gz",
+        "artifact_sha256": "b2c68dab1e30297317080a5b43df57e302584c49e2942defdde0acccc53f0e5b"
+      },
+      "license": "BSD-3-Clause",
+      "license_files": [
+        {
+          "path": "third_party/licenses/soundfile/LICENSE",
+          "sha256": "0dd2e411fed553ba891845077e5a32c5b726d1bbc46ff31a2118ae1ccf816752",
+          "source_path": "soundfile-0.13.1/LICENSE",
+          "source_url": "https://files.pythonhosted.org/packages/e1/41/9b873a8c055582859b239be17902a85339bec6a30ad162f98c9b0288a2cc/soundfile-0.13.1.tar.gz"
+        }
+      ],
+      "delivery": "external",
+      "role": "Audio decoding; binary wheels can also bundle libsndfile",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "License texts copied unchanged from the SHA256-verified official PyPI source distribution. This reference identifies licensing material; runtime compatibility is documented separately."
+      }
+    },
+    {
+      "id": "torch",
+      "name": "torch",
+      "upstream_url": "https://github.com/pytorch/pytorch",
+      "reference": {
+        "type": "package_version",
+        "value": "2.7.1",
+        "source_url": "https://pypi.org/project/torch/2.7.1/"
+      },
+      "license": "BSD-3-Clause",
+      "license_files": [
+        {
+          "path": "third_party/licenses/torch/LICENSE",
+          "sha256": "c73ffeaaa808d6860ef1e6f99a6fd1c6957c570a2a81877468e049e19036b884",
+          "source_path": "torch-2.7.1.dist-info/LICENSE"
+        }
+      ],
+      "delivery": "external",
+      "role": "Tensor operations and CUDA inference",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Exact installed distribution license copied unchanged. The complete license contains applicable third-party notices. Installed package is external, not redistributed here."
+      },
+      "license_scope": "The SPDX label names the primary project license. Additional bundled-component terms and notices are retained in the referenced complete distribution license or upstream bundled-source notice list; it does not assign BSD terms to every dependency."
+    },
+    {
+      "id": "torchaudio",
+      "name": "TorchAudio",
+      "upstream_url": "https://github.com/pytorch/audio",
+      "reference": {
+        "type": "git_commit",
+        "value": "95c61b4168fc5133be8dd8c1337d929d066ae6cf",
+        "source_url": "https://raw.githubusercontent.com/pytorch/audio/95c61b4168fc5133be8dd8c1337d929d066ae6cf/LICENSE"
+      },
+      "license": "BSD-2-Clause",
+      "license_files": [
+        {
+          "path": "third_party/licenses/torchaudio/LICENSE",
+          "sha256": "93a58861a858cc108e6b6b833e08e76e8b2a66339e4a8007c8a5a8c1ff9c40d6",
+          "source_url": "https://raw.githubusercontent.com/pytorch/audio/95c61b4168fc5133be8dd8c1337d929d066ae6cf/LICENSE"
+        }
+      ],
+      "delivery": "external",
+      "role": "Audio decoding and resampling",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Official v2.7.1 license; package version must match PyTorch."
+      }
+    },
+    {
+      "id": "tqdm",
+      "name": "tqdm",
+      "upstream_url": "https://github.com/tqdm/tqdm",
+      "reference": {
+        "type": "git_commit",
+        "value": "0ed5d7f18fa3153834cbac0aa57e8092b217cc16",
+        "source_url": "https://raw.githubusercontent.com/tqdm/tqdm/0ed5d7f18fa3153834cbac0aa57e8092b217cc16/LICENCE"
+      },
+      "license": "MPL-2.0 AND MIT",
+      "license_files": [
+        {
+          "path": "third_party/licenses/tqdm/LICENCE",
+          "sha256": "dc33252e829015e3b150086fb9b3a40f6ad6fb32c2f4610ce812fa677d35986a",
+          "source_url": "https://raw.githubusercontent.com/tqdm/tqdm/0ed5d7f18fa3153834cbac0aa57e8092b217cc16/LICENCE"
+        },
+        {
+          "path": "third_party/licenses/tqdm/MPL-2.0.txt",
+          "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+          "source_url": "https://www.mozilla.org/media/MPL/2.0/index.txt"
+        }
+      ],
+      "delivery": "external",
+      "role": "Runtime progress reporting",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Official v4.67.1 LICENCE retained unchanged, with complete Mozilla MPL2.0 text obtained from Mozilla in addition to upstream Exhibit A and MIT notice."
+      }
+    },
+    {
+      "id": "transformers",
+      "name": "transformers",
+      "upstream_url": "https://github.com/huggingface/transformers",
+      "reference": {
+        "type": "package_version",
+        "value": "4.51.3",
+        "source_url": "https://pypi.org/project/transformers/4.51.3/"
+      },
+      "license": "Apache-2.0",
+      "license_files": [
+        {
+          "path": "third_party/licenses/transformers/LICENSE",
+          "sha256": "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049",
+          "source_url": "https://raw.githubusercontent.com/huggingface/transformers/v4.51.3/LICENSE"
+        }
+      ],
+      "delivery": "external",
+      "role": "Tokenizer and model interfaces",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Authentic upstream v4.51.3 release-tag license copied unchanged. Exact license digest is recorded; runtime compatibility is validated separately."
+      }
+    },
+    {
+      "id": "triton",
+      "name": "Triton",
+      "upstream_url": "https://github.com/triton-lang/triton",
+      "reference": {
+        "type": "git_commit",
+        "value": "d654e0f2d91f07496454e0fcbec2a9b97df37d47",
+        "source_url": "https://raw.githubusercontent.com/triton-lang/triton/d654e0f2d91f07496454e0fcbec2a9b97df37d47/LICENSE"
+      },
+      "license": "MIT",
+      "license_files": [
+        {
+          "path": "third_party/licenses/triton/LICENSE",
+          "sha256": "92640fb97222fd0a698ff28ce0c3782c172623f8d6c609b557636a80f28fb946",
+          "source_url": "https://raw.githubusercontent.com/triton-lang/triton/d654e0f2d91f07496454e0fcbec2a9b97df37d47/LICENSE"
+        }
+      ],
+      "delivery": "external",
+      "role": "GPU kernels used by Torch, FLA and related extensions",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "Official v3.3.1 license reference; CUDA toolchain and architecture compatibility are checked separately."
+      }
+    },
+    {
+      "id": "whisper",
+      "name": "OpenAI Whisper audio helpers",
+      "upstream_url": "https://github.com/openai/whisper",
+      "reference": {
+        "type": "package_version",
+        "value": "20250625",
+        "source_url": "https://pypi.org/project/openai-whisper/20250625/",
+        "artifact_url": "https://files.pythonhosted.org/packages/35/8e/d36f8880bcf18ec026a55807d02fe4c7357da9f25aebd92f85178000c0dc/openai_whisper-20250625.tar.gz",
+        "artifact_sha256": "37a91a3921809d9f44748ffc73c0a55c9f366c85a3ef5c2ae0cc09540432eb96"
+      },
+      "license": "MIT",
+      "license_files": [
+        {
+          "path": "third_party/runtime/FunASR/funasr/models/sense_voice/whisper_lib/LICENSE",
+          "sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d",
+          "source_path": "openai_whisper-20250625/LICENSE",
+          "source_url": "https://files.pythonhosted.org/packages/35/8e/d36f8880bcf18ec026a55807d02fe4c7357da9f25aebd92f85178000c0dc/openai_whisper-20250625.tar.gz"
+        }
+      ],
+      "delivery": "bundled",
+      "role": "Bundled audio constants and checkpoint mel-filter loading code",
+      "verification": {
+        "status": "verified_license_reference",
+        "notes": "License text copied unchanged from the SHA256-verified official openai-whisper 20250625 PyPI source distribution. The bundled helper code uses the mel-filter resource from the checkpoint."
+      },
+      "covered_paths": [
+        "third_party/runtime/FunASR/funasr/models/sense_voice/whisper_lib"
+      ]
+    }
+  ]
+}

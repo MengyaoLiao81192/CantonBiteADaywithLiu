@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qwen-audio-jev"
+version = "0.1.0"
+description = "Qwen-Audio-Jev audio decisions: Choice, Noul and Score"
+readme = "README.md"
+license = {file = "LICENSE"}
+authors = [{name = "Qwen-Audio-Jev Contributors"}]
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+qwen-audio-jev = "qwen_audio_jev.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

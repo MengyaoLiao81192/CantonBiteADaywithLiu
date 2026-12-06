@@ -1,0 +1,190 @@
+import { ChaptersPayload, HotEventResult, LangCode, VoiceEvalResult, ZhihuHintResult } from '../types';
+
+export async function fetchChapters(playerId: string): Promise<ChaptersPayload> {
+  const res = await fetch('/api/game/chapters', {
+    cache: 'no-store',
+    headers: { 'X-Player-Id': playerId },
+  });
+  if (!res.ok) throw new Error(`Failed to fetch chapters: ${res.status}`);
+  return res.json();
+}
+
+export async function evaluateVoice(params: {
+  playerId: string;
+  chapterId: string;
+  roundId: string;
+  targetCardId: string;
+  objectId?: string;
+  isRetention?: boolean;
+  mockTier?: 1 | 2 | 3;
+  spokenText?: string;
+  audioBlob?: Blob;
+  avgRms?: number;
+}): Promise<VoiceEvalResult> {
+  const {
+    playerId,
+    chapterId,
+    roundId,
+    targetCardId,
+    objectId,
+    isRetention,
+    mockTier,
+    spokenText,
+    audioBlob,
+    avgRms,
+  } = params;
+
+  if (audioBlob) {
+    const form = new FormData();
+    form.append('chapter_id', chapterId);
+    form.append('round_id', roundId);
+    form.append('target_card_id', targetCardId);
+    if (objectId) form.append('object_id', objectId);
+    if (isRetention) form.append('is_retention', 'true');
+    if (spokenText) form.append('spoken_text', spokenText);
+    if (typeof avgRms === 'number') form.append('avg_rms', String(avgRms));
+    form.append('audio_file', audioBlob, 'utterance.webm');
+
+    const res = await fetch('/api/game/evaluate-voice', {
+      method: 'POST',
+      headers: { 'X-Player-Id': playerId },
+      body: form,
+    });
+    if (!res.ok) throw new Error(`Voice eval failed: ${res.status}`);
+    return res.json();
+  }
+
+  const res = await fetch('/api/game/evaluate-voice', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Player-Id': playerId,
+    },
+    body: JSON.stringify({
+      chapter_id: chapterId,
+      round_id: roundId,
+      target_card_id: targetCardId,
+      object_id: objectId,
+      is_retention: isRetention,
+      mock_tier: mockTier,
+      spoken_text: spokenText,
+      avg_rms: avgRms,
+    }),
+  });
+  if (!res.ok) throw new Error(`Voice eval failed: ${res.status}`);
+  return res.json();
+}
+
+export async function fetchZhihuHint(params: {
+  playerId: string;
+  chapterId: string;
+  query: string;
+  lang: LangCode;
+}): Promise<ZhihuHintResult> {
+  const res = await fetch('/api/game/zhihu-hint', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Player-Id': params.playerId,
+    },
+    body: JSON.stringify({
+      chapter_id: params.chapterId,
+      symptom_or_query: params.query,
+      lang: params.lang === 'en-US' ? 'en-US' : 'zh-CN',
+    }),
+  });
+  if (!res.ok) throw new Error(`Hint failed: ${res.status}`);
+  return res.json();
+}
+
+export async function fetchHotEvent(playerId: string, chapterId: string): Promise<HotEventResult> {
+  const res = await fetch(`/api/game/hot-event?chapter_id=${encodeURIComponent(chapterId)}`, {
+    headers: { 'X-Player-Id': playerId },
+  });
+  if (!res.ok) throw new Error(`Hot event failed: ${res.status}`);
+  return res.json();
+}
+
+export function logPlaytestMishear(params: {
+  playerId: string;
+  chapterId: string;
+  roundId?: string;
+  targetCardId?: string;
+  targetWord?: string;
+  spokenInput: string;
+  recognizedText?: string;
+  tier?: number;
+  cgTriggered: boolean;
+  cgCardId?: string;
+  misheardJoke?: string;
+  source?: string;
+}): void {
+  const spoken = params.spokenInput.trim();
+  if (!spoken) return;
+  fetch('/api/game/log-mishear', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Player-Id': params.playerId,
+    },
+    body: JSON.stringify({
+      chapter_id: params.chapterId,
+      round_id: params.roundId || '',
+      target_card_id: params.targetCardId || '',
+      target_word: params.targetWord || '',
+      spoken_input: spoken,
+      recognized_text: params.recognizedText || spoken,
+      tier: params.tier ?? 3,
+      cg_triggered: params.cgTriggered,
+      cg_card_id: params.cgCardId || '',
+      misheard_joke: params.misheardJoke || '',
+      source: params.source || 'client_playtest',
+    }),
+  }).catch(() => {
+    // Non-blocking telemetry
+  });
+}
+
+export interface JevAudioClassifyResult {
+  ok: boolean;
+  engine: string;
+  target_card_id?: string;
+  n?: number;
+  threshold?: number;
+  choice?: string;
+  correct_prob?: number;
+  other_prob?: number;
+  assigned_card_id?: string;
+  top_mishear_variant?: string;
+  top_mishear_prob?: number;
+  mishear_total_prob?: number;
+  threshold_met?: boolean;
+  fallback_assigned?: boolean;
+  cg_url?: string | null;
+}
+
+export async function classifyAudioWithJev(params: {
+  playerId: string;
+  audioBlob: Blob;
+  chapterId: string;
+  targetCardId?: string;
+  targetWord?: string;
+}): Promise<JevAudioClassifyResult | null> {
+  try {
+    const form = new FormData();
+    form.append('chapter_id', params.chapterId);
+    if (params.targetCardId) form.append('target_card_id', params.targetCardId);
+    if (params.targetWord) form.append('target_word', params.targetWord);
+    form.append('audio_file', params.audioBlob, 'mishear.webm');
+
+    const res = await fetch('/api/game/classify-audio-jev', {
+      method: 'POST',
+      headers: { 'X-Player-Id': params.playerId },
+      body: form,
+    });
+    if (!res.ok) return null;
+    return res.json();
+  } catch {
+    return null;
+  }
+}

@@ -1,0 +1,30 @@
+# Dependencies & build output
+node_modules/
+web/node_modules/
+web/dist/
+
+# Python virtualenvs & caches
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environment secrets & local OS files
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.log
+
+# Local voice-generation caches & historical backups
+scripts/voicebank_breeze_1x_backup/
+scripts/voicebank_edge_backup/
+scripts/breeze_done/
+scripts/breeze_done_v2/
+scripts/breeze_anchors/
+scripts/breeze_anchors_v2/
+
+# Local playtest user recordings (keep markdown classification report only)
+server/mishear_logs/audio/
+server/mishear_logs/*.jsonl

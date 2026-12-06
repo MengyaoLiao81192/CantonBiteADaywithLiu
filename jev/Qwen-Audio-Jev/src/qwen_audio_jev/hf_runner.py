@@ -1,0 +1,190 @@
+"""Single-process HF inference. Checkpoints and model libraries load only on demand."""
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from .protocol import (bundle_for, normalize_request, validate_response, validation_report,
+                       validate_stream_response)
+from .variants import JEV, JEV_TINY, normalize_variant
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+MODES = {"infer", "validate-only", "prepare-only", "check-inputs", "dry-run"}
+
+
+def atomic_json(path, value):
+    """Atomically write private run state, retaining previous versions if any."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_name("." + path.name + ".lock").open("a") as lock:
+        # Linux is the GPU target; leave CPU protocol/CLI import usable elsewhere.
+        try:
+            import fcntl
+        except ImportError:
+            fcntl = None
+        if fcntl is not None:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.exists():
+            backups = path.parent / "backups"
+            backups.mkdir(exist_ok=True)
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+            shutil.copy2(path, backups / (path.name + "." + stamp))
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=path.name + ".tmp.", delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+
+
+def digest_file(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def inspect_hf_checkpoint(path, *, variant=None):
+    if not path:
+        raise ValueError("Provide --checkpoint/--ckpt or set JEV_CHECKPOINT to a HF Jev export")
+    root = Path(path).expanduser().resolve()
+    config_path = root / "config.json"
+    if not config_path.is_file():
+        raise ValueError("Provide a complete HF Jev directory containing config.json and safetensors")
+    config = json.loads(config_path.read_text())
+    if config.get("model_type") != "qwen_audio_jev":
+        raise ValueError("This checkpoint is not a complete HF Jev model")
+    actual_variant = normalize_variant(config.get("variant", "base"))
+    if variant is not None and normalize_variant(variant) != actual_variant:
+        raise ValueError(f"Requested Jev variant {variant}, but the checkpoint is {actual_variant}")
+    text_config = config["text_config"]
+    expected_type = "qwen3_5_moe_text" if actual_variant == JEV else "qwen3_5_text"
+    if text_config.get("model_type", expected_type) != expected_type:
+        raise ValueError(f"Incompatible language model configuration for Jev {actual_variant}")
+    index_path = root / "model.safetensors.index.json"
+    if index_path.is_file():
+        mapping = json.loads(index_path.read_text())["weight_map"]
+        files = sorted(set(mapping.values()))
+    else:
+        mapping, files = None, ["model.safetensors"]
+    headers, stats = {}, []
+    for name in files:
+        file = root / name
+        if Path(name).name != name or not name.endswith(".safetensors") or not file.is_file():
+            raise ValueError("Incomplete HF checkpoint shard set")
+        with file.open("rb") as stream:
+            size = int.from_bytes(stream.read(8), "little")
+            if not 0 < size <= 16 * 1024 * 1024 or size + 8 > file.stat().st_size:
+                raise ValueError("Invalid safetensors header")
+            header = json.loads(stream.read(size))
+        for key, value in header.items():
+            if key != "__metadata__":
+                if key in headers or mapping is not None and mapping.get(key) != name:
+                    raise ValueError("Inconsistent HF weight index")
+                headers[key] = value
+        stats.append((name, file.stat().st_size, file.stat().st_mtime_ns))
+    if mapping is not None and set(mapping) != set(headers):
+        raise ValueError("HF index contains missing parameters")
+    if any("lm_head" in name.split(".") or name.startswith(("output_layer.", "language_model.output_layer."))
+           for name in headers):
+        raise ValueError("Jev requires a decision-only HF checkpoint without an AR output head")
+    hidden = text_config["hidden_size"]
+    for name, width in (("choice", config.get("max_choice_options", 64)), ("noul", 1),
+                        ("score", config.get("max_score_levels", 10))):
+        for suffix, shape in (("weight", [width, hidden]), ("bias", [width])):
+            tensor = headers.get(f"jev_decision_head.{name}.{suffix}", {})
+            if tensor.get("shape") != shape:
+                raise ValueError("HF checkpoint has missing or incompatible decision heads")
+    if not any(key.startswith("audio_encoder.") for key in headers):
+        raise ValueError("HF checkpoint is missing the audio encoder")
+    for file in [config_path, index_path, root / "HF_EXPORT_COMPLETE.json"]:
+        if file.exists():
+            stats.append((file.name, file.stat().st_size, file.stat().st_mtime_ns))
+    return {"path": str(root), "format": "huggingface-safetensors", "shards": len(files),
+            "variant": actual_variant, "tensors": len(headers),
+            "stat_sha256": hashlib.sha256(repr(stats).encode()).hexdigest()}
+
+
+class JevModel:
+    """HF-only public runner; each request starts one local Python worker."""
+    def __init__(self, checkpoint=None, *, variant=None, work_dir=None, gpus=1, seq_length=2048):
+        if gpus != 1:
+            raise ValueError("Only single-GPU inference is supported (gpus=1)")
+        if seq_length not in (2048, 4096, 8192):
+            raise ValueError("Unsupported sequence length")
+        self.checkpoint = str(checkpoint or os.environ.get("JEV_CHECKPOINT", ""))
+        self.variant = normalize_variant(variant) if variant is not None else None
+        self.work_dir = Path(work_dir or os.environ.get("JEV_WORK_DIR", REPOSITORY_ROOT / "runs"))
+        self.gpus, self.seq_length = gpus, seq_length
+
+    def preflight(self, mode="infer"):
+        if mode == "validate-only":
+            return None
+        return inspect_hf_checkpoint(self.checkpoint, variant=self.variant)
+
+    def infer(self, request, *, base_dir=None, mode="infer"):
+        return self.run_request(normalize_request(request, base_dir), mode=mode)
+
+    def predict(self, *, audio, question, task, criteria=None, question_id="q1", audio_roles=None,
+                score_values=None, mode="infer", streaming=False, pad_final_chunk=False):
+        request = {"audio": audio, "question": question, "task": task, "question_id": question_id}
+        request.update(streaming=streaming, pad_final_chunk=pad_final_chunk)
+        for name, value in (("criteria", criteria), ("audio_roles", audio_roles), ("score_values", score_values)):
+            if value is not None:
+                request[name] = value
+        return self.infer(request, mode=mode)
+
+    def prepare(self, request):
+        checkpoint = self.preflight()
+        if request.get("streaming") and checkpoint["variant"] != JEV_TINY:
+            raise ValueError("Streaming requires Qwen-Audio-3.1-Jev-Tiny trained with <decide_streaming>")
+        data = bundle_for(request)
+        data.update(simple_request=request, checkpoint=checkpoint, max_length=self.seq_length)
+        self.work_dir.mkdir(parents=True, exist_ok=True)
+        run = Path(tempfile.mkdtemp(prefix="request_", dir=self.work_dir)).resolve()
+        os.chmod(run, 0o700)
+        atomic_json(run / "request.json", data)
+        return run, data
+
+    def run_request(self, request, *, mode="infer"):
+        if mode not in MODES:
+            raise ValueError("Unknown execution mode: " + str(mode))
+        request = normalize_request(request)
+        if mode == "validate-only":
+            return validation_report(request)
+        run, data = self.prepare(request)
+        if mode == "prepare-only":
+            return {"status": "PREPARED", "backend": "huggingface", "run_dir": str(run),
+                    "variant": data["checkpoint"]["variant"],
+                    "task": request["task"], "question_id": request["question_id"],
+                    "audio_count": len(request["audio"]), "checkpoint_format": data["checkpoint"]["format"]}
+        if mode == "dry-run":
+            return {"status": "DRY_RUN_PASS", "backend": "huggingface", "run_dir": str(run),
+                    "variant": data["checkpoint"]["variant"],
+                    "checks": {"single_gpu_only": True, "native_hf_model": True, "distributed_launcher": False}}
+        if mode == "infer":
+            import torch
+            if torch.cuda.device_count() != 1:
+                raise ValueError("Expected exactly 1 visible GPU; set CUDA_VISIBLE_DEVICES")
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(REPOSITORY_ROOT / "src")
+        env["HF_HUB_OFFLINE"] = env["TRANSFORMERS_OFFLINE"] = "1"
+        env["TOKENIZERS_PARALLELISM"] = "false"
+        command = [sys.executable, "-m", "qwen_audio_jev.hf.worker", "--bundle", str(run / "request.json"),
+                   "--mode", mode]
+        with (run / "runtime.log").open("w") as log:
+            result = subprocess.run(command, cwd=run, env=env, stdout=log, stderr=subprocess.STDOUT)
+        if result.returncode:
+            raise RuntimeError(f"HF backend exited with code {result.returncode}; inspect {run / 'runtime.log'}")
+        if mode == "check-inputs":
+            return json.loads((run / "input_check.json").read_text())
+        validate = validate_stream_response if request.get("streaming") else validate_response
+        return validate(data, json.loads((run / "response.json").read_text()))

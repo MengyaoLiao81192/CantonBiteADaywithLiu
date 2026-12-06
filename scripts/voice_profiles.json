@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "description": "《揾食广东：刘看山的一天》分角色神经网络粤语声线配置（备用/主用双方案体系）。每次新增角色时，必须在此注册独立音色并运行 scripts/build_voicebank.py --character <id> 建立其专属粤语音频库。",
+  "default_engine": "edge_tts_zh_hk_neural",
+  "characters": {
+    "npc_mama": {
+      "name_zh": "西关阿妈（陈姨）",
+      "name_en": "Xiguan Mom (Auntie Chan)",
+      "persona": "热情温柔的西关茶楼老板娘兼寄宿阿妈，说话亲切带笑意，关切又爱轻微唠叨",
+      "base_voice": "zh-HK-HiuMaanNeural",
+      "rate": "-2%",
+      "pitch": "-2Hz",
+      "volume": "+2%",
+      "ffmpeg_filter": "highpass=f=85,equalizer=f=280:t=q:w=1.2:g=2.2,equalizer=f=3200:t=q:w=1.4:g=1.2,loudnorm=I=-16:TP=-1.5:LRA=9"
+    },
+    "npc_grandpa_herb": {
+      "name_zh": "凉茶阿爷（林伯）",
+      "name_en": "Grandpa Lam (Herbalist)",
+      "persona": "守铺四十年的老中医掌柜，沉稳慈祥、语速不疾不徐，带着老广的从容与温厚",
+      "base_voice": "zh-HK-WanLungNeural",
+      "rate": "-8%",
+      "pitch": "-6Hz",
+      "volume": "+0%",
+      "ffmpeg_filter": "highpass=f=70,equalizer=f=180:t=q:w=1.1:g=3.2,equalizer=f=4800:t=q:w=1.0:g=-2.2,loudnorm=I=-16:TP=-1.5:LRA=9"
+    },
+    "npc_uncle_bing": {
+      "name_zh": "早茶熟客·炳叔",
+      "name_en": "Uncle Bing (Teahouse Regular)",
+      "persona": "爱看报叹早茶的退休老顽童阿叔，声音洪亮乐呵、讲究礼仪但被夸靓仔会害羞开心",
+      "base_voice": "zh-HK-WanLungNeural",
+      "rate": "-3%",
+      "pitch": "-4Hz",
+      "volume": "+4%",
+      "ffmpeg_filter": "highpass=f=80,equalizer=f=240:t=q:w=1.2:g=2.0,equalizer=f=2400:t=q:w=1.2:g=1.5,loudnorm=I=-16:TP=-1.5:LRA=9"
+    },
+    "npc_sz_student": {
+      "name_zh": "深圳校服高中生·阿杰",
+      "name_en": "Ah Kit (Shenzhen Student)",
+      "persona": "穿蓝白深圳校服的大湾区元气少年，语速轻快活泼，带着熬夜刷题后的直爽与朝气",
+      "base_voice": "zh-HK-WanLungNeural",
+      "rate": "+4%",
+      "pitch": "+5Hz",
+      "volume": "+3%",
+      "ffmpeg_filter": "highpass=f=105,equalizer=f=3600:t=q:w=1.3:g=2.2,loudnorm=I=-16:TP=-1.5:LRA=9"
+    },
+    "npc_auntie_fang": {
+      "name_zh": "午市蔬菜档·芳姐",
+      "name_en": "Auntie Fang (Veggie Vendor)",
+      "persona": "大嗓门爽朗热情的街市菜档阿姨，语速利落有节奏，嘴硬心软爱送葱",
+      "base_voice": "zh-HK-HiuGaaiNeural",
+      "rate": "+6%",
+      "pitch": "+3Hz",
+      "volume": "+6%",
+      "ffmpeg_filter": "highpass=f=95,equalizer=f=2800:t=q:w=1.2:g=2.5,loudnorm=I=-15:TP=-1.5:LRA=9"
+    },
+    "npc_bro_ming": {
+      "name_zh": "猪肉烧腊档·明哥",
+      "name_en": "Bro Ming (Roast Meat Master)",
+      "persona": "香港油麻地学艺归来的干练年轻档主，干脆利落、自信潇洒、带着港式街市烟火气",
+      "base_voice": "zh-HK-WanLungNeural",
+      "rate": "+4%",
+      "pitch": "+1Hz",
+      "volume": "+4%",
+      "ffmpeg_filter": "highpass=f=85,equalizer=f=1800:t=q:w=1.2:g=2.0,loudnorm=I=-15.5:TP=-1.5:LRA=9"
+    },
+    "npc_uncle_hai": {
+      "name_zh": "海鲜档·海叔",
+      "name_en": "Uncle Hai (Seafood Vendor)",
+      "persona": "豪爽热情的海鲜档老细，中气十足、吆喝感强、对游水海鲜满脸自豪",
+      "base_voice": "zh-HK-WanLungNeural",
+      "rate": "+0%",
+      "pitch": "-5Hz",
+      "volume": "+6%",
+      "ffmpeg_filter": "highpass=f=75,equalizer=f=220:t=q:w=1.1:g=2.8,equalizer=f=2600:t=q:w=1.2:g=2.0,loudnorm=I=-15:TP=-1.5:LRA=9"
+    },
+    "npc_auntie_dou": {
+      "name_zh": "豆腐档·豆姨",
+      "name_en": "Auntie Dou (Tofu Maker)",
+      "persona": "晨早石磨做豆腐的温婉手艺人，轻声细语、节奏舒缓、自带西关老街温和气场",
+      "base_voice": "zh-HK-HiuMaanNeural",
+      "rate": "-7%",
+      "pitch": "+4Hz",
+      "volume": "+0%",
+      "ffmpeg_filter": "highpass=f=95,equalizer=f=4200:t=q:w=1.2:g=-1.2,equalizer=f=320:t=q:w=1.3:g=1.6,loudnorm=I=-16.5:TP=-1.5:LRA=9"
+    },
+    "npc_liu": {
+      "name_zh": "刘看山",
+      "name_en": "Liu Kanshan",
+      "language": "zh-CN",
+      "persona": "第一次来广东寻味的可爱北极狐吉祥物，全程讲标准普通话，语气元气呆萌、充满好奇与轻微慌张感",
+      "base_voice": "zh-CN-XiaoyiNeural",
+      "rate": "+3%",
+      "pitch": "+8Hz",
+      "volume": "+3%",
+      "ffmpeg_filter": "highpass=f=110,equalizer=f=3600:t=q:w=1.4:g=2.0,loudnorm=I=-15.5:TP=-1.5:LRA=9"
+    },
+    "npc_player": {
+      "name_zh": "我（翻译搭档）",
+      "name_en": "Me (Translator Partner)",
+      "language": "zh-CN-with-yue-teach",
+      "persona": "细心靠谱、温和友好的年轻搭档，日常讲标准普通话，教刘看山特定粤语词汇时自然切出粤语发音",
+      "base_voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+1%",
+      "pitch": "+0Hz",
+      "volume": "+1%",
+      "ffmpeg_filter": "highpass=f=90,equalizer=f=2200:t=q:w=1.3:g=1.2,loudnorm=I=-16:TP=-1.5:LRA=9"
+    }
+  }
+}
