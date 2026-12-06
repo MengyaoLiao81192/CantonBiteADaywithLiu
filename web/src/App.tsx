@@ -18,7 +18,7 @@ import {
   saveRolePreference,
   shouldShowIntro,
 } from './state/profile';
-import { fetchChapters } from './api/client';
+import { fetchChapters, fetchJevModelStatus, JevModelStatusPayload } from './api/client';
 import { playManagedVoiceAudio, playSfx, setActiveVoiceLang, stopAllVoiceAudio } from './audio/sfx';
 import { bgm8bit, BgmTheme } from './audio/bgm8bit';
 import { PixelIcon } from './components/PixelIcon';
@@ -38,7 +38,7 @@ import { GalleryScreen } from './pages/GalleryScreen';
 import { ShopScreen } from './pages/ShopScreen';
 import { WardrobeItem } from './data/wardrobe';
 import { ZhihuTipCollectPill } from './components/ZhihuTipCollectPill';
-import { JevModelBanner } from './components/JevModelBanner';
+import { ModelBootstrapOverlay } from './components/ModelBootstrapOverlay';
 import { t } from './i18n/text';
 
 const ACHIEVEMENT_CG_FALLBACK: Record<string, string> = {
@@ -117,6 +117,8 @@ export default function App() {
   const [openCodexCardId, setOpenCodexCardId] = useState<string | null>(null);
   const [zoomAchCg, setZoomAchCg] = useState<{ url: string; title: string } | null>(null);
   const [showCousinFeast, setShowCousinFeast] = useState(false);
+  const [modelOverlayOpen, setModelOverlayOpen] = useState(true);
+  const [modelStatus, setModelStatus] = useState<JevModelStatusPayload | null>(null);
 
   const lang = profile.lang;
 
@@ -1481,6 +1483,17 @@ export default function App() {
       {settingsOpen && (
         <SettingsModal
           profile={profile}
+          modelStatus={modelStatus}
+          onOpenModelDownload={() => {
+            fetchJevModelStatus(profile.player_id)
+              .then((fresh) => {
+                setModelStatus(fresh);
+                setModelOverlayOpen(true);
+              })
+              .catch(() => {
+                setModelOverlayOpen(true);
+              });
+          }}
           onUpdate={updateProfile}
           onSwitchRole={handleSwitchRole}
           onReset={() => {
@@ -1494,7 +1507,25 @@ export default function App() {
           onClose={() => setSettingsOpen(false)}
         />
       )}
-      <JevModelBanner lang={lang} />
+
+      {modelOverlayOpen && (
+        <ModelBootstrapOverlay
+          playerId={profile.player_id}
+          lang={lang}
+          sfxVolume={profile.sfx_volume}
+          equippedOutfit={profile.equipped_outfit}
+          equippedHat={profile.equipped_hat}
+          initialStatus={modelStatus}
+          onContinue={(nextStatus) => {
+            if (nextStatus) setModelStatus(nextStatus);
+            setModelOverlayOpen(false);
+          }}
+          onForceSkip={(nextStatus) => {
+            if (nextStatus) setModelStatus(nextStatus);
+            setModelOverlayOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

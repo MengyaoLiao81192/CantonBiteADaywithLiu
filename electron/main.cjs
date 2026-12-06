@@ -9,6 +9,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 let mainWindow = null;
 let serverHandle = null;
+let cancelJevDownloadOnQuit = null;
 
 function resolveGameRoot() {
   if (app.isPackaged) {
@@ -70,6 +71,13 @@ async function startEmbeddedServer(gameRoot) {
 
   const serverEntry = path.join(gameRoot, 'server', 'index.js');
   const mod = await import(pathToFileURL(serverEntry).href);
+  try {
+    const modelMgrEntry = path.join(gameRoot, 'server', 'lib', 'jevModelManager.js');
+    const modelMgrMod = await import(pathToFileURL(modelMgrEntry).href);
+    cancelJevDownloadOnQuit = () => modelMgrMod.cancelJevModelDownload();
+  } catch {
+    cancelJevDownloadOnQuit = null;
+  }
   const expressApp = mod.createApp({
     logger: (msg) => console.log('[electron-server]', msg),
   });
@@ -171,6 +179,13 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => {
+  if (typeof cancelJevDownloadOnQuit === 'function') {
+    try {
+      void cancelJevDownloadOnQuit();
+    } catch {
+      // ignore
+    }
+  }
   if (serverHandle) {
     try {
       serverHandle.close();

@@ -119,7 +119,7 @@ function measureLocalProgress(modelDir) {
 }
 
 const statusState = {
-  state: 'idle', // 'idle' | 'downloading' | 'loading' | 'ready' | 'error'
+  state: 'idle', // 'idle' | 'downloading' | 'loading' | 'ready' | 'cancelled' | 'error'
   engineLoaded: false,
   activeEndpoint: getJevMirrorEndpoints()[0],
   currentFile: '',
@@ -128,6 +128,8 @@ const statusState = {
   downloadedBytes: 0,
   totalBytes: TOTAL_EXPECTED_BYTES,
   speedBps: 0,
+  avgSpeedBps: 0,
+  sessionStartBytes: 0,
   etaSeconds: null,
   error: null,
   startedAt: 0,
@@ -136,6 +138,7 @@ const statusState = {
 };
 
 let activeDownloadPromise = null;
+let activeAbortController = null;
 const readyListeners = new Set();
 
 export function onJevModelReady(listener) {
@@ -197,6 +200,11 @@ export function getJevModelStatus() {
       statusState.state === 'downloading'
         ? Number((statusState.speedBps / (1024 * 1024)).toFixed(2))
         : 0,
+    avg_speed_bps: statusState.state === 'downloading' ? Math.round(statusState.avgSpeedBps) : 0,
+    avg_speed_mbps:
+      statusState.state === 'downloading'
+        ? Number((statusState.avgSpeedBps / (1024 * 1024)).toFixed(2))
+        : 0,
     eta_seconds: statusState.state === 'downloading' ? statusState.etaSeconds : null,
     error: statusState.error,
     auto_download_enabled: String(process.env.JEV_AUTO_DOWNLOAD || '').toLowerCase() === 'true',
@@ -206,20 +214,29 @@ export function getJevModelStatus() {
 function updateSpeedMetrics(newDownloadedBytes) {
   const now = Date.now();
   statusState.downloadedBytes = newDownloadedBytes;
+  if (statusState.startedAt > 0) {
+    const elapsedSec = Math.max(0.25, (now - statusState.startedAt) / 1000);
+    const sessionDelta = Math.max(0, newDownloadedBytes - statusState.sessionStartBytes);
+    statusState.avgSpeedBps = sessionDelta / elapsedSec;
+  }
   if (!statusState.lastTickAt) {
     statusState.lastTickAt = now;
     statusState.lastTickBytes = newDownloadedBytes;
     return;
   }
   const dtMs = now - statusState.lastTickAt;
-  if (dtMs >= 600) {
+  if (dtMs >= 500) {
     const deltaBytes = Math.max(0, newDownloadedBytes - statusState.lastTickBytes);
     const instantSpeed = (deltaBytes * 1000) / dtMs;
     statusState.speedBps =
       statusState.speedBps > 0 ? statusState.speedBps * 0.65 + instantSpeed * 0.35 : instantSpeed;
     const remaining = Math.max(0, statusState.totalBytes - newDownloadedBytes);
+    const effectiveBps =
+      statusState.avgSpeedBps > 0 && statusState.speedBps > 0
+        ? statusState.avgSpeedBps * 0.65 + statusState.speedBps * 0.35
+        : Math.max(statusState.avgSpeedBps, statusState.speedBps);
     statusState.etaSeconds =
-      statusState.speedBps > 1024 ? Math.ceil(remaining / statusState.speedBps) : null;
+      effectiveBps > 1024 ? Math.ceil(remaining / effectiveBps) : null;
     statusState.lastTickAt = now;
     statusState.lastTickBytes = newDownloadedBytes;
   }
@@ -231,6 +248,7 @@ async function downloadSingleFileWithResume({
   fileItem,
   modelDir,
   baseCompletedBytes,
+  outerSignal,
   logger,
 }) {
   const finalPath = path.join(modelDir, fileItem.path);
@@ -257,6 +275,16 @@ async function downloadSingleFileWithResume({
   }
 
   const controller = new AbortController();
+  const onOuterAbort = () => {
+    const err = new Error('DOWNLOAD_CANCELLED');
+    err.name = 'AbortError';
+    controller.abort(err);
+  };
+  if (outerSignal?.aborted) {
+    onOuterAbort();
+  } else {
+    outerSignal?.addEventListener('abort', onOuterAbort, { once: true });
+  }
   let stallTimer = setTimeout(() => controller.abort(new Error('Connection timeout')), 45000);
   const resetStallTimer = () => {
     clearTimeout(stallTimer);
@@ -343,16 +371,44 @@ async function downloadSingleFileWithResume({
     }
   } finally {
     clearTimeout(stallTimer);
+    outerSignal?.removeEventListener('abort', onOuterAbort);
   }
+}
+
+/**
+ * Cancel any in-progress ONNX model download cleanly while keeping `.part` files for later resume.
+ */
+export async function cancelJevModelDownload() {
+  if (activeAbortController) {
+    const err = new Error('DOWNLOAD_CANCELLED');
+    err.name = 'AbortError';
+    activeAbortController.abort(err);
+  }
+  if (activeDownloadPromise) {
+    try {
+      await activeDownloadPromise;
+    } catch {
+      // ignore
+    }
+  }
+  if (!isJevModelComplete()) {
+    statusState.state = 'cancelled';
+    statusState.currentFile = '';
+    statusState.speedBps = 0;
+    statusState.avgSpeedBps = 0;
+    statusState.etaSeconds = null;
+    statusState.error = null;
+  }
+  return getJevModelStatus();
 }
 
 /**
  * Ensure the full ONNX bundle exists locally, downloading from hf-mirror.com
  * (with automatic fallback to huggingface.co) and resuming partial files.
  */
-export function startJevModelDownload({ logger = console.log } = {}) {
+export async function startJevModelDownload({ logger = console.log, preferredEndpoint = '' } = {}) {
   if (isTestEnv()) {
-    return Promise.resolve({ ok: false, skipped: true, reason: 'test_env' });
+    return { ok: false, skipped: true, reason: 'test_env' };
   }
 
   const modelDir = resolveJevModelDir();
@@ -369,23 +425,39 @@ export function startJevModelDownload({ logger = console.log } = {}) {
         }
       }
     }
-    return Promise.resolve({ ok: true, modelDir, cached: true });
+    return { ok: true, modelDir, cached: true };
   }
 
+  const cleanPreferred = String(preferredEndpoint || '').trim().replace(/\/+$/, '');
   if (activeDownloadPromise) {
-    return activeDownloadPromise;
+    if (cleanPreferred && cleanPreferred !== statusState.activeEndpoint) {
+      await cancelJevModelDownload();
+    } else {
+      return activeDownloadPromise;
+    }
   }
+
+  const outerController = new AbortController();
+  activeAbortController = outerController;
 
   activeDownloadPromise = (async () => {
     fs.mkdirSync(modelDir, { recursive: true });
     const repo = getJevHfRepo();
-    const endpoints = getJevMirrorEndpoints();
+    const defaultEndpoints = getJevMirrorEndpoints();
+    const endpoints = cleanPreferred
+      ? [...new Set([cleanPreferred, ...defaultEndpoints])]
+      : defaultEndpoints;
 
+    const initialMeasure = measureLocalProgress(modelDir);
     statusState.state = 'downloading';
     statusState.error = null;
     statusState.startedAt = Date.now();
+    statusState.sessionStartBytes = initialMeasure.downloadedBytes;
+    statusState.downloadedBytes = initialMeasure.downloadedBytes;
+    statusState.completedFiles = initialMeasure.completedFiles;
     statusState.lastTickAt = 0;
     statusState.speedBps = 0;
+    statusState.avgSpeedBps = 0;
     statusState.etaSeconds = null;
 
     try {
@@ -393,6 +465,11 @@ export function startJevModelDownload({ logger = console.log } = {}) {
       let completedCount = 0;
 
       for (const item of JEV_MODEL_FILES) {
+        if (outerController.signal.aborted) {
+          const abortErr = new Error('DOWNLOAD_CANCELLED');
+          abortErr.name = 'AbortError';
+          throw abortErr;
+        }
         const finalPath = path.join(modelDir, item.path);
         if (fs.existsSync(finalPath)) {
           const st = fs.statSync(finalPath);
@@ -410,8 +487,18 @@ export function startJevModelDownload({ logger = console.log } = {}) {
         let lastErr = null;
 
         for (const endpoint of endpoints) {
+          if (outerController.signal.aborted) {
+            const abortErr = new Error('DOWNLOAD_CANCELLED');
+            abortErr.name = 'AbortError';
+            throw abortErr;
+          }
           statusState.activeEndpoint = endpoint;
           for (let attempt = 1; attempt <= 3; attempt += 1) {
+            if (outerController.signal.aborted) {
+              const abortErr = new Error('DOWNLOAD_CANCELLED');
+              abortErr.name = 'AbortError';
+              throw abortErr;
+            }
             try {
               await downloadSingleFileWithResume({
                 endpoint,
@@ -419,11 +506,15 @@ export function startJevModelDownload({ logger = console.log } = {}) {
                 fileItem: item,
                 modelDir,
                 baseCompletedBytes: completedBytesSoFar,
+                outerSignal: outerController.signal,
                 logger,
               });
               fileDownloaded = true;
               break;
             } catch (err) {
+              if (outerController.signal.aborted || err?.name === 'AbortError') {
+                throw err;
+              }
               lastErr = err;
               if (typeof logger === 'function') {
                 logger(
@@ -450,6 +541,7 @@ export function startJevModelDownload({ logger = console.log } = {}) {
       statusState.completedFiles = JEV_MODEL_FILES.length;
       statusState.downloadedBytes = TOTAL_EXPECTED_BYTES;
       statusState.speedBps = 0;
+      statusState.avgSpeedBps = 0;
       statusState.etaSeconds = 0;
       statusState.state = statusState.engineLoaded ? 'ready' : 'loading';
       statusState.error = null;
@@ -468,9 +560,19 @@ export function startJevModelDownload({ logger = console.log } = {}) {
 
       return { ok: true, modelDir, cached: false };
     } catch (err) {
+      if (outerController.signal.aborted || err?.name === 'AbortError') {
+        statusState.state = 'cancelled';
+        statusState.error = null;
+        statusState.currentFile = '';
+        statusState.speedBps = 0;
+        statusState.avgSpeedBps = 0;
+        statusState.etaSeconds = null;
+        return { ok: false, cancelled: true };
+      }
       statusState.state = 'error';
       statusState.error = err?.message || String(err);
       statusState.speedBps = 0;
+      statusState.avgSpeedBps = 0;
       statusState.etaSeconds = null;
       if (typeof logger === 'function') {
         logger(`[jev-model] Download failed: ${statusState.error}`);
@@ -478,6 +580,9 @@ export function startJevModelDownload({ logger = console.log } = {}) {
       return { ok: false, error: statusState.error };
     } finally {
       activeDownloadPromise = null;
+      if (activeAbortController === outerController) {
+        activeAbortController = null;
+      }
     }
   })();
 

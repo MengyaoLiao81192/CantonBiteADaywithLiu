@@ -212,3 +212,65 @@ export async function classifyAudioWithJev(params: {
     return null;
   }
 }
+
+export interface JevModelStatusPayload {
+  ok: boolean;
+  ready: boolean;
+  state: 'idle' | 'downloading' | 'loading' | 'ready' | 'cancelled' | 'error';
+  files_ready: boolean;
+  engine_loaded: boolean;
+  external_service_online?: boolean;
+  repo: string;
+  mirror_url: string;
+  active_endpoint: string;
+  model_dir: string;
+  current_file: string;
+  completed_files: number;
+  total_files: number;
+  downloaded_bytes: number;
+  total_bytes: number;
+  downloaded_mb: number;
+  total_mb: number;
+  percent: number;
+  speed_bps: number;
+  speed_mbps: number;
+  avg_speed_bps?: number;
+  avg_speed_mbps?: number;
+  eta_seconds: number | null;
+  error: string | null;
+  auto_download_enabled?: boolean;
+}
+
+export async function fetchJevModelStatus(playerId: string): Promise<JevModelStatusPayload> {
+  const res = await fetch('/api/game/jev-model/status', {
+    cache: 'no-store',
+    headers: { 'X-Player-Id': playerId },
+  });
+  if (!res.ok) throw new Error(`Failed to fetch Jev model status: ${res.status}`);
+  return res.json();
+}
+
+export async function startJevModelDownload(
+  playerId: string,
+  endpoint?: string
+): Promise<JevModelStatusPayload> {
+  const res = await fetch('/api/game/jev-model/download', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Player-Id': playerId,
+    },
+    body: JSON.stringify(endpoint ? { endpoint } : {}),
+  });
+  if (!res.ok) throw new Error(`Failed to start Jev model download: ${res.status}`);
+  return res.json();
+}
+
+export async function cancelJevModelDownload(playerId: string): Promise<JevModelStatusPayload> {
+  const res = await fetch('/api/game/jev-model/cancel', {
+    method: 'POST',
+    headers: { 'X-Player-Id': playerId },
+  });
+  if (!res.ok) throw new Error(`Failed to cancel Jev model download: ${res.status}`);
+  return res.json();
+}

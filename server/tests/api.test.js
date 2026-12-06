@@ -1021,9 +1021,18 @@ describe('Canton Bite Game Backend API', () => {
     assert.equal(resp.status, 200);
     const json = await resp.json();
     assert.equal(json.ok, true);
+    assert.equal(typeof json.ready, 'boolean');
     assert.equal(json.repo, 'ViolaStuart/canton-bite-jev-finetuned-onnx');
     assert.equal(json.mirror_url, 'https://hf-mirror.com');
     assert.equal(json.total_files, 13);
     assert.ok(json.total_bytes > 3_500_000_000);
+    assert.equal(typeof json.avg_speed_bps, 'number');
+
+    // Verify cancel endpoint responds cleanly
+    const cancelResp = await fetch(`${baseUrl}/api/game/jev-model/cancel`, { method: 'POST' });
+    assert.equal(cancelResp.status, 200);
+    const cancelJson = await cancelResp.json();
+    assert.equal(cancelJson.ok, true);
+    assert.equal(typeof cancelJson.ready, 'boolean');
   });
 });

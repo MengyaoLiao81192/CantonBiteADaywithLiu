@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LangCode, PlayerProfile, RoleMode } from '../types';
+import { JevModelStatusPayload } from '../api/client';
 import { decodeSaveCode, encodeSaveCode } from '../state/profile';
 import { useMicRecorder } from '../audio/mic';
 import { playManagedVoiceAudio, playSfx, setActiveVoiceVolume, stopAllVoiceAudio } from '../audio/sfx';
@@ -9,6 +10,8 @@ import { t } from '../i18n/text';
 
 interface Props {
   profile: PlayerProfile;
+  modelStatus?: JevModelStatusPayload | null;
+  onOpenModelDownload?: () => void;
   onUpdate: (patch: Partial<PlayerProfile>) => void;
   onSwitchRole: (role: RoleMode) => void;
   onReset: () => void;
@@ -17,6 +20,8 @@ interface Props {
 
 export const SettingsModal: React.FC<Props> = ({
   profile,
+  modelStatus,
+  onOpenModelDownload,
   onUpdate,
   onSwitchRole,
   onReset,
@@ -360,6 +365,50 @@ export const SettingsModal: React.FC<Props> = ({
           )}
           {micError && <div style={{ color: 'var(--red-alert)', fontSize: 12, marginTop: 6 }}>{micError}</div>}
         </div>
+
+        {/* Local Cantonese Fallback Model Status */}
+        {modelStatus && (
+          <div className="px-card" style={{ marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <PixelIcon name="mic" size={18} />
+                {t(lang, '本地粤语声学模型（微调 Jev）', 'Local Cantonese Model (Fine-Tuned Jev)')}
+              </span>
+              {modelStatus.ready || modelStatus.files_ready ? (
+                <span style={{ fontSize: 12, fontWeight: 900, color: 'var(--jade-dark)' }}>
+                  {t(lang, '✓ 已就绪', '✓ Ready')}
+                </span>
+              ) : (
+                onOpenModelDownload && (
+                  <button
+                    type="button"
+                    className="px-btn px-btn-sm px-btn-primary"
+                    onClick={() => {
+                      playSfx('click', profile.sfx_volume);
+                      onClose();
+                      onOpenModelDownload();
+                    }}
+                  >
+                    {t(lang, '下载 / 续传模型', 'Download / Resume Model')}
+                  </button>
+                )
+              )}
+            </div>
+            <div style={{ fontSize: 12, color: modelStatus.ready || modelStatus.files_ready ? 'var(--jade-dark)' : '#9b2219', marginTop: 6, lineHeight: 1.5 }}>
+              {modelStatus.ready || modelStatus.files_ready
+                ? t(
+                    lang,
+                    '已检测到可用本地微调 Qwen-Audio-3.1-Jev-Tiny 模型，可提供完整的粤语发音与空耳判断能力。',
+                    'Local fine-tuned Qwen-Audio-3.1-Jev-Tiny model is active for full pronunciation & mishear scoring.'
+                  )
+                : t(
+                    lang,
+                    '当前未下载本地粤语模型（已跳过），可能对粤语判断能力有所损耗；随时可点击右侧按钮从 HF 续传下载。',
+                    'Local model not downloaded yet (skipped). Cantonese pronunciation accuracy may be reduced; resume anytime.'
+                  )}
+            </div>
+          </div>
+        )}
 
         {/* Save Code Export/Import + Reset */}
         <div className="px-card" style={{ display: 'grid', gap: 8 }}>

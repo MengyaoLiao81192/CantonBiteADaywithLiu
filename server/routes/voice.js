@@ -14,7 +14,11 @@ import {
 } from '../lib/mishearLogger.js';
 import { checkJevHealth, classifyAudioWithJev } from '../lib/jevClassifier.js';
 import { checkFineTunedJevHealth, evaluateWithFineTunedJev } from '../lib/jevFineTunedClient.js';
-import { getJevModelStatus, startJevModelDownload } from '../lib/jevModelManager.js';
+import {
+  cancelJevModelDownload,
+  getJevModelStatus,
+  startJevModelDownload,
+} from '../lib/jevModelManager.js';
 import { warmupJevOnnxEngine } from '../lib/jevOnnxEngine.js';
 import { evaluateWithQwen3Asr17b, isDashscopeApiConfigured } from '../lib/deepseekVoiceCoach.js';
 import { getMishearCgUrl } from '../lib/mishearRules.js';
@@ -739,29 +743,73 @@ router.get('/jev-health', async (_req, res) => {
 
 /**
  * GET /api/game/jev-model/status
- * Inspect local ONNX model cache & hf-mirror.com auto-download progress.
+ * Inspect local ONNX model cache (relative exports/jev-finetuned-onnx or JEV_ONNX_DIR),
+ * in-process Node ONNX engine, optional external 3005 sidecar, & hf-mirror.com download progress.
  */
-router.get('/jev-model/status', (_req, res) => {
+router.get('/jev-model/status', async (_req, res) => {
+  const status = getJevModelStatus();
+  const isTest =
+    process.env.NODE_ENV === 'test' ||
+    Boolean(process.env.NODE_TEST_CONTEXT) ||
+    process.execArgv.includes('--test') ||
+    process.argv.some((a) => String(a).endsWith('.test.js'));
+
+  let externalServiceOnline = false;
+  if (!isTest) {
+    if (status.files_ready && !status.engine_loaded && status.state !== 'loading') {
+      warmupJevOnnxEngine().catch(() => {});
+    }
+    try {
+      const sidecarUrl = (process.env.JEV_FT_URL || 'http://127.0.0.1:3005').replace(/\/$/, '');
+      const resp = await fetch(`${sidecarUrl}/health`, { signal: AbortSignal.timeout(450) });
+      if (resp.ok) {
+        const j = await resp.json();
+        externalServiceOnline = Boolean(j?.ok);
+      }
+    } catch {
+      externalServiceOnline = false;
+    }
+  }
+
+  const ready = Boolean(status.files_ready || status.engine_loaded || externalServiceOnline);
   return res.json({
     ok: true,
-    ...getJevModelStatus(),
+    ...status,
+    ready,
+    external_service_online: externalServiceOnline,
   });
 });
 
 /**
  * POST /api/game/jev-model/download
- * Trigger (or resume) downloading the fine-tuned Jev ONNX bundle from hf-mirror.com.
+ * Trigger (or resume / switch mirror) downloading the fine-tuned Jev ONNX bundle.
  */
-router.post('/jev-model/download', (_req, res) => {
+router.post('/jev-model/download', async (req, res) => {
+  const preferredEndpoint =
+    typeof req.body?.endpoint === 'string' ? req.body.endpoint.trim() : '';
   const current = getJevModelStatus();
   if (current.files_ready) {
     if (!current.engine_loaded) {
       warmupJevOnnxEngine().catch(() => {});
     }
-    return res.json({ ok: true, started: false, ...getJevModelStatus() });
+    return res.json({ ok: true, started: false, ready: true, ...getJevModelStatus() });
   }
-  startJevModelDownload().catch(() => {});
-  return res.json({ ok: true, started: true, ...getJevModelStatus() });
+  startJevModelDownload({ preferredEndpoint }).catch(() => {});
+  await Promise.resolve();
+  return res.json({ ok: true, started: true, ready: false, ...getJevModelStatus() });
+});
+
+/**
+ * POST /api/game/jev-model/cancel
+ * Abort an in-progress download cleanly (keeps .part files for future resume).
+ */
+router.post('/jev-model/cancel', async (_req, res) => {
+  const status = await cancelJevModelDownload();
+  return res.json({
+    ok: true,
+    ready: Boolean(status.files_ready || status.engine_loaded),
+    ...status,
+  });
 });
 
 /**
