@@ -8,6 +8,8 @@ import zhihuRouter from './routes/zhihu.js';
 import voiceRouter from './routes/voice.js';
 import asrLabRouter from './routes/asrLab.js';
 import { ensureMishearLogDir } from './lib/mishearLogger.js';
+import { isJevModelComplete, startJevModelDownload } from './lib/jevModelManager.js';
+import { warmupJevOnnxEngine } from './lib/jevOnnxEngine.js';
 
 loadEnv();
 
@@ -130,6 +132,20 @@ export function createApp({ logger = console.log } = {}) {
       message: err?.message || 'Unexpected server error.',
     });
   });
+
+  // In non-test mode, auto-warm local ONNX engine if cached, or auto-download via hf-mirror.com when enabled
+  const isTest =
+    process.env.NODE_ENV === 'test' ||
+    Boolean(process.env.NODE_TEST_CONTEXT) ||
+    process.execArgv.includes('--test') ||
+    process.argv.some((a) => String(a).endsWith('.test.js'));
+  if (!isTest) {
+    if (isJevModelComplete()) {
+      warmupJevOnnxEngine({ logger }).catch(() => {});
+    } else if (String(process.env.JEV_AUTO_DOWNLOAD || '').toLowerCase() === 'true') {
+      startJevModelDownload({ logger }).catch(() => {});
+    }
+  }
 
   return app;
 }

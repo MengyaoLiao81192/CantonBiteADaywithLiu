@@ -1,31 +1,79 @@
-name: Build Desktop App (macOS Apple / macOS Intel / Windows x86)
+name: Build & Release Desktop App (macOS Apple / macOS Intel / Windows x64)
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
     inputs:
       create_release:
-        description: 'Publish artifacts to a GitHub Release'
+        description: 'Publish artifacts to a GitHub Release and update site links'
         required: false
-        default: 'false'
+        default: 'true'
         type: choice
         options:
-          - 'false'
           - 'true'
+          - 'false'
       release_tag:
-        description: 'Release tag name (used when create_release=true, e.g. v1.0.0)'
+        description: 'Optional custom release tag (leave empty to auto-generate v1.0.<run_number>)'
         required: false
-        default: 'v1.0.0'
+        default: ''
         type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  prepare:
+    name: Resolve Release Version
+    runs-on: ubuntu-latest
+    if: "${{ !startsWith(github.event.head_commit.message, 'chore(site): update desktop download links') }}"
+    outputs:
+      release_tag: ${{ steps.version.outputs.release_tag }}
+      app_version: ${{ steps.version.outputs.app_version }}
+      should_release: ${{ steps.version.outputs.should_release }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Compute release tag and app version
+        id: version
+        shell: bash
+        run: |
+          BASE_MM=$(node -p "const v = require('./package.json').version.split('.'); (v[0] || '1') + '.' + (v[1] || '0')")
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            VER="${TAG#v}"
+            SHOULD_RELEASE="true"
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            CUSTOM_TAG="${{ inputs.release_tag }}"
+            if [[ -n "${CUSTOM_TAG}" ]]; then
+              TAG="${CUSTOM_TAG}"
+              VER="${TAG#v}"
+            else
+              VER="${BASE_MM}.${GITHUB_RUN_NUMBER}"
+              TAG="v${VER}"
+            fi
+            SHOULD_RELEASE="${{ inputs.create_release }}"
+          else
+            VER="${BASE_MM}.${GITHUB_RUN_NUMBER}"
+            TAG="v${VER}"
+            SHOULD_RELEASE="true"
+          fi
+          echo "release_tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "app_version=${VER}" >> "${GITHUB_OUTPUT}"
+          echo "should_release=${SHOULD_RELEASE}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved release_tag=${TAG}, app_version=${VER}, should_release=${SHOULD_RELEASE}"
+
   build:
     name: Build ${{ matrix.label }}
+    needs: prepare
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -33,14 +81,18 @@ jobs:
         include:
           - label: macOS Apple Silicon (arm64)
             artifact_name: canton-bite-macos-apple-arm64
-            os: macos-14
+            os: macos-15
+            ort_platform: darwin
+            ort_arch: arm64
             build_cmd: npm --prefix electron run dist:mac:arm64
             file_pattern: |
               dist-electron/*.dmg
               dist-electron/*.zip
           - label: macOS Intel (x64)
             artifact_name: canton-bite-macos-intel-x64
-            os: macos-14
+            os: macos-15-intel
+            ort_platform: darwin
+            ort_arch: x64
             build_cmd: npm --prefix electron run dist:mac:x64
             file_pattern: |
               dist-electron/*.dmg
@@ -48,6 +100,8 @@ jobs:
           - label: Windows x86 (x64)
             artifact_name: canton-bite-windows-x86-x64
             os: windows-latest
+            ort_platform: win32
+            ort_arch: x64
             build_cmd: npm --prefix electron run dist:win:x64
             file_pattern: |
               dist-electron/*.exe
@@ -58,33 +112,45 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: '24'
 
-      - name: Install backend production dependencies
-        run: npm install --omit=dev --no-audit --no-fund
+      - name: Install backend production dependencies (with ONNXRuntime & Tokenizer)
+        run: npm ci --omit=dev --no-audit --no-fund
+
+      - name: Prune ONNXRuntime native binaries to ${{ matrix.ort_platform }}/${{ matrix.ort_arch }}
+        run: node scripts/prune_ort_binaries.mjs --platform ${{ matrix.ort_platform }} --arch ${{ matrix.ort_arch }}
 
       - name: Build web frontend (web/dist)
         run: |
-          npm --prefix web install --no-audit --no-fund
+          npm --prefix web ci --no-audit --no-fund
           npm run build:web
 
       - name: Install Electron builder dependencies
-        run: npm --prefix electron install --no-audit --no-fund
+        run: npm --prefix electron ci --no-audit --no-fund
+
+      - name: Sync Electron app version to ${{ needs.prepare.outputs.app_version }}
+        run: |
+          node -e "const fs=require('fs');const p='electron/package.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));j.version='${{ needs.prepare.outputs.app_version }}';fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');"
 
       - name: Package ${{ matrix.label }}
         run: ${{ matrix.build_cmd }}
 
-      - name: List packaged outputs
+      - name: Verify packaged outputs and guard against recursive bloat
         shell: bash
-        run: ls -lh dist-electron/
+        run: |
+          ls -lh dist-electron/
+          if find dist-electron -path '*app.asar.unpacked/node_modules/canton-bite-game*' | grep -q .; then
+            echo "ERROR: Recursive canton-bite-game copy detected inside app.asar.unpacked!"
+            exit 1
+          fi
 
       - name: Upload ${{ matrix.label }} artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact_name }}
           path: ${{ matrix.file_pattern }}
@@ -92,13 +158,24 @@ jobs:
           retention-days: 30
 
   release:
-    name: Publish GitHub Release
-    needs: build
+    name: Publish GitHub Release & Update Site Links
+    needs: [prepare, build]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.create_release == 'true'
+    if: ${{ needs.prepare.outputs.should_release == 'true' }}
     steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
       - name: Download all platform artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
@@ -107,16 +184,44 @@ jobs:
         run: ls -lh release-assets/
 
       - name: Create GitHub Release with all desktop installers
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
-          name: "揾食广东：刘看山的一天 Desktop (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }})"
+          tag_name: ${{ needs.prepare.outputs.release_tag }}
+          target_commitish: ${{ github.sha }}
+          name: "揾食广东：刘看山的一天 Desktop (${{ needs.prepare.outputs.release_tag }})"
+          make_latest: true
           body: |
-            ## 《揾食广东：刘看山的一天》(Canton Bite) 桌面端安装包
+            ## 《揾食广东：刘看山的一天》(Canton Bite) 桌面端安装包 (${{ needs.prepare.outputs.release_tag }})
 
-            - **macOS Apple Silicon (M1/M2/M3/M4)**: `CantonBite-*-mac-arm64.dmg` / `.zip`
-            - **macOS Intel**: `CantonBite-*-mac-x64.dmg` / `.zip`
-            - **Windows x86 (64-bit)**: `CantonBite-*-win-x64-setup.exe`（安装版） / `CantonBite-*-win-x64-portable.exe`（免安装便携版）
+            - **macOS Apple Silicon (M1/M2/M3/M4)**: `CantonBite-${{ needs.prepare.outputs.app_version }}-mac-arm64.dmg` / `.zip`
+            - **macOS Intel (x64)**: `CantonBite-${{ needs.prepare.outputs.app_version }}-mac-x64.dmg` / `.zip`
+            - **Windows x86 (64-bit)**: `CantonBite-${{ needs.prepare.outputs.app_version }}-win-x64-setup.exe`（安装版） / `CantonBite-${{ needs.prepare.outputs.app_version }}-win-x64-portable.exe`（免安装便携版）
+
+            ### 端侧粤语 AI 模型说明（零 Python 依赖）
+            - 桌面端已内置跨平台 **ONNXRuntime** 推理引擎（`Qwen-Audio-3.1-Jev-Tiny` 微调粤语评测架构）；
+            - 首次启动客户端时会自动通过 **`https://hf-mirror.com`** 镜像高速拉取 [ViolaStuart/canton-bite-jev-finetuned-onnx](https://huggingface.co/ViolaStuart/canton-bite-jev-finetuned-onnx) 权重并支持断点续传；
+            - 下载完成后永久缓存在本机应用数据目录，后续无需联网、零外部 API Key 离线运行。
           files: release-assets/*
           draft: false
           prerelease: false
+
+      - name: Update site/index.html & site/release-manifest.json download links
+        run: |
+          node scripts/update_site_downloads.mjs \
+            --tag "${{ needs.prepare.outputs.release_tag }}" \
+            --version "${{ needs.prepare.outputs.app_version }}" \
+            --repo "${{ github.repository }}" \
+            --assets-dir release-assets
+
+      - name: Commit & push updated site download links to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/index.html site/release-manifest.json
+          if git diff --cached --quiet; then
+            echo "Site download links already up to date."
+            exit 0
+          fi
+          git commit -m "chore(site): update desktop download links for ${{ needs.prepare.outputs.release_tag }} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -53,6 +53,21 @@ async function startEmbeddedServer(gameRoot) {
   }
   loadOptionalEnvFiles(gameRoot);
 
+  // Configure built-in ONNXRuntime Jev engine cache & automatic hf-mirror.com download
+  const defaultModelDir = path.join(app.getPath('userData'), 'models', 'jev-finetuned-onnx');
+  if (!process.env.JEV_ONNX_DIR) {
+    process.env.JEV_ONNX_DIR = defaultModelDir;
+  }
+  if (!process.env.JEV_HF_MIRROR && !process.env.HF_ENDPOINT) {
+    process.env.JEV_HF_MIRROR = 'https://hf-mirror.com';
+  }
+  if (!process.env.JEV_HF_REPO) {
+    process.env.JEV_HF_REPO = 'ViolaStuart/canton-bite-jev-finetuned-onnx';
+  }
+  if (process.env.JEV_AUTO_DOWNLOAD === undefined) {
+    process.env.JEV_AUTO_DOWNLOAD = 'true';
+  }
+
   const serverEntry = path.join(gameRoot, 'server', 'index.js');
   const mod = await import(pathToFileURL(serverEntry).href);
   const expressApp = mod.createApp({

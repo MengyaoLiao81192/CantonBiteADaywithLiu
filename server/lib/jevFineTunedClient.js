@@ -7,6 +7,8 @@
  */
 
 import { matchMishearScene } from './mishearRules.js';
+import { isJevModelComplete } from './jevModelManager.js';
+import { jevNodeOnnxEngine } from './jevOnnxEngine.js';
 
 const DEFAULT_JEV_FT_URL = process.env.JEV_FT_URL || 'http://127.0.0.1:3005';
 const DEFAULT_THRESHOLD = Number(process.env.JEV_FT_THRESHOLD || 0.5);
@@ -43,15 +45,95 @@ function mapProbToGameScore(probTrue, passed, threshold = 0.5) {
 }
 
 export async function checkFineTunedJevHealth(timeoutMs = 1200) {
+  if (!isDisabledForTests() && !process.env.JEV_FT_URL) {
+    if (jevNodeOnnxEngine.isLoaded()) {
+      return jevNodeOnnxEngine.getHealth();
+    }
+    if (isJevModelComplete()) {
+      const loaded = await jevNodeOnnxEngine.ensureLoaded();
+      if (loaded) return jevNodeOnnxEngine.getHealth();
+    }
+  }
   try {
     const resp = await fetch(`${DEFAULT_JEV_FT_URL.replace(/\/$/, '')}/health`, {
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!resp.ok) return { ok: false };
-    return await resp.json();
+    if (resp.ok) return await resp.json();
   } catch {
-    return { ok: false };
+    // fall through
   }
+  if (!isDisabledForTests() && jevNodeOnnxEngine.isLoaded()) {
+    return jevNodeOnnxEngine.getHealth();
+  }
+  return { ok: false };
+}
+
+async function fetchRawFineTunedEval({
+  audioBuffer,
+  targetCardId,
+  targetWord,
+  jyutping,
+  threshold,
+  timeoutMs,
+}) {
+  // Prefer in-process Node ONNXRuntime engine when model bundle is cached locally
+  // (unless caller explicitly pointed JEV_FT_URL at a dedicated external sidecar)
+  const preferInProcess = !process.env.JEV_FT_URL && (jevNodeOnnxEngine.isLoaded() || isJevModelComplete());
+  if (preferInProcess) {
+    try {
+      const localRaw = await jevNodeOnnxEngine.evaluate({
+        audioBuffer,
+        targetCardId,
+        targetWord,
+        jyutping,
+        threshold,
+      });
+      if (localRaw?.ok && localRaw.stage1) {
+        return localRaw;
+      }
+    } catch {
+      // fall back to HTTP sidecar
+    }
+  }
+
+  try {
+    const resp = await fetch(`${DEFAULT_JEV_FT_URL.replace(/\/$/, '')}/evaluate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        audio_base64: audioBuffer.toString('base64'),
+        target_card_id: targetCardId,
+        target_word: targetWord,
+        jyutping,
+        threshold,
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (resp.ok) {
+      const raw = await resp.json();
+      if (raw?.ok && raw.stage1) return raw;
+    }
+  } catch {
+    // fall back to in-process engine if available
+  }
+
+  if (!preferInProcess && (jevNodeOnnxEngine.isLoaded() || isJevModelComplete())) {
+    try {
+      const localRaw = await jevNodeOnnxEngine.evaluate({
+        audioBuffer,
+        targetCardId,
+        targetWord,
+        jyutping,
+        threshold,
+      });
+      if (localRaw?.ok && localRaw.stage1) {
+        return localRaw;
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return null;
 }
 
 export async function evaluateWithFineTunedJev({
@@ -68,20 +150,14 @@ export async function evaluateWithFineTunedJev({
   if (!targetCardId) return null;
 
   try {
-    const resp = await fetch(`${DEFAULT_JEV_FT_URL.replace(/\/$/, '')}/evaluate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        audio_base64: audioBuffer.toString('base64'),
-        target_card_id: targetCardId,
-        target_word: targetWord,
-        jyutping,
-        threshold,
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
+    const raw = await fetchRawFineTunedEval({
+      audioBuffer,
+      targetCardId,
+      targetWord,
+      jyutping,
+      threshold,
+      timeoutMs,
     });
-    if (!resp.ok) return null;
-    const raw = await resp.json();
     if (!raw?.ok || !raw.stage1) return null;
 
     const word = targetWord || raw.target_word || targetCardId;

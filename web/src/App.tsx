@@ -38,6 +38,7 @@ import { GalleryScreen } from './pages/GalleryScreen';
 import { ShopScreen } from './pages/ShopScreen';
 import { WardrobeItem } from './data/wardrobe';
 import { ZhihuTipCollectPill } from './components/ZhihuTipCollectPill';
+import { JevModelBanner } from './components/JevModelBanner';
 import { t } from './i18n/text';
 
 const ACHIEVEMENT_CG_FALLBACK: Record<string, string> = {
@@ -1493,6 +1494,7 @@ export default function App() {
           onClose={() => setSettingsOpen(false)}
         />
       )}
+      <JevModelBanner lang={lang} />
     </div>
   );
 }

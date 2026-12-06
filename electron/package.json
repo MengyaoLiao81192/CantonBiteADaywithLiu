@@ -7,13 +7,13 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "pack:dir": "electron-builder --dir",
-    "dist:mac": "electron-builder --mac dmg --arm64",
-    "dist:mac:arm64": "electron-builder --mac dmg zip --arm64",
-    "dist:mac:x64": "electron-builder --mac dmg zip --x64",
-    "dist:mac:all": "electron-builder --mac dmg zip --arm64 --x64",
-    "dist:win": "electron-builder --win nsis portable --x64",
-    "dist:win:x64": "electron-builder --win nsis portable --x64"
+    "pack:dir": "electron-builder --dir --publish never",
+    "dist:mac": "electron-builder --mac dmg --arm64 --publish never",
+    "dist:mac:arm64": "electron-builder --mac dmg zip --arm64 --publish never",
+    "dist:mac:x64": "electron-builder --mac dmg zip --x64 --publish never",
+    "dist:mac:all": "electron-builder --mac dmg zip --arm64 --x64 --publish never",
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:win:x64": "electron-builder --win nsis portable --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^35.1.5",
@@ -23,6 +23,7 @@
     "appId": "com.cantonbite.adaywithliu",
     "productName": "揾食广东：刘看山的一天",
     "copyright": "Copyright © 2026 Canton Bite Team",
+    "npmRebuild": false,
     "directories": {
       "output": "../dist-electron",
       "buildResources": "assets"
@@ -30,7 +31,9 @@
     "files": [
       "main.cjs",
       "preload.cjs",
-      "assets/**/*"
+      "assets/**/*",
+      "!node_modules/**",
+      "!**/node_modules/**"
     ],
     "extraResources": [
       {

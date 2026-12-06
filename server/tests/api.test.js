@@ -1015,4 +1015,15 @@ describe('Canton Bite Game Backend API', () => {
       assert.equal(json.mishear_cg_url, null);
     }
   });
+
+  it('GET /api/game/jev-model/status reports hf-mirror.com default mirror and ONNX repo metadata', async () => {
+    const resp = await fetch(`${baseUrl}/api/game/jev-model/status`);
+    assert.equal(resp.status, 200);
+    const json = await resp.json();
+    assert.equal(json.ok, true);
+    assert.equal(json.repo, 'ViolaStuart/canton-bite-jev-finetuned-onnx');
+    assert.equal(json.mirror_url, 'https://hf-mirror.com');
+    assert.equal(json.total_files, 13);
+    assert.ok(json.total_bytes > 3_500_000_000);
+  });
 });

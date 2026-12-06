@@ -14,6 +14,8 @@ import {
 } from '../lib/mishearLogger.js';
 import { checkJevHealth, classifyAudioWithJev } from '../lib/jevClassifier.js';
 import { checkFineTunedJevHealth, evaluateWithFineTunedJev } from '../lib/jevFineTunedClient.js';
+import { getJevModelStatus, startJevModelDownload } from '../lib/jevModelManager.js';
+import { warmupJevOnnxEngine } from '../lib/jevOnnxEngine.js';
 import { evaluateWithQwen3Asr17b, isDashscopeApiConfigured } from '../lib/deepseekVoiceCoach.js';
 import { getMishearCgUrl } from '../lib/mishearRules.js';
 
@@ -726,12 +728,40 @@ router.post('/classify-audio-jev', maybeMultipart, async (req, res) => {
 });
 
 router.get('/jev-health', async (_req, res) => {
+  const modelStatus = getJevModelStatus();
   const ft = await checkFineTunedJevHealth();
   if (ft?.ok) {
-    return res.json(ft);
+    return res.json({ ...ft, model_status: modelStatus });
   }
   const status = await checkJevHealth();
-  return res.json(status);
+  return res.json({ ...status, model_status: modelStatus });
+});
+
+/**
+ * GET /api/game/jev-model/status
+ * Inspect local ONNX model cache & hf-mirror.com auto-download progress.
+ */
+router.get('/jev-model/status', (_req, res) => {
+  return res.json({
+    ok: true,
+    ...getJevModelStatus(),
+  });
+});
+
+/**
+ * POST /api/game/jev-model/download
+ * Trigger (or resume) downloading the fine-tuned Jev ONNX bundle from hf-mirror.com.
+ */
+router.post('/jev-model/download', (_req, res) => {
+  const current = getJevModelStatus();
+  if (current.files_ready) {
+    if (!current.engine_loaded) {
+      warmupJevOnnxEngine().catch(() => {});
+    }
+    return res.json({ ok: true, started: false, ...getJevModelStatus() });
+  }
+  startJevModelDownload().catch(() => {});
+  return res.json({ ok: true, started: true, ...getJevModelStatus() });
 });
 
 /**
