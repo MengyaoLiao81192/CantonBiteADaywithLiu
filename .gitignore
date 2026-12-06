@@ -28,3 +28,6 @@ scripts/breeze_anchors_v2/
 # Local playtest user recordings (keep markdown classification report only)
 server/mishear_logs/audio/
 server/mishear_logs/*.jsonl
+
+# Local experimental benchmark lab
+lab/

@@ -689,11 +689,12 @@ export const MarketChapter2: React.FC<Props> = ({
         `哈？听着有点像「${scene.mishearGagZh}」喎！买菜直接喊「老板 / 老细」、问「几多钱」或讲「平啲啦」就啱晒！`
       );
       const confPct = Math.round(((jev?.top_mishear_prob ?? 0) as number) * 100);
+      const thrPct = Math.round(((jev?.threshold ?? 0.14) as number) * 100);
       setLiuReaction(
         t(
           lang,
-          `Jev 音频空耳命中「${scene.mishearGagZh}」（${confPct}% > 阈值 ${Math.round(((jev?.threshold ?? 0.23) as number) * 100)}%）！`,
-          `Jev Audio Mishear "${scene.mishearGagEn}" (${confPct}% > threshold ${Math.round(((jev?.threshold ?? 0.23) as number) * 100)}%)!`
+          `语音空耳命中「${scene.mishearGagZh}」（${confPct}% > 阈值 ${thrPct}%）！`,
+          `Audio Mishear "${scene.mishearGagEn}" (${confPct}% > threshold ${thrPct}%)!`
         )
       );
       triggerFirstMishearCg(assignedId);

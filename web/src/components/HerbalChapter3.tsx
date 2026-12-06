@@ -629,11 +629,12 @@ export const HerbalChapter3: React.FC<Props> = ({
       setLiuState('liu_unsure');
       playSfx('panic', profile.sfx_volume);
       const confPct = Math.round(((jev?.top_mishear_prob ?? 0) as number) * 100);
+      const thrPct = Math.round(((jev?.threshold ?? 0.14) as number) * 100);
       setBrewFeedback(
         t(
           lang,
-          `Jev 音频空耳命中「${scene.mishearGagZh}」（${confPct}% > 阈值 ${Math.round(((jev?.threshold ?? 0.23) as number) * 100)}%）！砂锅差点听岔，再准确念一次「${nextHerb.nameZh}」吧！`,
-          `Jev Audio Mishear "${scene.mishearGagEn}" (${confPct}% > threshold ${Math.round(((jev?.threshold ?? 0.23) as number) * 100)}%)! Try pronouncing "${nextHerb.nameEn}" clearly!`
+          `语音空耳命中「${scene.mishearGagZh}」（${confPct}% > 阈值 ${thrPct}%）！砂锅差点听岔，再准确念一次「${nextHerb.nameZh}」吧！`,
+          `Audio Mishear "${scene.mishearGagEn}" (${confPct}% > threshold ${thrPct}%)! Try pronouncing "${nextHerb.nameEn}" clearly!`
         )
       );
       triggerFirstMishearCg(assignedId);

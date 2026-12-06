@@ -1,15 +1,18 @@
 /**
- * Client for the local Qwen-Audio-3.1-Jev-Tiny Per-Word Independent Audio Decision Sidecar
- * (scripts/jev_mishear_server.py on http://127.0.0.1:3002).
+ * Client for the local Per-Word Independent Audio Mishear Decision Sidecar
+ * (default: Scheme A `scripts/whisper_mishear_server.py` on http://127.0.0.1:3002,
+ *  using alvanlii/whisper-small-cantonese + openai/whisper-small Teacher-Forcing Log-Likelihood;
+ *  also drop-in compatible with optional `scripts/jev_mishear_server.py`).
  *
- * Strict Rules (BUG-61):
- *   - Every target word (`targetCardId`) has its OWN independent Jev Choice group of size `n`
- *     (correct target pronunciation + this word's mishear variants + other/unrelated), ZERO sharing!
- *   - A mishear CG for `targetCardId` triggers ONLY if `top_mishear_prob > 0.7 / n` (`threshold_met === true`).
- *   - NEVER force-assign a mishear below threshold, and NEVER borrow another word's mishear group!
+ * Strict Rules (BUG-61 / BUG-62):
+ *   - Every target word (`targetCardId`) has its OWN independent candidate group of size `n`
+ *     (correct target pronunciation + this word's mishear variants + other/unrelated baseline), ZERO sharing!
+ *   - A mishear CG for `targetCardId` triggers ONLY if NOT confident-correct, NOT unrelated (`other`),
+ *     and `top_mishear_prob > 0.7 / n` (`threshold_met === true`).
  */
 
-const DEFAULT_JEV_URL = process.env.JEV_CLASSIFIER_URL || 'http://127.0.0.1:3002';
+const DEFAULT_JEV_URL =
+  process.env.AUDIO_CLASSIFIER_URL || process.env.JEV_CLASSIFIER_URL || 'http://127.0.0.1:3002';
 
 function isJevDisabledForTests() {
   if (process.env.JEV_FORCE_ENABLE === 'true') return false;

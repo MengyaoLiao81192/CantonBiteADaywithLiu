@@ -170,10 +170,12 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
       const audioBytes = result.audio_stats?.bytes ?? audioBuffer.length;
       const isSilent = audioBytes < 200 || audioRms < 0.012;
 
-      // 1a. If Jev is confident the player pronounced the target Cantonese word correctly (>= 0.70),
-      // PASS cleanly (NEVER hijack a clearly correct pronunciation into a mishear)!
-      if (!isSilent && jev.choice === 'correct' && Number(jev.correct_prob || 0) >= 0.70) {
-        const passTier = Number(jev.correct_prob) >= 0.80 ? 1 : 2;
+      // 1a. If Scheme A (Whisper Conditional LL) or Jev is confident the player pronounced
+      // the target Cantonese word correctly (choice==='correct' & high prob), PASS cleanly!
+      const passProbFloor = jev.engine === 'whisper-conditional-ll' ? 0.45 : 0.70;
+      const tier1Floor = jev.engine === 'whisper-conditional-ll' ? 0.60 : 0.80;
+      if (!isSilent && jev.choice === 'correct' && Number(jev.correct_prob || 0) >= passProbFloor && !jev.threshold_met) {
+        const passTier = Number(jev.correct_prob) >= tier1Floor ? 1 : 2;
         const rxPass = passTier === 1 ? rxT1 : rxT2;
         return {
           ...result,
@@ -234,7 +236,7 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
       };
     }
 
-    // Already matched THIS word's exact text mishear rule -> preserve & attach Jev telemetry
+    // Already matched THIS word's exact text mishear rule -> preserve & attach audio classifier telemetry
     if (result.mishear_cg_triggered && result.mishear_cg_card_id === card.card_id) {
       return {
         ...result,
@@ -242,7 +244,39 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
       };
     }
 
-    // Strict per-word 0.7 / n threshold check via Jev!
+    // BUG-62: Scheme A acoustic rescue for Chrome Web Speech API Cantonese typos
+    // (e.g., player genuinely said "马蹄糕" / "唔该" with strong Whisper LL >= -2.8 & correct_prob >= 0.50,
+    //  while browser ASR mis-transcribed "馬鐵糕" / "唔"). Unrelated words like "靚仔" fall into `other` and are NEVER rescued!
+    if (
+      jev.engine === 'whisper-conditional-ll' &&
+      jev.choice === 'correct' &&
+      !jev.threshold_met &&
+      Number(jev.correct_prob || 0) >= 0.50 &&
+      Number(jev.target_avg_logprob ?? -20) >= -2.8
+    ) {
+      const passTier = Number(jev.correct_prob) >= 0.65 ? 1 : 2;
+      const rxPass = passTier === 1 ? rxT1 : rxT2;
+      return {
+        ...result,
+        score: passTier === 1 ? Math.min(95, Math.round(78 + Number(jev.correct_prob) * 18)) : 74,
+        tier: passTier,
+        recognized_text: card.word_yue,
+        recognized_jyutping: card.jyutping || result.recognized_jyutping,
+        liu_state: passTier === 1 ? 'liu_success' : 'liu_unsure',
+        liu_reply_yue: rxPass.liu_reply_yue || rxT1.liu_reply_yue || '讲得几地道喎！',
+        liu_reply_en: rxPass.liu_reply_en || rxT1.liu_reply_en || 'Authentic Cantonese!',
+        misheard_joke: null,
+        mishear_cg_triggered: false,
+        mishear_cg_card_id: null,
+        mishear_cg_url: null,
+        mishear_confidence: 0,
+        needs_rescue: false,
+        morph_state: passTier === 1 ? 'perfect' : 'wobbly',
+        jev_classification: jev,
+      };
+    }
+
+    // Strict per-word 0.7 / n threshold check via Scheme A Whisper LL / Jev!
     if (jev.threshold_met && jev.assigned_card_id === card.card_id) {
       return {
         ...result,

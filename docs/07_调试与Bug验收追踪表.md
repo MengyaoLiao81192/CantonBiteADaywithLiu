@@ -455,6 +455,13 @@
 
 ---
 
+### `BUG-62` · 正式切换至方案 A（Whisper 0-Shot 条件对数似然音频打分引擎）：20 组单字独立候选集 + `other_lp=-3.85` 无关语音防误触 + 严格 `0.7/n` 阈值 + 浏览器 ASR 误转声学救回
+- **用户决策**：在独立三方案对比实验室（方案 A Whisper 条件对数似然 / 方案 B 参考音 DTW / 方案 C Jev Choice）实测后，选定将 **方案 A** 正式接入 `/Users/viola/canton-bite-game` 主游戏。
+- **开发状态**：`[x]` 已修复（1. **新建生产级方案 A 推理服务** [whisper_mishear_server.py](file:///Users/viola/canton-bite-game/scripts/whisper_mishear_server.py) 常驻 `127.0.0.1:3002`（无缝兼容 `/health` 与 `/classify-mishear` 协议）：同时加载本地 `alvanlii/whisper-small-cantonese`（自动转香港繁体评分）与 `openai/whisper-small`，采用批量 Teacher-Forcing（去除无用 `generate()` 解码，Apple Silicon MPS 加载 `2.54s`），内置 20 组完全独立的单字候选集 `WORD_CANDIDATE_GROUPS` + 实测校准的无关/静音基线 `OTHER_BASELINE_LP = -3.85`（`n = 1 + k + 1`），仅在非正确、非无关且 `top_mishear_prob > 0.7 / n` 时触发当前词空耳；2. **后端无缝对接与 ASR 错字声学救回**：[jevClassifier.js](file:///Users/viola/canton-bite-game/server/lib/jevClassifier.js) 支持 `AUDIO_CLASSIFIER_URL || JEV_CLASSIFIER_URL`，[voice.js](file:///Users/viola/canton-bite-game/server/routes/voice.js) 适配 `whisper-conditional-ll` 概率阈值并新增「Chrome 粤语 ASR 错字声学救回」（当真实录音 `correct_prob >= 0.50` 且 `target_avg_logprob >= -2.8` 时救回如 `馬鐵糕→马蹄糕`、`唔→唔该`，而无关词如 `靚仔` 落入 `other` 绝不误救）；3. **前端文案与工程配置**：更新 [MarketChapter2.tsx](file:///Users/viola/canton-bite-game/web/src/components/MarketChapter2.tsx) / [HerbalChapter3.tsx](file:///Users/viola/canton-bite-game/web/src/components/HerbalChapter3.tsx) 提示文案、在 [package.json](file:///Users/viola/canton-bite-game/package.json) 新增 `start:audio-ai` / `start:whisper`、在 [.gitignore](file:///Users/viola/canton-bite-game/.gitignore) 忽略临时实验目录 `lab/` 并释放临时 `:3009` 进程；4. 重建前端 `index-DdSC18WV.js`、重启 `:3001` 与 `:3002`、后端单测 **12/12 PASS**、线上 `:3001 -> :3002` 实测 5 条关键实录音频 **5/5 PASS**（`C1_01 靚仔` 落入 `other` 零误触、`C1_03 可數簿` 不误触、`C1_07 腸/長粉` 精准触发 `C1_07`、`C1_08 馬鐵糕` & `C1_05 唔` 正确判为 `correct`），提交 QA 验收）
+- **QA 验收状态**：`[x]` 已验收通过（67/67：`GET :3001/api/game/jev-health` 返回 `engine="whisper-conditional-ll"`, `isolated_word_mode=true`, `threshold_formula="0.7/n"`, `other_baseline_lp=-3.85`, `classes=20`；`whisper_mishear_server.py` 20 组独立 `WORD_CANDIDATE_GROUPS` + 繁体映射 + 批量 Teacher-Forcing + 无关基线完整；真实录音实测 `C1_01` `choice="other"` & `met=false`、`C1_03` `met=false`、`C1_07(腸/長粉)` `met=true` & `assigned="C1_07"`、`C1_05(唔)` `choice="correct"` & `met=false` 全通过；`voice.js` 声学救回、`.gitignore` 含 `lab/`、`:3009` 已释放、`index-DdSC18WV.js` 线上实载与单测 `12/12 PASS` 均通过，详见第三节）
+
+---
+
 ## 三、 QA 调试 Agent 验收日志（由 Rex `agy` `gemini-4-neon-medium` 填写）
 
 > 待开发修复全部 5 项 Bug 后，由 Rex 窗口中的 `gemini-4-neon-medium` 调试 Agent 逐项执行模拟调试并在此追加验收报告。
@@ -1110,3 +1117,23 @@
 #### 4. 构建产物与后端单测
 - `web/dist` 最新时间戳晚于 `web/src`（`+11.3s`），线上 `http://127.0.0.1:3001/` 实载最新 `/assets/index-ZM7r86p6.js`（及 `/assets/index-DVloIp8q.css`）。
 - `cd /Users/viola/canton-bite-game && npm run test:server` → **12/12 PASS**（0 fail，耗时 `821.2ms`）。
+
+### 2026-12-06 20:38 `BUG-62`（方案 A：Whisper 0-Shot 条件对数似然音频打分引擎 + 无关基线防误触 + 声学救回）专项验收 & 回归报告（执行模型：Gemini 4 Neon Medium）
+
+- **总体结论**：`BUG-62` **`[x]` 通过验收**（截至目前全表共计 **67 / 67 项**：`BUG-H01`–`H04`、`BUG-01`–`62`、`OPS-01` 已 100% 通过验收），零退回、零回归；后端单测 **12/12 PASS**。
+
+#### 1. 引擎健康检查与核心实现审阅
+- `GET http://127.0.0.1:3001/api/game/jev-health` → `HTTP 200`：`{"ok":true,"engine":"whisper-conditional-ll","models":["alvanlii/whisper-small-cantonese","openai/whisper-small"],"device":"mps","load_seconds":2.54,"classes":20,"isolated_word_mode":true,"threshold_formula":"0.7/n","other_baseline_lp":-3.85}`。
+- [whisper_mishear_server.py](file:///Users/viola/canton-bite-game/scripts/whisper_mishear_server.py)：确认具备 **20 组**完全独立 `WORD_CANDIDATE_GROUPS`（`C1_01`–`C1_08`、`C2_01`–`C2_05`、`C3_01`–`C3_06`、`C3_08`）、香港繁体映射、批量 Teacher-Forcing（`decoder_input_ids` / `log_softmax`）与无关/静音基线 `-3.85`。
+- [voice.js](file:///Users/viola/canton-bite-game/server/routes/voice.js)：确认具备 `choice === 'correct'` 与 `correct_prob` 声学救回逻辑。
+
+#### 2. 真实历史录音线上实测（`POST :3001/api/game/classify-audio-jev`）
+- `C1_01 靚仔`（`10-22-21-920Z_ch1_dimsum_C1_01_T3.webm`）：`choice="other"`, `correct_prob=0.0398`, `threshold_met=false`, `assigned_card_id=""`, `fallback_assigned=false` → **落入无关基线，零误触**；
+- `C1_03 可數簿`（`10-20-28-151Z_ch1_dimsum_C1_03_T3.webm`）：`choice="correct"`, `correct_prob=0.3951`, `threshold_met=false`, `assigned_card_id=""`, `fallback_assigned=false` → **不误触**；
+- `C1_07 腸/長粉`（`10-21-38-571Z_ch1_dimsum_C1_07_T2.webm`）：`choice="mishear_3"`, `top_mishear_prob=0.3572 > 0.1167`, `threshold_met=true`, `assigned_card_id="C1_07"`, `fallback_assigned=false` → **精准触发 `C1_07`**；
+- `C1_05 唔`（`10-27-46-291Z_ch1_dimsum_C1_05_T2.webm`）：`choice="correct"`, `correct_prob=0.7327`, `threshold_met=false`, `assigned_card_id=""`, `fallback_assigned=false` → **正确识别为 `correct` 不触发空耳**。
+
+#### 3. 工程清理、线上产物与回归单测
+- [.gitignore](file:///Users/viola/canton-bite-game/.gitignore) 包含 `lab/`；临时实验端口 `127.0.0.1:3009` 实测已释放关闭。
+- `web/dist` 最新时间戳晚于 `web/src`（`+14.7s`），线上 `http://127.0.0.1:3001/` 实载最新 `/assets/index-DdSC18WV.js` 与 `/assets/index-DVloIp8q.css`。
+- `cd /Users/viola/canton-bite-game && npm run test:server` → **12/12 PASS**（0 fail，耗时 `822.9ms`）。
