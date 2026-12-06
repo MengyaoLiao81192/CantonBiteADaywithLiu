@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>揾食广东：刘看山的一天 · Canton Bite | 2026 知乎黑客松 S3 官方主页</title>
+  <meta name="description" content="2026 知乎黑客松 S3 参赛作品《揾食广东：刘看山的一天》官方网站：开罗像素风 × 粤语语音实时交互 × 本地端侧音频 AI，提供三版本客户端下载、阿豪粤语路演 Demo 视频在线观看与 GitHub 开源仓库。" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <style>
+    @font-face {
+      font-family: 'ZCOOLHuangYou';
+      src: url('assets/fonts/zcool-huangyou-sub.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'LXGWWenKai';
+      src: url('assets/fonts/lxgw-wenkai-sub.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'PressStart2P';
+      src: url('assets/fonts/PressStart2P-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-deep: #1A110C;
+      --bg-wood: #281B14;
+      --bg-panel: #322117;
+      --cream: #FFF8EA;
+      --cream-soft: #F5E8CE;
+      --wood-dark: #2C1A10;
+      --wood-border: #6E4A2E;
+      --gold: #F2B134;
+      --gold-light: #FFE299;
+      --jade: #1B7A57;
+      --jade-bright: #2FA87A;
+      --jade-mint: #8BFFCA;
+      --red: #C83A2B;
+      --red-soft: #FF8E82;
+      --zhihu: #0066FF;
+      --zhihu-light: #79B3FF;
+      --ink-light: #FFF7E6;
+      --ink-muted: #D8C4A8;
+      --ink-dark: #26160D;
+      --shadow-hard: 6px 6px 0 rgba(10, 6, 4, 0.72);
+      --shadow-sm: 4px 4px 0 rgba(10, 6, 4, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(rgba(242, 177, 52, 0.08) 2px, transparent 2px),
+        radial-gradient(rgba(47, 168, 122, 0.05) 2px, transparent 2px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: var(--ink-light);
+      font-family: 'LXGWWenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+    .font-display { font-family: 'ZCOOLHuangYou', 'PingFang SC', sans-serif; letter-spacing: 1px; }
+    .font-arcade { font-family: 'PressStart2P', monospace; }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Pixel Button System */
+    .px-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 19px;
+      letter-spacing: 1px;
+      color: var(--ink-dark);
+      background: var(--cream);
+      border: 3px solid var(--wood-dark);
+      box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.16), var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      user-select: none;
+    }
+    .px-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.16), 6px 6px 0 rgba(10, 6, 4, 0.8);
+      filter: brightness(1.04);
+    }
+    .px-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.2), 1px 1px 0 rgba(10, 6, 4, 0.8);
+    }
+    .px-btn-gold { background: var(--gold); color: #1D120A; border-color: #1A100A; }
+    .px-btn-jade { background: var(--jade); color: #FFFDF7; border-color: #0B2E20; }
+    .px-btn-zhihu { background: var(--zhihu); color: #FFFFFF; border-color: #062863; }
+    .px-btn-dark { background: #2D1F17; color: var(--gold-light); border-color: var(--gold); }
+    .px-btn-sm { padding: 7px 14px; font-size: 16px; }
+
+    /* Pixel Card & Ornaments */
+    .px-panel {
+      position: relative;
+      background: var(--bg-wood);
+      border: 4px solid var(--gold);
+      box-shadow: inset 0 0 0 3px #140C08, var(--shadow-hard);
+    }
+    .px-card-cream {
+      position: relative;
+      background: var(--cream);
+      color: var(--ink-dark);
+      border: 4px solid var(--wood-dark);
+      box-shadow: inset 0 0 0 3px #E5CFA8, var(--shadow-hard);
+    }
+    .corner-orn {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .corner-tl { top: -12px; left: -12px; }
+    .corner-tr { top: -12px; right: -12px; }
+    .corner-bl { bottom: -12px; left: -12px; }
+    .corner-br { bottom: -12px; right: -12px; }
+
+    /* Sticky Top RPG HUD Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(26, 17, 12, 0.95);
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img { width: 40px; height: 40px; object-fit: contain; }
+    .brand-title {
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 22px;
+      color: var(--ink-light);
+      letter-spacing: 1px;
+    }
+    .brand-sub {
+      font-family: 'PressStart2P', monospace;
+      font-size: 9px;
+      color: var(--jade-mint);
+      display: block;
+      margin-top: 2px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      padding: 6px 12px;
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 17px;
+      color: var(--gold-light);
+      border: 2px solid transparent;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .nav-pill:hover {
+      border-color: var(--gold);
+      background: rgba(242, 177, 52, 0.14);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      padding: 46px 0 54px;
+      overflow: hidden;
+      border-bottom: 4px solid var(--wood-border);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(26, 17, 12, 0.78) 0%, rgba(26, 17, 12, 0.88) 70%, #1A110C 100%),
+        url('assets/cg/bg_three_times.jpg') center/cover no-repeat;
+      z-index: 0;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 34px;
+      align-items: center;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      background: var(--zhihu);
+      color: #fff;
+      border: 3px solid #0B2556;
+      box-shadow: 3px 3px 0 #090604;
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 17px;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: clamp(38px, 5vw, 56px);
+      line-height: 1.14;
+      letter-spacing: 2px;
+      color: var(--ink-light);
+      text-shadow: 4px 4px 0 #0D0705;
+      margin-bottom: 12px;
+    }
+    .hero-title span { color: var(--gold); }
+    .hero-en {
+      font-family: 'PressStart2P', monospace;
+      font-size: 12px;
+      color: var(--jade-mint);
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+    }
+    .hero-desc {
+      font-size: 18px;
+      color: #EFE1C8;
+      margin-bottom: 24px;
+      max-width: 560px;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      background: rgba(29, 20, 16, 0.9);
+      border: 3px solid var(--wood-border);
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 26px;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .stat-box .lbl { font-size: 13px; color: var(--ink-muted); margin-top: 3px; }
+
+    .hero-showcase {
+      position: relative;
+      padding: 14px;
+      background: #23160F;
+      border: 5px solid var(--gold);
+      box-shadow: inset 0 0 0 3px #120B08, 10px 10px 0 rgba(0, 0, 0, 0.6);
+    }
+    .hero-showcase img.cover {
+      width: 100%;
+      display: block;
+      border: 3px solid #120B08;
+      cursor: pointer;
+    }
+    .hero-showcase-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #171D30;
+      border: 3px solid #FFF7E6;
+      box-shadow: inset 0 0 0 2px #4B6699;
+    }
+    .hero-liu-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--ink-light);
+      text-align: left;
+      font-family: inherit;
+    }
+    .hero-liu-btn img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      background: #281B14;
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Section Headers */
+    section.block { padding: 58px 0; }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+      padding-bottom: 14px;
+      border-bottom: 3px dashed var(--wood-border);
+    }
+    .sec-tag {
+      display: inline-block;
+      font-family: 'PressStart2P', monospace;
+      font-size: 11px;
+      color: var(--jade-mint);
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 34px;
+      letter-spacing: 1.5px;
+      color: var(--ink-light);
+      text-shadow: 3px 3px 0 #0D0705;
+    }
+    .sec-sub { font-size: 16px; color: var(--ink-muted); max-width: 520px; }
+
+    /* Video Theater Section */
+    .video-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 0.78fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .arcade-tv {
+      padding: 14px;
+      background: #241710;
+      border: 5px solid var(--gold);
+      box-shadow: inset 0 0 0 3px #120B08, var(--shadow-hard);
+    }
+    .tv-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--gold-light);
+      font-family: 'ZCOOLHuangYou', sans-serif;
+    }
+    .tv-dots { display: flex; gap: 6px; }
+    .tv-dot { width: 12px; height: 12px; border: 2px solid #120B08; }
+    .video-wrap {
+      position: relative;
+      background: #0B0806;
+      border: 4px solid #120B08;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+    .video-wrap video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #0B0806;
+    }
+    .chapter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .chap-chip {
+      padding: 6px 11px;
+      background: #1A110C;
+      border: 2px solid var(--wood-border);
+      color: var(--gold-light);
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chap-chip:hover, .chap-chip.active {
+      background: var(--gold);
+      color: #1D120A;
+      border-color: #1D120A;
+    }
+    .video-info-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .video-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .v-meta-pill {
+      padding: 8px 10px;
+      background: #1B120D;
+      border: 2px solid var(--wood-border);
+      color: var(--ink-muted);
+    }
+    .v-meta-pill strong { display: block; color: var(--gold-light); font-size: 15px; }
+    .video-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* 4-Act Feature Cards */
+    .acts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .act-card {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 18px;
+      padding: 16px;
+      align-items: center;
+    }
+    .act-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border: 3px solid var(--wood-dark);
+      display: block;
+      cursor: pointer;
+    }
+    .act-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 15px;
+      background: var(--jade);
+      color: #FFFDF7;
+      border: 2px solid #0C3123;
+      margin-bottom: 6px;
+    }
+    .act-title {
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 24px;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+    .act-desc { font-size: 15px; color: #4A3324; line-height: 1.55; }
+
+    /* Tech & Zhihu Banner */
+    .tech-strip {
+      margin-top: 24px;
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .tech-item {
+      padding: 14px 16px;
+      background: #1C130E;
+      border: 3px solid var(--jade-bright);
+    }
+    .tech-item h4 {
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 21px;
+      color: var(--jade-mint);
+      margin-bottom: 6px;
+    }
+    .tech-item p { font-size: 14.5px; color: var(--ink-muted); }
+
+    /* 3-Version Download Cards */
+    .downloads-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+    .dl-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+    .dl-card.featured {
+      border-color: var(--gold);
+      background: #2E1F15;
+    }
+    .dl-ribbon {
+      position: absolute;
+      top: -14px;
+      right: 16px;
+      padding: 4px 12px;
+      background: var(--red);
+      color: #FFFDF7;
+      border: 3px solid #1A0A08;
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 15px;
+      box-shadow: 3px 3px 0 #0C0604;
+    }
+    .dl-platform {
+      font-family: 'PressStart2P', monospace;
+      font-size: 10px;
+      color: var(--jade-mint);
+    }
+    .dl-name {
+      font-family: 'ZCOOLHuangYou', sans-serif;
+      font-size: 27px;
+      color: var(--ink-light);
+      line-height: 1.2;
+    }
+    .dl-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .dl-pill {
+      padding: 3px 9px;
+      background: #1A110C;
+      border: 2px solid var(--wood-border);
+      color: var(--gold-light);
+    }
+    .dl-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 15px;
+      color: #EADAC0;
+      flex: 1;
+      margin: 4px 0 8px;
+    }
+    .dl-list li::before {
+      content: '▸ ';
+      color: var(--gold);
+      font-weight: 900;
+    }
+    .dl-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Quickstart Terminal Box */
+    .cmd-box {
+      margin-top: 24px;
+      padding: 18px 20px;
+      background: #120C09;
+      border: 3px solid var(--wood-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .cmd-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      color: var(--jade-mint);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* Gallery Strip */
+    .gallery-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 14px;
+    }
+    .gal-item {
+      background: #261A14;
+      border: 3px solid var(--wood-border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .gal-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+    .gal-item img {
+      width: 100%;
+      height: 152px;
+      object-fit: cover;
+      display: block;
+    }
+    .gal-cap {
+      padding: 8px 10px;
+      font-size: 14px;
+      color: var(--gold-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* GitHub Banner + Footer */
+    .github-box {
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #162238 0%, #241914 100%);
+      border: 4px solid var(--zhihu-light);
+      box-shadow: inset 0 0 0 3px #0C1524, var(--shadow-hard);
+    }
+    footer {
+      border-top: 4px solid var(--wood-border);
+      padding: 28px 0 42px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Lightbox & Script Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 4, 0.86);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .modal-img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border: 3px solid var(--gold);
+      background: #120B08;
+      display: block;
+    }
+    .script-pre {
+      background: #140D0A;
+      border: 3px solid var(--wood-border);
+      padding: 16px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--cream-soft);
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .video-layout, .acts-grid, .downloads-grid, .tech-strip {
+        grid-template-columns: 1fr;
+      }
+      .act-card { grid-template-columns: 1fr; }
+      .stat-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Optional 8-Bit BGM (only plays when user clicks toggle) -->
+  <audio id="bgm-audio" src="assets/audio/bgm_title.m4a" loop preload="none"></audio>
+
+  <!-- Sticky Top RPG HUD Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="assets/sprites/game_logo.png" alt="揾食广东官方像素徽标" class="pixel" />
+        <div>
+          <span class="brand-title">揾食广东：刘看山的一天</span>
+          <span class="brand-sub">CANTON BITE · 16-BIT PIXEL RPG</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#video" class="nav-pill">🎬 路演视频</a>
+        <a href="#about" class="nav-pill">🥟 游戏介绍</a>
+        <a href="#downloads" class="nav-pill">💾 三版本下载</a>
+        <a href="#gallery" class="nav-pill">🖼️ 实机画廊</a>
+        <button id="bgm-toggle" class="px-btn px-btn-dark px-btn-sm" type="button" title="播放或暂停 8-Bit 主题曲">
+          🎵 8-Bit BGM：关
+        </button>
+        <a id="nav-github-link" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-gold px-btn-sm">
+          ★ GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section id="top" class="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-kicker">🏆 2026 知乎黑客松 S3「湾区共创季」 · AI × 陪伴与交互</div>
+        <h1 class="hero-title">揾食广东：<br /><span>刘看山的一天</span></h1>
+        <div class="hero-en">CANTON BITE: A DAY WITH LIU · EDGE VOICE AI GAME</div>
+        <p class="hero-desc">
+          一款<strong>开罗像素风 × 粤语实时语音交互 × 端侧音频 AI</strong>的岭南寻味游戏。
+          让知乎吉祥物刘看山化身你的粤语嘴替搭档——在早茶楼、午市街市、凉茶铺与复古 KTV 里，
+          把「不敢开口怕社死」变成<strong>「说错也能解锁爆笑空耳 CG」</strong>的烟火冒险！
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="#video" class="px-btn px-btn-gold">▶ 观看粤语路演视频</a>
+          <a href="#downloads" class="px-btn px-btn-jade">⬇ 下载客户端（3 版本）</a>
+          <a id="hero-github-link" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-dark">
+            ⌘ GitHub 开源仓库
+          </a>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-box"><div class="num">3 + 1</div><div class="lbl">全天候关卡 + KTV</div></div>
+          <div class="stat-box"><div class="num">20 套</div><div class="lbl">16:9 爆笑空耳 CG</div></div>
+          <div class="stat-box"><div class="num">262 条</div><div class="lbl">12 街坊粤语原声</div></div>
+          <div class="stat-box"><div class="num">0 Key</div><div class="lbl">全量本地离线可玩</div></div>
+        </div>
+      </div>
+
+      <div class="hero-showcase">
+        <img src="assets/ornaments/corner_lychee_tl.png" alt="" class="corner-orn corner-tl pixel" />
+        <img src="assets/ornaments/corner_longan_tr.png" alt="" class="corner-orn corner-tr pixel" />
+        <img src="assets/ornaments/corner_longan_bl.png" alt="" class="corner-orn corner-bl pixel" />
+        <img src="assets/ornaments/corner_lychee_br.png" alt="" class="corner-orn corner-br pixel" />
+        <img
+          src="assets/screens/01_cover_home.jpg"
+          alt="揾食广东：刘看山的一天 实机封面"
+          class="cover"
+          onclick="openImageModal('assets/screens/01_cover_home.jpg', '实机主封面 · 刘看山换装实时同步全关卡')"
+        />
+        <div class="hero-showcase-bar">
+          <button id="liu-interact" class="hero-liu-btn" type="button" title="点一点刘看山切换表情">
+            <img id="liu-sprite" src="assets/sprites/liu_proud.png" alt="刘看山" class="pixel" />
+            <div>
+              <div class="font-display" style="color: var(--gold); font-size: 16px;">刘看山 · 点击互动 ▼</div>
+              <div id="liu-quip" style="font-size: 14px; color: #FFF8EA;">「早安！今天跟我一齐去西关叹早茶啦～」</div>
+            </div>
+          </button>
+          <span class="font-arcade" style="font-size: 10px; color: var(--jade-mint); white-space: nowrap;">PRESS START</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO VIDEO THEATER & DOWNLOAD -->
+  <section id="video" class="block">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">01 // DEMO SHOWCASE VIDEO</div>
+          <h2 class="sec-title">🎬 官方粤语路演 Demo 视频（在线播放 & 下载）</h2>
+        </div>
+        <div class="sec-sub">由游戏内角色「表哥阿豪」原声粤语全程解说，105 秒带你看遍三幕实机、空耳名场面、端侧 AI 与《月光光》KTV！</div>
+      </div>
+
+      <div class="video-layout">
+        <!-- Pixel TV Player -->
+        <div class="arcade-tv">
+          <div class="tv-top-bar">
+            <span>📺 CANTON BITE · 1080P 30FPS 粤语原声路演片（配简中字幕）</span>
+            <div class="tv-dots">
+              <span class="tv-dot" style="background:#C83A2B;"></span>
+              <span class="tv-dot" style="background:#F2B134;"></span>
+              <span class="tv-dot" style="background:#2FA87A;"></span>
+            </div>
+          </div>
+          <div class="video-wrap">
+            <video
+              id="demo-video"
+              controls
+              playsinline
+              preload="metadata"
+              poster="assets/screens/01_cover_home.jpg"
+            >
+              <source src="assets/video/demo.mp4" type="video/mp4" />
+              您的浏览器不支持 HTML5 视频播放，请点击右侧按钮直接下载高清 MP4。
+            </video>
+          </div>
+          <!-- 7-Chapter Instant Jump Bar -->
+          <div class="chapter-bar" id="chapter-bar">
+            <button class="chap-chip active" data-seek="0">0:00 开场亮题</button>
+            <button class="chap-chip" data-seek="11.83">0:12 早茶空耳</button>
+            <button class="chap-chip" data-seek="30.53">0:31 午市讲价</button>
+            <button class="chap-chip" data-seek="48.56">0:49 凉茶切脉</button>
+            <button class="chap-chip" data-seek="62.60">1:03 端侧 AI</button>
+            <button class="chap-chip" data-seek="77.23">1:17 知乎衣橱</button>
+            <button class="chap-chip" data-seek="90.00">1:30 KTV 月光光</button>
+          </div>
+        </div>
+
+        <!-- Video Intro & Download Card -->
+        <div class="px-panel video-info-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="assets/sprites/npc_cousin_hao.png" alt="表哥阿豪" class="pixel" style="width:62px;height:62px;border:3px solid var(--gold);background:#1A110C;object-fit:contain;" />
+            <div>
+              <div class="font-display" style="font-size:22px;color:var(--gold);">表哥阿豪 · 粤语导览</div>
+              <div style="font-size:14px;color:var(--ink-muted);">Breeze-TTS-2 粤语原声 × OnSet 16-Bit 制片</div>
+            </div>
+          </div>
+
+          <p style="font-size:15px;color:#EFE1C8;">
+            本片完整演示「普通话/英语点单金币对半」「把虾饺念成下饺子触发空耳动画」「菜场外地口音拒降价 vs 粤语搭条葱」「老中医变速切脉」「端侧 Qwen-Audio 架构」及终章《月光光》KTV 与海报导出。
+          </p>
+
+          <div class="video-meta-grid">
+            <div class="v-meta-pill"><span>视频规格</span><strong>1920×1080 · 30fps</strong></div>
+            <div class="v-meta-pill"><span>时长 / 体积</span><strong>1分45秒 · 13 MB</strong></div>
+            <div class="v-meta-pill"><span>配音语言</span><strong>地道广州粤语</strong></div>
+            <div class="v-meta-pill"><span>字幕版本</span><strong>简中同步字幕</strong></div>
+          </div>
+
+          <div class="video-actions">
+            <a id="video-dl-mp4" href="assets/video/demo.mp4" download="揾食广东_刘看山的一天_粤语路演Demo.mp4" class="px-btn px-btn-gold">
+              ⬇ 直接下载高清 MP4（13 MB）
+            </a>
+            <a id="video-intro-external" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-jade px-btn-sm">
+              🔗 视频介绍页 / 备用分流下载
+            </a>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <a href="assets/video/demo-subtitles.srt" download="揾食广东_字幕.srt" class="px-btn px-btn-dark px-btn-sm">
+                📄 下载 SRT 字幕
+              </a>
+              <button type="button" id="open-script-btn" class="px-btn px-btn-dark px-btn-sm">
+                📜 查看视频台本
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME INTRODUCTION -->
+  <section id="about" class="block" style="background: rgba(18, 11, 8, 0.55); border-top: 3px solid var(--wood-border); border-bottom: 3px solid var(--wood-border);">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">02 // GAMEPLAY & ARCHITECTURE</div>
+          <h2 class="sec-title">🥟 游戏介绍 · 岭南一日烟火行程</h2>
+        </div>
+        <div class="sec-sub">三幕全天候主关卡 + 复古 KTV 隐藏终章，把方言学习、市井民俗与知乎深度知识装进一台 16-bit 像素掌机。</div>
+      </div>
+
+      <div class="acts-grid">
+        <article class="px-card-cream act-card">
+          <img src="assets/screens/03_ch1_spotlight_guide.jpg" alt="第一幕 叹早茶" class="act-thumb" onclick="openImageModal('assets/screens/03_ch1_spotlight_guide.jpg', '第一幕 · 08:00 西关茶楼叹早茶与叩指礼')" />
+          <div>
+            <span class="act-badge">08:00 · 第一幕</span>
+            <h3 class="act-title">早起叹早茶 × 空耳变形</h3>
+            <p class="act-desc">听懂 6 位粤港澳茶客点单，声控塑形虾饺与叉烧包；普通话/英语直念金币对半，把「虾饺」念成「下饺子」秒弹 16:9 爆笑空耳 CG！还能敲桌行叩指礼。</p>
+          </div>
+        </article>
+
+        <article class="px-card-cream act-card">
+          <img src="assets/screens/05_ch2_market_map.jpg" alt="第二幕 行午市" class="act-thumb" onclick="openImageModal('assets/screens/05_ch2_market_map.jpg', '第二幕 · 12:30 立体像素西关街市全景地图')" />
+          <div>
+            <span class="act-badge" style="background:#B86B11;border-color:#5A3104;">12:30 · 第二幕</span>
+            <h3 class="act-title">立体像素街市 × 真实砍价</h3>
+            <p class="act-desc">手持 ¥80 逛肉档、海鲜、豆腐、蔬菜四档口：普通话砍价被识破外地口音基本不降价，改口粤语「老细平啲啦」「搭条葱」立享熟客价与 ¥0 白送香葱！</p>
+          </div>
+        </article>
+
+        <article class="px-card-cream act-card">
+          <img src="assets/screens/07_ch3_herbal_pulse.jpg" alt="第三幕 饮凉茶" class="act-thumb" onclick="openImageModal('assets/screens/07_ch3_herbal_pulse.jpg', '第三幕 · 15:30 老中医变速切脉与古法砂锅煎药')" />
+          <div>
+            <span class="act-badge" style="background:#2A5E4B;border-color:#0F291F;">15:30 · 第三幕</span>
+            <h3 class="act-title">老中医切脉 × 声控砂锅</h3>
+            <p class="act-desc">体验弦/滑/浮三脉象变速节拍切脉，分清上火热气与湿气重；按《中国药典》把岭南草药逐味用粤语念入砂锅，嗓门过大还会触发「猛火顶飞锅盖」彩蛋！</p>
+          </div>
+        </article>
+
+        <article class="px-card-cream act-card">
+          <img src="assets/screens/09_ktv_encore.jpg" alt="隐藏终章 复古 KTV" class="act-thumb" onclick="openImageModal('assets/screens/09_ktv_encore.jpg', '隐藏终章 · 西关 90s 霓虹 KTV 合唱《月光光》')" />
+          <div>
+            <span class="act-badge" style="background:#7A2B6F;border-color:#3A1034;">21:00 · 隐藏终章</span>
+            <h3 class="act-title">复古 KTV《月光光》× 海报工坊</h3>
+            <p class="act-desc">收档后与表哥阿豪在双色霓虹包厢合唱广府童谣《月光光》（支持跟唱/合唱/纯伴奏三模式），通关后一键定制并导出 3:4 岭南寻味纪念海报！</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Tech & Zhihu Highlights -->
+      <div class="px-panel tech-strip">
+        <div class="tech-item">
+          <h4>🧠 端侧空耳引擎 · Qwen-Audio-Jev</h4>
+          <p>20 组单字完全独立候选集 + 严格 <strong>0.7 / n</strong> 概率门控，彻底杜绝跨词串台误触；Apple Silicon MPS 本地约 2.8s 启动，零云端延迟。</p>
+        </div>
+        <div class="tech-item">
+          <h4>🎙️ 12 街坊声库 · Breeze-TTS-2</h4>
+          <p>为 12 位粤港澳街坊建立独立声学锚点，离线合成 <strong>262 条</strong>地道粤语人声与专属疑惑兜底语音，支持零外部 API Key 全量离线畅玩。</p>
+        </div>
+        <div class="tech-item" style="border-color: var(--zhihu-light);">
+          <h4 style="color: var(--zhihu-light);">🦉 知乎生态 & 刘看山百变衣橱</h4>
+          <p><strong>42 张</strong>风味词卡 + <strong>12 篇</strong>手动收集知乎锦囊精选 + 站内直搜回流（1.5s 离线降级），外加 <strong>126 张</strong>刘看山广府/知乎联名像素换装！</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-VERSION APP DOWNLOAD CENTER -->
+  <section id="downloads" class="block">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">03 // DOWNLOADS · 3 EDITIONS</div>
+          <h2 class="sec-title">💾 客户端与源码下载（共三种版本）</h2>
+        </div>
+        <div class="sec-sub">根据你的设备算力与体验场景自由选择——支持开箱离线端侧 AI、低配极速体验与开发者全量源码复现。</div>
+      </div>
+
+      <div class="downloads-grid">
+        <!-- Version 1 -->
+        <div class="px-panel dl-card featured">
+          <div class="dl-ribbon">★ 评委推荐</div>
+          <div class="dl-platform">EDITION 01 · MACOS ARM64</div>
+          <h3 class="dl-name">macOS 完整端侧 AI 离线版</h3>
+          <div class="dl-meta">
+            <span class="dl-pill">M1 / M2 / M3 / M4</span>
+            <span class="dl-pill">v1.0.0</span>
+            <span class="dl-pill">离线零 Key</span>
+          </div>
+          <ul class="dl-list">
+            <li>完整集成 <strong>Qwen-Audio-3.1-Jev-Tiny</strong> 本地端侧空耳引擎（MPS 加速）</li>
+            <li>内含 12 位街坊 262 条 Breeze-TTS-2 地道粤语原声与《月光光》KTV 曲库</li>
+            <li>含 20 套 16:9 空耳 CG、126 张刘看山换装与开发者模式一键验收</li>
+          </ul>
+          <a id="dl-edition-1" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/latest" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-gold">
+            ⬇ 下载 macOS 完整版（App）
+          </a>
+          <div class="dl-note" id="dl-note-1">推荐给 Apple Silicon Mac 用户，一键启动完整本地端侧 AI 体验。</div>
+        </div>
+
+        <!-- Version 2 -->
+        <div class="px-panel dl-card">
+          <div class="dl-platform">EDITION 02 · WINDOWS / INTEL MAC</div>
+          <h3 class="dl-name">通用轻量极速桌面版</h3>
+          <div class="dl-meta">
+            <span class="dl-pill">Win 10/11 & Intel Mac</span>
+            <span class="dl-pill">v1.0.0-lite</span>
+            <span class="dl-pill">轻量化秒开</span>
+          </div>
+          <ul class="dl-list">
+            <li>免安装大体积 Python 模型依赖，普通轻薄本也可流畅运行全三幕关卡</li>
+            <li>完整保留全部 262 条粤语配音、校准空耳匹配器、无麦兜底与三语切换</li>
+            <li>支持在 <code>.env</code> 选配云端多模态语音裁判与知乎开放搜索 API</li>
+          </ul>
+          <a id="dl-edition-2" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/latest" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-jade">
+            ⬇ 下载通用轻量版（Lite）
+          </a>
+          <div class="dl-note" id="dl-note-2">零 GPU 门槛，适合 Windows 与无独立显存设备极速体验。</div>
+        </div>
+
+        <!-- Version 3 -->
+        <div class="px-panel dl-card">
+          <div class="dl-platform">EDITION 03 · WEB / SOURCE / DOCKER</div>
+          <h3 class="dl-name">全量源码 & Web 自托管版</h3>
+          <div class="dl-meta">
+            <span class="dl-pill">Node.js 18+</span>
+            <span class="dl-pill">Apache-2.0 / MIT</span>
+            <span class="dl-pill">12/12 单测</span>
+          </div>
+          <ul class="dl-list">
+            <li>完整 React + Vite 前端、无状态 Express 后端与全部美术/音频资产源码</li>
+            <li>包含 <code>Jev</code> / <code>Whisper</code> 双声学空耳服务与 Breeze-TTS-2 声库构建脚本</li>
+            <li>支持 <code>npm start</code> 本地一键托管或单容器部署，附 12 项自动化单元测试</li>
+          </ul>
+          <a id="dl-edition-3" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-zhihu">
+            ⬇ 下载源码整合包（ZIP）
+          </a>
+          <div class="dl-note" id="dl-note-3">适合开发者与黑客松评委进行代码审阅、单测验证与二次共创。</div>
+        </div>
+      </div>
+
+      <!-- One-line Terminal Quickstart -->
+      <div class="cmd-box">
+        <div style="min-width:0;flex:1;">
+          <div class="font-display" style="font-size:17px;color:var(--gold);margin-bottom:4px;">⚡ 开发者本地 30 秒极速拉起命令（零 API Key 离线可玩）</div>
+          <div class="cmd-code" id="quickstart-cmd">git clone https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu.git &amp;&amp; cd CantonBiteADaywithLiu &amp;&amp; npm install &amp;&amp; npm --prefix web install &amp;&amp; npm run build:web &amp;&amp; npm start</div>
+        </div>
+        <button id="copy-cmd-btn" type="button" class="px-btn px-btn-dark px-btn-sm">📋 复制命令</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS & MISHEAR CG GALLERY -->
+  <section id="gallery" class="block" style="background: rgba(18, 11, 8, 0.55); border-top: 3px solid var(--wood-border); border-bottom: 3px solid var(--wood-border);">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">04 // PIXEL GALLERY</div>
+          <h2 class="sec-title">🖼️ 实机截图 · 爆笑空耳 CG · 广东四城明信片</h2>
+        </div>
+        <div class="sec-sub">点击任意画面即可放大检视像素细节（游戏内美术馆已完整收录 166 项画作、立绘与原声）。</div>
+      </div>
+
+      <div class="gallery-filters" id="gallery-filters">
+        <button class="px-btn px-btn-gold px-btn-sm" data-filter="all">全部精选</button>
+        <button class="px-btn px-btn-dark px-btn-sm" data-filter="screen">实机界面</button>
+        <button class="px-btn px-btn-dark px-btn-sm" data-filter="mishear">爆笑空耳 CG</button>
+        <button class="px-btn px-btn-dark px-btn-sm" data-filter="travel">广东四城彩蛋</button>
+      </div>
+
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- GITHUB & HACKATHON FOOTER -->
+  <section id="github" class="block">
+    <div class="container">
+      <div class="github-box">
+        <div style="max-width:640px;">
+          <div class="font-arcade" style="font-size:11px;color:var(--zhihu-light);margin-bottom:8px;">OPEN SOURCE · GITHUB REPOSITORY</div>
+          <h2 class="font-display" style="font-size:34px;color:#FFF;margin-bottom:8px;">MengyaoLiao81192 / CantonBiteADaywithLiu</h2>
+          <p style="font-size:16px;color:#D6E6FF;">
+            全部前后端源码、端侧 Qwen-Audio-3.1-Jev-Tiny 空耳推理服务、Breeze-TTS-2 粤语声库构建脚本、12 项自动化单元测试与完整产品说明计划书均已开源托管于 GitHub。欢迎 Star、体验与提 Issue！
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <a id="footer-github-repo" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-gold">
+            ★ 访问 GitHub 主页
+          </a>
+          <a id="footer-github-releases" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-zhihu">
+            📦 Releases 全部安装包
+          </a>
+          <a href="https://hackathon-s3.event.zhihu.com/#campus" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-dark">
+            🏆 知乎黑客松 S3 赛事页
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="font-display" style="font-size:20px;color:var(--gold);margin-bottom:6px;">
+        《揾食广东：刘看山的一天》（Canton Bite: A Day with Liu）
+      </div>
+      <div>2026 知乎黑客松 S3「湾区共创季」参赛作品 · 陪你笑着开口讲第一句粤语</div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="img-modal" class="modal-backdrop" onclick="closeModal('img-modal')">
+    <div class="px-panel modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <strong id="img-modal-title" class="font-display" style="font-size:22px;color:var(--gold);"></strong>
+        <button type="button" class="px-btn px-btn-sm" onclick="closeModal('img-modal')">✕ 关闭</button>
+      </div>
+      <img id="img-modal-src" src="" alt="" class="modal-img" />
+    </div>
+  </div>
+
+  <!-- VIDEO SCRIPT MODAL -->
+  <div id="script-modal" class="modal-backdrop" onclick="closeModal('script-modal')">
+    <div class="px-panel modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <strong class="font-display" style="font-size:24px;color:var(--gold);">📜 路演视频 7 幕粤语讲解台本（表哥阿豪原声）</strong>
+        <button type="button" class="px-btn px-btn-sm" onclick="closeModal('script-modal')">✕ 关闭</button>
+      </div>
+      <div class="script-pre">【0:00 开场亮题】
+来广东，最怕什么？不是找不到美食，而是讲粤语怕社死。
+知乎黑客松作品《揾食广东：刘看山的一天》，让刘看山成为你的粤语嘴替搭档！
+
+【0:12 第一幕 · 清晨叹早茶与爆笑空耳】
+清晨八点，先去西关茶楼叹早茶。我们把说错粤语，做成爆笑惊喜。
+普通话或英语点单听得懂，但金币减半；把虾饺念成下饺子，秒弹空耳动画边笑边学！
+
+【0:31 第二幕 · 午市立体街市与真实讲价】
+中午走进立体像素西关街市，体验真实民俗。
+普通话砍价会被识破外地口音，基本不降价；改口喊“老细平啲啦”“搭条葱”，立刻拿下街坊熟客价与免费香葱！
+
+【0:49 第三幕 · 凉茶铺变速切脉与声控砂锅】
+午后来老字号凉茶铺，跟林阿爷变速切脉，轻松分清上火热气与湿气重。
+再用粤语把草药逐味念进砂锅现熬，嗓门太大还会把砂锅盖顶飞！
+
+【1:03 端侧 AI 音频架构与粤语声库】
+好玩背后，是全量离线的端侧音频架构。
+二十组单字独立空耳引擎 + 严格概率门控，更有十二位街坊、两百六十条地道粤语原声。
+
+【1:17 知乎生态闭环与刘看山百变衣橱】
+游戏更深度打通知乎社区生态：四十二张词卡、十二篇知乎锦囊与直搜回流，外加一百二十六张刘看山广府换装立绘！
+
+【1:30 复古 KTV《月光光》与纪念海报终章】
+夜晚在复古霓虹包厢合唱粤语童谣《月光光》，一键导出你的岭南寻味纪念海报。
+《揾食广东：刘看山的一天》，陪你笑着开口讲第一句粤语！</div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================
+     * SITE_CONFIG — 统一链接配置区（上传安装包或外链后改这里即可）
+     * ============================================================
+     */
+    const SITE_CONFIG = {
+      githubRepo: 'https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu',
+      githubReleases: 'https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases',
+      // 三个不同版本 App 下载链接（上传 DMG / EXE / ZIP 到 GitHub Releases 或网盘后直接替换 URL）
+      downloads: {
+        edition1Url: 'https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/latest',
+        edition2Url: 'https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/latest',
+        edition3Url: 'https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/archive/refs/heads/main.zip',
+      },
+      // 视频介绍外链 / 备用视频下载页（如知乎视频、B站视频或 GitHub Releases 资产链接）
+      videoIntroExternalUrl: 'https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases',
+      videoDirectDownloadUrl: 'assets/video/demo.mp4',
+    };
+
+    // Apply centralized links
+    document.getElementById('nav-github-link').href = SITE_CONFIG.githubRepo;
+    document.getElementById('hero-github-link').href = SITE_CONFIG.githubRepo;
+    document.getElementById('footer-github-repo').href = SITE_CONFIG.githubRepo;
+    document.getElementById('footer-github-releases').href = SITE_CONFIG.githubReleases;
+    document.getElementById('dl-edition-1').href = SITE_CONFIG.downloads.edition1Url;
+    document.getElementById('dl-edition-2').href = SITE_CONFIG.downloads.edition2Url;
+    document.getElementById('dl-edition-3').href = SITE_CONFIG.downloads.edition3Url;
+    document.getElementById('video-intro-external').href = SITE_CONFIG.videoIntroExternalUrl;
+    document.getElementById('video-dl-mp4').href = SITE_CONFIG.videoDirectDownloadUrl;
+
+    // 1. Optional 8-Bit BGM toggle (strictly muted unless clicked)
+    const bgmAudio = document.getElementById('bgm-audio');
+    const bgmBtn = document.getElementById('bgm-toggle');
+    const demoVideo = document.getElementById('demo-video');
+    let bgmOn = false;
+    bgmBtn.addEventListener('click', () => {
+      if (!bgmOn) {
+        demoVideo.pause();
+        bgmAudio.volume = 0.35;
+        bgmAudio.play().then(() => {
+          bgmOn = true;
+          bgmBtn.textContent = '🎵 8-Bit BGM：开';
+        }).catch(() => {});
+      } else {
+        bgmAudio.pause();
+        bgmOn = false;
+        bgmBtn.textContent = '🎵 8-Bit BGM：关';
+      }
+    });
+    // Auto-pause BGM whenever Demo video plays (never double-audio!)
+    demoVideo.addEventListener('play', () => {
+      if (bgmOn) {
+        bgmAudio.pause();
+        bgmOn = false;
+        bgmBtn.textContent = '🎵 8-Bit BGM：关';
+      }
+    });
+
+    // 2. Interactive Liu Kanshan Hero Companion
+    const LIU_STATES = [
+      { img: 'assets/sprites/liu_proud.png', text: '「早安！今天跟我一齐去西关叹早茶啦～」' },
+      { img: 'assets/sprites/liu_panic.png', text: '「唔好啊！把虾饺念成下饺子啦！！救命！」' },
+      { img: 'assets/sprites/liu_success.png', text: '「老细平啲啦～耶！芳姐免费搭条葱畀我哋！」' },
+      { img: 'assets/sprites/liu_idle.png', text: '「今晚仲有表哥阿豪 KTV 合唱《月光光》喔！」' },
+    ];
+    let liuIdx = 0;
+    document.getElementById('liu-interact').addEventListener('click', () => {
+      liuIdx = (liuIdx + 1) % LIU_STATES.length;
+      document.getElementById('liu-sprite').src = LIU_STATES[liuIdx].img;
+      document.getElementById('liu-quip').textContent = LIU_STATES[liuIdx].text;
+    });
+
+    // 3. Video 7-Chapter Instant Seek Chips
+    const chapButtons = Array.from(document.querySelectorAll('.chap-chip'));
+    chapButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = parseFloat(btn.getAttribute('data-seek') || '0');
+        demoVideo.currentTime = sec;
+        demoVideo.play().catch(() => {});
+        chapButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    demoVideo.addEventListener('timeupdate', () => {
+      const cur = demoVideo.currentTime;
+      let activeBtn = chapButtons[0];
+      for (const b of chapButtons) {
+        if (cur >= parseFloat(b.getAttribute('data-seek') || '0') - 0.3) activeBtn = b;
+      }
+      chapButtons.forEach((b) => b.classList.toggle('active', b === activeBtn));
+    });
+
+    // 4. Copy Quickstart Command
+    const copyBtn = document.getElementById('copy-cmd-btn');
+    copyBtn.addEventListener('click', () => {
+      const txt = document.getElementById('quickstart-cmd').textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        copyBtn.textContent = '✓ 已复制！';
+        setTimeout(() => { copyBtn.textContent = '📋 复制命令'; }, 1800);
+      }).catch(() => {});
+    });
+
+    // 5. Filterable Pixel Gallery
+    const GALLERY_ITEMS = [
+      { cat: 'mishear', src: 'assets/cg/cg_mishear_C1_01.jpg', title: '空耳 CG · 虾饺 ➜ 下饺子！', tag: '空耳名场面' },
+      { cat: 'mishear', src: 'assets/cg/cg_mishear_C1_03.jpg', title: '空耳 CG · 叉烧包 ➜ 擦扫把！', tag: '空耳名场面' },
+      { cat: 'mishear', src: 'assets/cg/cg_mishear_C2_05.jpg', title: '空耳 CG · 搭条葱 ➜ 打条虫！', tag: '空耳名场面' },
+      { cat: 'mishear', src: 'assets/cg/cg_mishear_C3_05.jpg', title: '声控彩蛋 · 猛火顶飞砂锅盖！', tag: '声控彩蛋' },
+      { cat: 'screen', src: 'assets/screens/06_ch2_market_bargain.jpg', title: '明哥肉档 · 普通话砍价拒降价实机', tag: '实机截图' },
+      { cat: 'screen', src: 'assets/screens/08_ch3_herbal_brewing.jpg', title: '林阿爷凉茶铺 · 砂锅抓药现熬', tag: '实机截图' },
+      { cat: 'screen', src: 'assets/screens/10_dual_codex.jpg', title: '广府风味图鉴 · 42 张双语词卡', tag: '知乎生态' },
+      { cat: 'screen', src: 'assets/screens/11_zhihu_tips_codex.jpg', title: '知乎锦囊精选 · 12 篇站内深读', tag: '知乎生态' },
+      { cat: 'screen', src: 'assets/screens/12_wardrobe_shop.jpg', title: '西关潮狐衣橱 · 126 张换装立绘', tag: 'IP 养成' },
+      { cat: 'screen', src: 'assets/screens/13_encore_poster.jpg', title: '安可 3:4 岭南纪念海报工坊', tag: '海报导出' },
+      { cat: 'travel', src: 'assets/cg/travel_chaoshan.jpg', title: '潮州 · 广济桥灯光秀 & 牛肉火锅', tag: '广东彩蛋' },
+      { cat: 'travel', src: 'assets/cg/travel_shunde.jpg', title: '顺德 · 清晖园 & 双皮奶捞鱼生', tag: '广东彩蛋' },
+      { cat: 'travel', src: 'assets/cg/travel_zhongshan.jpg', title: '中山 · 孙文西路骑楼 & 石岐乳鸽', tag: '广东彩蛋' },
+      { cat: 'travel', src: 'assets/cg/travel_kaiping.jpg', title: '开平 · 稻田碉楼 & 瓦煲黄鳝饭', tag: '广东彩蛋' },
+    ];
+
+    const galGrid = document.getElementById('gallery-grid');
+    function renderGallery(filter) {
+      const list = filter === 'all' ? GALLERY_ITEMS : GALLERY_ITEMS.filter((i) => i.cat === filter);
+      galGrid.innerHTML = list.map((item) => `
+        <div class="gal-item" onclick="openImageModal('${item.src}', '${item.title}')">
+          <img src="${item.src}" alt="${item.title}" loading="lazy" />
+          <div class="gal-cap">
+            <span>${item.title}</span>
+            <span style="font-size:11px;padding:2px 6px;background:#1A110C;border:1px solid var(--wood-border);color:var(--jade-mint);white-space:nowrap;">${item.tag}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    renderGallery('all');
+
+    const filterBtns = Array.from(document.querySelectorAll('#gallery-filters button'));
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => { b.classList.remove('px-btn-gold'); b.classList.add('px-btn-dark'); });
+        btn.classList.remove('px-btn-dark');
+        btn.classList.add('px-btn-gold');
+        renderGallery(btn.getAttribute('data-filter'));
+      });
+    });
+
+    // 6. Modals
+    window.openImageModal = function (src, title) {
+      document.getElementById('img-modal-src').src = src;
+      document.getElementById('img-modal-title').textContent = title;
+      document.getElementById('img-modal').classList.add('open');
+    };
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove('open');
+    };
+    document.getElementById('open-script-btn').addEventListener('click', () => {
+      document.getElementById('script-modal').classList.add('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('img-modal');
+        closeModal('script-modal');
+      }
+    });
+  </script>
+</body>
+</html>
