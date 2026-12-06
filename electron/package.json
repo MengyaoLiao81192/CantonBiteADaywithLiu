@@ -24,6 +24,7 @@
     "productName": "揾食广东：刘看山的一天",
     "copyright": "Copyright © 2026 Canton Bite Team",
     "npmRebuild": false,
+    "afterPack": "./afterPack.cjs",
     "directories": {
       "output": "../dist-electron",
       "buildResources": "assets"

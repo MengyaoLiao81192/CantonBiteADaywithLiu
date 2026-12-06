@@ -197,6 +197,12 @@ jobs:
             - **macOS Intel (x64)**: `CantonBite-${{ needs.prepare.outputs.app_version }}-mac-x64.dmg` / `.zip`
             - **Windows x86 (64-bit)**: `CantonBite-${{ needs.prepare.outputs.app_version }}-win-x64-setup.exe`（安装版） / `CantonBite-${{ needs.prepare.outputs.app_version }}-win-x64-portable.exe`（免安装便携版）
 
+            ### macOS 首次打开说明（免付费证书 Ad-hoc 签名）
+            - 本安装包已完成完整 `ad-hoc` 签名并经过 `codesign --verify --deep --strict` 校验；因未购买 Apple Developer 付费公证证书，macOS 首次打开若弹出安全拦截，请前往 **系统设置 → 隐私与安全性 → 仍要打开**，或在终端执行：
+              ```bash
+              xattr -cr "/Applications/揾食广东：刘看山的一天.app"
+              ```
+
             ### 端侧粤语 AI 模型说明（零 Python 依赖）
             - 桌面端已内置跨平台 **ONNXRuntime** 推理引擎（`Qwen-Audio-3.1-Jev-Tiny` 微调粤语评测架构）；
             - 首次启动客户端时会自动通过 **`https://hf-mirror.com`** 镜像高速拉取 [ViolaStuart/canton-bite-jev-finetuned-onnx](https://huggingface.co/ViolaStuart/canton-bite-jev-finetuned-onnx) 权重并支持断点续传；
@@ -222,6 +228,6 @@ jobs:
             echo "Site download links already up to date."
             exit 0
           fi
-          git commit -m "chore(site): update desktop download links for ${{ needs.prepare.outputs.release_tag }} [skip ci]"
+          git commit -m "chore(site): update desktop download links for ${{ needs.prepare.outputs.release_tag }}"
           git pull --rebase origin main
           git push origin HEAD:main

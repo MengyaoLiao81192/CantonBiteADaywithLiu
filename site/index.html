@@ -970,15 +970,18 @@
             <li>内含 12 位街坊 262 条 Breeze-TTS-2 地道粤语原声与《月光光》KTV 曲库</li>
             <li>含 20 套 16:9 空耳 CG、126 张刘看山换装与开发者模式一键验收</li>
           </ul>
-          <a id="dl-edition-1" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-mac-arm64.dmg" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-gold">
-            ⬇ 下载 macOS Apple Silicon（DMG）
+          <a id="dl-edition-1" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-mac-arm64.dmg" download class="px-btn px-btn-gold">
+            ⬇ 直链下载 macOS Apple Silicon（DMG）
           </a>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            <a id="dl-edition-1-zip" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-mac-arm64.zip" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-dark px-btn-sm" style="flex:1;">
+            <a id="dl-edition-1-zip" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-mac-arm64.zip" download class="px-btn px-btn-dark px-btn-sm" style="flex:1;">
               ⬇ 备用免安装 ZIP
             </a>
+            <button id="copy-mac-fix-btn" type="button" class="px-btn px-btn-dark px-btn-sm" style="flex:1;" title="macOS 首次打开若提示安全拦截，在终端执行此命令放行">
+              🔓 复制 macOS 放行命令
+            </button>
           </div>
-          <div class="dl-note" id="dl-note-1">推荐给 Apple Silicon Mac 用户，零 Python 依赖，开箱自动配置端侧 AI。</div>
+          <div class="dl-note" id="dl-note-1">点击直接下载安装包；因无 Apple 付费公证，macOS 首次打开若提示安全拦截，点「系统设置→隐私与安全性→仍要打开」或执行 <code>xattr -cr "/Applications/揾食广东：刘看山的一天.app"</code>。</div>
         </div>
 
         <!-- Version 2 -->
@@ -995,18 +998,18 @@
             <li>完整保留全部 262 条粤语配音、校准空耳匹配器、无麦兜底与三语切换</li>
             <li>支持在 <code>.env</code> 选配云端多模态语音裁判与知乎开放搜索 API</li>
           </ul>
-          <a id="dl-edition-2" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-win-x64-setup.exe" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-jade">
-            ⬇ 下载 Windows x64 安装版（EXE）
+          <a id="dl-edition-2" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-win-x64-setup.exe" download class="px-btn px-btn-jade">
+            ⬇ 直链下载 Windows x64 安装版（EXE）
           </a>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            <a id="dl-edition-2-portable" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-win-x64-portable.exe" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-dark px-btn-sm" style="flex:1;">
+            <a id="dl-edition-2-portable" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-win-x64-portable.exe" download class="px-btn px-btn-dark px-btn-sm" style="flex:1;">
               ⬇ Win 便携版
             </a>
-            <a id="dl-edition-2-intel" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-mac-x64.dmg" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-dark px-btn-sm" style="flex:1;">
+            <a id="dl-edition-2-intel" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.2/CantonBite-1.0.2-mac-x64.dmg" download class="px-btn px-btn-dark px-btn-sm" style="flex:1;">
               ⬇ Intel Mac DMG
             </a>
           </div>
-          <div class="dl-note" id="dl-note-2">支持 Windows 64 位（安装版 / 便携版）与 Intel 芯片 Mac 一键开玩。</div>
+          <div class="dl-note" id="dl-note-2">点击直接下载对应平台安装包，支持 Windows 64 位与 Intel 芯片 Mac 一键开玩。</div>
         </div>
 
         <!-- Version 3 -->
@@ -1016,15 +1019,15 @@
           <div class="dl-meta">
             <span class="dl-pill">Node.js 18+</span>
             <span class="dl-pill">Apache-2.0 / MIT</span>
-            <span class="dl-pill">12/12 单测</span>
+            <span class="dl-pill">13/13 单测</span>
           </div>
           <ul class="dl-list">
             <li>完整 React + Vite 前端、无状态 Express 后端与全部美术/音频资产源码</li>
             <li>包含 <code>Jev</code> / <code>Whisper</code> 双声学空耳服务与 Breeze-TTS-2 声库构建脚本</li>
-            <li>支持 <code>npm start</code> 本地一键托管或单容器部署，附 12 项自动化单元测试</li>
+            <li>支持 <code>npm start</code> 本地一键托管或单容器部署，附 13 项自动化单元测试</li>
           </ul>
-          <a id="dl-edition-3" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/archive/refs/tags/v1.0.2.zip" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-zhihu">
-            ⬇ 下载源码整合包（ZIP）
+          <a id="dl-edition-3" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/archive/refs/tags/v1.0.2.zip" download class="px-btn px-btn-zhihu">
+            ⬇ 直链下载源码整合包（ZIP）
           </a>
           <div class="dl-note" id="dl-note-3">适合开发者与黑客松评委进行代码审阅、单测验证与二次共创。</div>
         </div>
@@ -1173,29 +1176,67 @@
     };
     /* AUTO-UPDATED-RELEASE-CONFIG:END */
 
-    // Apply centralized links
-    document.getElementById('nav-github-link').href = SITE_CONFIG.githubRepo;
-    document.getElementById('hero-github-link').href = SITE_CONFIG.githubRepo;
-    document.getElementById('footer-github-repo').href = SITE_CONFIG.githubRepo;
-    document.getElementById('footer-github-releases').href = SITE_CONFIG.githubReleases;
-    document.getElementById('dl-edition-1').href = SITE_CONFIG.downloads.edition1Url;
-    if (document.getElementById('dl-edition-1-zip')) {
-      document.getElementById('dl-edition-1-zip').href = SITE_CONFIG.downloads.edition1ZipUrl;
+    function applyReleaseLinks(cfg) {
+      document.getElementById('nav-github-link').href = cfg.githubRepo;
+      document.getElementById('hero-github-link').href = cfg.githubRepo;
+      document.getElementById('footer-github-repo').href = cfg.githubRepo;
+      document.getElementById('footer-github-releases').href = cfg.githubReleases;
+      document.getElementById('dl-edition-1').href = cfg.downloads.edition1Url;
+      if (document.getElementById('dl-edition-1-zip')) {
+        document.getElementById('dl-edition-1-zip').href = cfg.downloads.edition1ZipUrl;
+      }
+      document.getElementById('dl-edition-2').href = cfg.downloads.edition2Url;
+      if (document.getElementById('dl-edition-2-portable')) {
+        document.getElementById('dl-edition-2-portable').href = cfg.downloads.edition2PortableUrl;
+      }
+      if (document.getElementById('dl-edition-2-intel')) {
+        document.getElementById('dl-edition-2-intel').href = cfg.downloads.edition2IntelUrl;
+      }
+      document.getElementById('dl-edition-3').href = cfg.downloads.edition3Url;
+      if (cfg.releaseTag) {
+        if (document.getElementById('dl-ver-1')) document.getElementById('dl-ver-1').textContent = cfg.releaseTag;
+        if (document.getElementById('dl-ver-2')) document.getElementById('dl-ver-2').textContent = cfg.releaseTag;
+      }
+      document.getElementById('video-intro-external').href = cfg.videoIntroExternalUrl;
+      document.getElementById('video-dl-mp4').href = cfg.videoDirectDownloadUrl;
     }
-    document.getElementById('dl-edition-2').href = SITE_CONFIG.downloads.edition2Url;
-    if (document.getElementById('dl-edition-2-portable')) {
-      document.getElementById('dl-edition-2-portable').href = SITE_CONFIG.downloads.edition2PortableUrl;
+    applyReleaseLinks(SITE_CONFIG);
+
+    // Copy one-line macOS Gatekeeper release command
+    const macFixBtn = document.getElementById('copy-mac-fix-btn');
+    if (macFixBtn) {
+      macFixBtn.addEventListener('click', () => {
+        const cmd = 'xattr -cr "/Applications/揾食广东：刘看山的一天.app"';
+        navigator.clipboard.writeText(cmd).then(() => {
+          macFixBtn.textContent = '✓ 已复制终端放行命令！';
+          setTimeout(() => { macFixBtn.textContent = '🔓 复制 macOS 放行命令'; }, 2200);
+        }).catch(() => {});
+      });
     }
-    if (document.getElementById('dl-edition-2-intel')) {
-      document.getElementById('dl-edition-2-intel').href = SITE_CONFIG.downloads.edition2IntelUrl;
-    }
-    document.getElementById('dl-edition-3').href = SITE_CONFIG.downloads.edition3Url;
-    if (SITE_CONFIG.releaseTag) {
-      if (document.getElementById('dl-ver-1')) document.getElementById('dl-ver-1').textContent = SITE_CONFIG.releaseTag;
-      if (document.getElementById('dl-ver-2')) document.getElementById('dl-ver-2').textContent = SITE_CONFIG.releaseTag;
-    }
-    document.getElementById('video-intro-external').href = SITE_CONFIG.videoIntroExternalUrl;
-    document.getElementById('video-dl-mp4').href = SITE_CONFIG.videoDirectDownloadUrl;
+
+    // Live sync with latest GitHub Release direct asset URLs (even if static CDN cached an older HTML)
+    fetch('https://api.github.com/repos/MengyaoLiao81192/CantonBiteADaywithLiu/releases/latest')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        if (!rel || !Array.isArray(rel.assets) || !rel.tag_name) return;
+        const pick = (re) => rel.assets.find((a) => re.test(a.name))?.browser_download_url;
+        const updated = {
+          ...SITE_CONFIG,
+          releaseTag: rel.tag_name,
+          releaseUrl: rel.html_url || SITE_CONFIG.releaseUrl,
+          downloads: {
+            edition1Url: pick(/mac-arm64\.dmg$/i) || SITE_CONFIG.downloads.edition1Url,
+            edition1ZipUrl: pick(/mac-arm64\.zip$/i) || SITE_CONFIG.downloads.edition1ZipUrl,
+            edition2Url: pick(/win-x64-setup\.exe$/i) || SITE_CONFIG.downloads.edition2Url,
+            edition2PortableUrl: pick(/win-x64-portable\.exe$/i) || SITE_CONFIG.downloads.edition2PortableUrl,
+            edition2IntelUrl: pick(/mac-x64\.dmg$/i) || SITE_CONFIG.downloads.edition2IntelUrl,
+            edition3Url: `https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/archive/refs/tags/${rel.tag_name}.zip`,
+          },
+          videoIntroExternalUrl: rel.html_url || SITE_CONFIG.videoIntroExternalUrl,
+        };
+        applyReleaseLinks(updated);
+      })
+      .catch(() => {});
 
     // 1. Optional 8-Bit BGM toggle (strictly muted unless clicked)
     const bgmAudio = document.getElementById('bgm-audio');
