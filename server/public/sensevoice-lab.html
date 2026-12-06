@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《揾食广东》0 元开源小模型同台实测：SenseVoiceSmall vs Qwen3-ASR-0.6B</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #151f33;
+      --card-2: #0f172a;
+      --border: #2b3a55;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56,189,248,.14); color: var(--blue);
+    }
+    .pill.ok { background: rgba(34,197,94,.16); color: #4ade80; }
+    .pill.warn { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .pill.err { background: rgba(239,68,68,.18); color: #f87171; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .chip.active { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+    select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 13px;
+    }
+    .target-banner {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 10px; background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; margin-top: 10px;
+    }
+    .word { font-size: 28px; font-weight: 800; color: #fbbf24; }
+    .jp { font-size: 15px; color: var(--blue); font-family: ui-monospace, monospace; margin-left: 8px; }
+    .joke { font-size: 12px; color: var(--muted); }
+
+    .mic-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+    .btn-mic {
+      border: 0; border-radius: 12px; padding: 14px 24px; font-size: 16px; font-weight: 800;
+      cursor: pointer; background: #ef4444; color: #fff; min-width: 240px;
+      transition: transform .08s ease, box-shadow .15s ease;
+    }
+    .btn-mic.recording { background: #dc2626; box-shadow: 0 0 0 6px rgba(239,68,68,.3); }
+    .btn-mic:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-ghost {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      border-radius: 10px; padding: 7px 12px; font-size: 13px; cursor: pointer; text-decoration: none;
+    }
+    .meter {
+      flex: 1; min-width: 140px; height: 14px; background: var(--card-2);
+      border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .meter-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+      transition: width 50ms linear;
+    }
+    .status-line {
+      margin-top: 10px; font-size: 13px; color: var(--muted);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    }
+    audio { height: 32px; max-width: 260px; }
+
+    .compare-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .model-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .model-title { font-size: 16px; font-weight: 800; }
+    .verdict {
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+      border: 1px solid var(--border); background: var(--card-2);
+    }
+    .verdict.pass { border-color: #22c55e; background: rgba(34,197,94,.12); }
+    .verdict.block { border-color: #f59e0b; background: rgba(245,158,11,.13); }
+    .verdict.fail { border-color: #ef4444; background: rgba(239,68,68,.13); }
+    .verdict.mishear { border-color: #a855f7; background: rgba(168,85,247,.16); }
+    .verdict-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .verdict-reason { font-size: 13px; color: #e2e8f0; }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .metric {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .metric-k { font-size: 11px; color: var(--muted); }
+    .metric-v { font-size: 16px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+
+    .reply-box {
+      margin-top: 10px; padding: 9px 12px; background: var(--card-2);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🎙️ 0 元语音模型同台实测：Qwen3-ASR-1.7B (HF免费API) vs SenseVoice vs Qwen3-0.6B</h1>
+        <div class="sub">
+          说一句话，同时跑 <strong>官方免费 Qwen3-ASR-1.7B（ZeroGPU A10G）</strong> + 本地 SenseVoice + 本地 Qwen3-0.6B —— 对比真粤语放行、普通话拦截与空耳触发！
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill ok">🟢 Qwen3-ASR-1.7B (HF免费API)</span>
+        <span class="pill" id="svBadge">SenseVoice: 检测中...</span>
+        <span class="pill" id="q3Badge">Qwen3-0.6B: 检测中...</span>
+        <a class="btn-ghost" href="/">回游戏</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <div style="font-size:13px;color:var(--muted);">
+        快捷测试词（专门挑了<strong>简繁同字、浏览器最容易放水普通话</strong>的词）：
+      </div>
+      <div class="chips" id="quickChips"></div>
+      <select id="cardSelect"></select>
+
+      <div class="target-banner">
+        <div>
+          <span class="word" id="pWord">虾饺</span>
+          <span class="jp" id="pJp">haa1 gaau2</span>
+        </div>
+        <div class="joke" id="pJoke"></div>
+      </div>
+
+      <div class="mic-row">
+        <button class="btn-mic" id="btnMic" type="button">🎙️ 点一下开始说话</button>
+        <button class="btn-ghost" id="btnReplayEval" type="button" disabled>🔁 用刚才的录音再测一遍</button>
+        <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+      </div>
+
+      <div class="status-line">
+        <span id="statusText">建议用同一个词测 4 遍：① 真粤语 ② 普通话硬念 ③ 英文 ④ 故意空耳，一眼看出两个开源模型谁更稳！</span>
+        <audio id="playback" controls style="display:none;"></audio>
+      </div>
+    </div>
+
+    <div class="compare-grid" id="compareGrid" style="display:none;">
+      <div class="card" style="margin-bottom:0;border-color:#f59e0b;" id="card17B"></div>
+      <div class="card" style="margin-bottom:0;" id="cardSV"></div>
+      <div class="card" style="margin-bottom:0;" id="cardQ3"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>本次对比记录</strong>
+        <button class="btn-ghost" id="btnClearLog" type="button" style="padding:4px 10px;font-size:12px;">清空记录</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>目标词</th>
+            <th>⭐ Qwen3-ASR-1.7B (HF免费API)</th>
+            <th>SenseVoiceSmall (228MB CPU)</th>
+            <th>Qwen3-ASR-0.6B (本地)</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="4" style="color:var(--muted);">暂无记录，点上方红色按钮开麦试一句吧。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const QUICK_IDS = ['C1_01', 'C1_03', 'C1_05', 'C1_08', 'C2_05', 'C3_01', 'C3_04', 'C3_05'];
+    let cards = [];
+    let historyRows = [];
+    let lastWavBlob = null;
+    let lastAudioUrl = null;
+
+    let isRecording = false;
+    let mediaStream = null;
+    let audioCtx = null;
+    let sourceNode = null;
+    let processorNode = null;
+    let pcmChunks = [];
+    let inputRate = 48000;
+
+    const $ = (id) => document.getElementById(id);
+
+    async function checkHealth() {
+      try {
+        const r = await fetch('/api/asr-lab/local-models/health');
+        const d = await r.json();
+        if (d.sensevoice?.ok) {
+          $('svBadge').textContent = `🟢 SenseVoice CPU 在线`;
+          $('svBadge').className = 'pill ok';
+        } else {
+          $('svBadge').textContent = `🟡 SenseVoice 加载中/未启动`;
+          $('svBadge').className = 'pill warn';
+        }
+        if (d.qwen3?.ok) {
+          $('q3Badge').textContent = `🟢 Qwen3-ASR-0.6B (${d.qwen3.device}) 在线`;
+          $('q3Badge').className = 'pill ok';
+        } else {
+          $('q3Badge').textContent = `🟡 Qwen3-ASR-0.6B 加载中/未启动`;
+          $('q3Badge').className = 'pill warn';
+        }
+      } catch {
+        $('svBadge').textContent = '🔴 后端离线';
+        $('svBadge').className = 'pill err';
+      }
+    }
+
+    async function loadCards() {
+      const r = await fetch('/api/asr-lab/config');
+      const d = await r.json();
+      cards = d.cards || [];
+      const sel = $('cardSelect');
+      sel.innerHTML = '';
+      for (const c of cards) {
+        const opt = document.createElement('option');
+        opt.value = c.card_id;
+        opt.textContent = `[${c.card_id}] ${c.word_yue} (${c.jyutping}) — ${c.chapter_title}`;
+        sel.appendChild(opt);
+      }
+
+      const chips = $('quickChips');
+      chips.innerHTML = '';
+      for (const id of QUICK_IDS) {
+        const c = cards.find((x) => x.card_id === id);
+        if (!c) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.dataset.id = c.card_id;
+        btn.textContent = c.word_yue;
+        btn.onclick = () => selectCard(c.card_id);
+        chips.appendChild(btn);
+      }
+      selectCard('C1_01');
+    }
+
+    function selectCard(cardId) {
+      $('cardSelect').value = cardId;
+      const c = cards.find((x) => x.card_id === cardId);
+      if (!c) return;
+      $('pWord').textContent = c.word_yue;
+      $('pJp').textContent = c.jyutping;
+      $('pJoke').textContent = c.mishear_joke ? `空耳梗：${c.mishear_joke}` : '';
+      document.querySelectorAll('.chip').forEach((el) => {
+        el.classList.toggle('active', el.dataset.id === cardId);
+      });
+    }
+    $('cardSelect').addEventListener('change', (e) => selectCard(e.target.value));
+
+    function downsampleTo16k(float32, srcRate) {
+      if (srcRate === 16000) return float32;
+      const ratio = srcRate / 16000;
+      const outLen = Math.max(1, Math.round(float32.length / ratio));
+      const out = new Float32Array(outLen);
+      let o = 0, i = 0;
+      while (o < outLen) {
+        const next = Math.round((o + 1) * ratio);
+        let sum = 0, cnt = 0;
+        for (let k = i; k < next && k < float32.length; k++) { sum += float32[k]; cnt++; }
+        out[o++] = cnt ? sum / cnt : 0;
+        i = next;
+      }
+      return out;
+    }
+
+    function encodeWav16k(samples) {
+      const buf = new ArrayBuffer(44 + samples.length * 2);
+      const v = new DataView(buf);
+      const ws = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true);
+      ws(8, 'WAVE'); ws(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 16000, true); v.setUint32(28, 32000, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, 'data'); v.setUint32(40, samples.length * 2, true);
+      let off = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        off += 2;
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    async function startMic() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        $('statusText').textContent = '浏览器不支持麦克风（需 localhost 或 HTTPS）。';
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+        });
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctor();
+        inputRate = audioCtx.sampleRate;
+        sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+        processorNode = audioCtx.createScriptProcessor(4096, 1, 1);
+        pcmChunks = [];
+
+        processorNode.onaudioprocess = (ev) => {
+          if (!isRecording) return;
+          const ch = ev.inputBuffer.getChannelData(0);
+          pcmChunks.push(new Float32Array(ch));
+          let sum = 0;
+          for (let i = 0; i < ch.length; i++) sum += ch[i] * ch[i];
+          $('meterFill').style.width = `${Math.min(100, Math.round(Math.sqrt(sum / ch.length) * 420))}%`;
+        };
+        sourceNode.connect(processorNode);
+        processorNode.connect(audioCtx.destination);
+        isRecording = true;
+        $('btnMic').textContent = '⏹️ 说完了，点我停并同台评测';
+        $('btnMic').classList.add('recording');
+        $('statusText').textContent = `正在听你说「${$('pWord').textContent}」... 说完点停止，两个模型并发评测`;
+      } catch (err) {
+        $('statusText').textContent = '打开麦克风失败：' + (err?.message || err);
+      }
+    }
+
+    async function stopMicAndEvaluate() {
+      isRecording = false;
+      $('btnMic').classList.remove('recording');
+      $('meterFill').style.width = '0%';
+
+      try { processorNode?.disconnect(); } catch {}
+      try { sourceNode?.disconnect(); } catch {}
+      try { audioCtx?.close(); } catch {}
+      try { mediaStream?.getTracks().forEach((t) => t.stop()); } catch {}
+
+      const total = pcmChunks.reduce((a, b) => a + b.length, 0);
+      const merged = new Float32Array(total);
+      let pos = 0;
+      for (const c of pcmChunks) { merged.set(c, pos); pos += c.length; }
+      lastWavBlob = encodeWav16k(downsampleTo16k(merged, inputRate));
+
+      if (lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
+      lastAudioUrl = URL.createObjectURL(lastWavBlob);
+      const pb = $('playback');
+      pb.src = lastAudioUrl;
+      pb.style.display = 'inline-block';
+      $('btnReplayEval').disabled = false;
+
+      await evaluateBlob(lastWavBlob);
+    }
+
+    function langName(code) {
+      const map = { yue: '粤语 (yue)', zh: '普通话 (zh)', en: '英语 (en)', ja: '日语 (ja)', ko: '韩语 (ko)', nospeech: '无语音' };
+      return map[code] || code || '未知';
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function renderModelCard(el, title, subtitle, res) {
+      if (!res || !res.ok) {
+        el.innerHTML = `
+          <div class="model-head">
+            <div><div class="model-title">${escapeHtml(title)}</div><div class="sub">${escapeHtml(subtitle)}</div></div>
+            <span class="pill err">未就绪</span>
+          </div>
+          <div class="verdict fail">
+            <div class="verdict-title">模型不可用</div>
+            <div class="verdict-reason">${escapeHtml(res?.message || '请等待模型加载完成')}</div>
+          </div>
+        `;
+        return;
+      }
+
+      const asr = res.asr || {};
+      const gate = res.gate || {};
+      const g = res.game_eval || {};
+      const vcls = gate.status?.startsWith('pass') ? 'pass'
+        : gate.status === 'mishear_cg' ? 'mishear'
+        : gate.status?.startsWith('blocked') ? 'block'
+        : 'fail';
+
+      el.innerHTML = `
+        <div class="model-head">
+          <div><div class="model-title">${escapeHtml(title)}</div><div class="sub">${escapeHtml(subtitle)}</div></div>
+          <span class="pill ok">${asr.latency_ms ?? '-'} ms</span>
+        </div>
+        <div class="verdict ${vcls}">
+          <div class="verdict-title">${escapeHtml(gate.label || '')}</div>
+          <div class="verdict-reason">${escapeHtml(gate.reason || '')}</div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-k">声学语种判定</div><div class="metric-v">${escapeHtml(langName(asr.detected_lang))}</div></div>
+          <div class="metric"><div class="metric-k">游戏得分</div><div class="metric-v">${g.tier ? `Tier ${g.tier} · ${g.score}分` : '-'}</div></div>
+          <div class="metric"><div class="metric-k">自动语种转写 (auto)</div><div class="metric-v">${escapeHtml(asr.text_auto || '（空）')}</div></div>
+          <div class="metric"><div class="metric-k">强制粤语转写 (yue)</div><div class="metric-v">${escapeHtml(asr.text_yue || '（空）')}</div></div>
+        </div>
+        <div class="reply-box">
+          <strong>刘看山回复：</strong>${escapeHtml(g.liu_reply_yue || '—')}
+          ${asr.raw_auto ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">原始输出：<code>${escapeHtml(asr.raw_auto)}</code></div>` : ''}
+        </div>
+      `;
+    }
+
+    function summarizeCell(res) {
+      if (!res?.ok) return `<span style="color:#f87171;">${escapeHtml(res?.message || '未就绪')}</span>`;
+      const a = res.asr || {};
+      return `
+        <div><strong>${escapeHtml(res.gate?.label || '')}</strong></div>
+        <div style="color:var(--muted);">语种: ${escapeHtml(langName(a.detected_lang))} · 文本: 「${escapeHtml(a.text_auto || '∅')}」 · ${a.latency_ms}ms</div>
+      `;
+    }
+
+    async function evaluateBlob(wavBlob) {
+      $('btnMic').textContent = '⏳ 两个模型并发评测中...';
+      $('btnMic').disabled = true;
+      $('btnReplayEval').disabled = true;
+
+      try {
+        const form = new FormData();
+        form.append('audio_file', wavBlob, 'mic.wav');
+        form.append('target_card_id', $('cardSelect').value || 'C1_01');
+        const t0 = performance.now();
+        const resp = await fetch('/api/asr-lab/compare-local', { method: 'POST', body: form });
+        const data = await resp.json();
+        const totalMs = Math.round(performance.now() - t0);
+
+        $('compareGrid').style.display = 'grid';
+        renderModelCard($('card17B'), '⭐ Qwen3-ASR-1.7B (HF免费API)', 'Qwen/Qwen3-ASR · ZeroGPU A10G · 0元免Key', data.qwen3_17b);
+        renderModelCard($('cardSV'), '方案 A · SenseVoiceSmall (INT8)', '228MB · 纯 CPU · sherpa-onnx', data.sensevoice);
+        renderModelCard($('cardQ3'), '方案 B · Qwen3-ASR-0.6B', '开源 0.6B · 本地 MPS', data.qwen3);
+
+        $('statusText').textContent = `3 模型并发评测完成（总耗时 ${totalMs}ms，WAV ${(wavBlob.size/1024).toFixed(1)}KB）`;
+        historyRows.unshift({
+          word: data.target_card?.word_yue || '',
+          q17Html: summarizeCell(data.qwen3_17b),
+          svHtml: summarizeCell(data.sensevoice),
+          q3Html: summarizeCell(data.qwen3),
+        });
+        if (historyRows.length > 20) historyRows.pop();
+        renderHistory();
+      } catch (err) {
+        $('statusText').textContent = '请求失败：' + err.message;
+      } finally {
+        $('btnMic').textContent = '🎙️ 点一下开始说话';
+        $('btnMic').disabled = false;
+        $('btnReplayEval').disabled = !lastWavBlob;
+      }
+    }
+
+    function renderHistory() {
+      const tb = $('historyBody');
+      if (!historyRows.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">暂无记录，点上方红色按钮开麦试一句吧。</td></tr>';
+        return;
+      }
+      tb.innerHTML = historyRows.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.word)}</strong></td>
+          <td>${r.q17Html}</td>
+          <td>${r.svHtml}</td>
+          <td>${r.q3Html}</td>
+        </tr>
+      `).join('');
+    }
+
+    $('btnMic').addEventListener('click', () => {
+      if (isRecording) stopMicAndEvaluate();
+      else startMic();
+    });
+    $('btnReplayEval').addEventListener('click', () => {
+      if (lastWavBlob) evaluateBlob(lastWavBlob);
+    });
+    $('btnClearLog').addEventListener('click', () => {
+      historyRows = [];
+      renderHistory();
+    });
+
+    checkHealth();
+    loadCards();
+    setInterval(checkHealth, 5000);
+  </script>
+</body>
+</html>

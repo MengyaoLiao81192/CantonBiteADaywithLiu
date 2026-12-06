@@ -22,6 +22,7 @@ import { PauseModal } from '../components/PauseModal';
 import { GameplaySpotlightGuide, SpotlightStep } from '../components/GameplaySpotlightGuide';
 import { ZhihuTipCollectPill } from '../components/ZhihuTipCollectPill';
 import { MISHEAR_CG_MAP } from '../data/mishearCgs';
+import { getLlmTieredCoins } from '../data/llmScoring';
 import { matchMishearScene } from '../data/mishearMatcher';
 import { t } from '../i18n/text';
 
@@ -360,7 +361,7 @@ export const GameplayScreen: React.FC<Props> = ({
   const [hintData, setHintData] = useState<ZhihuHintResult | null>(null);
   const [usedHintThisRound, setUsedHintThisRound] = useState(false);
 
-  const { recording, rms, micError, liveTranscript, startRecording, stopRecording } =
+  const { recording, rms, ambientNoiseHigh, micError, liveTranscript, startRecording, stopRecording } =
     useMicRecorder();
 
   const round = chapter.rounds[roundIdx];
@@ -733,8 +734,15 @@ export const GameplayScreen: React.FC<Props> = ({
   const applyEvaluation = (rawRes: VoiceEvalResult, usedCard?: CardItem) => {
     setFillerBubble(null);
     let res = rawRes;
-    if (profile.llm_precision_mode && rawRes.llm_coach?.ok) {
-      setLlmCoach(rawRes.llm_coach);
+    const activeEval = rawRes.llm_coach?.ok ? rawRes.llm_coach : rawRes.qwen_eval?.ok ? rawRes.qwen_eval : null;
+    const llmAuthoritative = Boolean(activeEval);
+    const llmReward = activeEval ? getLlmTieredCoins(activeEval, 'ch1') : null;
+    if (profile.llm_precision_mode && rawRes.llm_coach?.ok && llmReward) {
+      setLlmCoach({
+        ...rawRes.llm_coach,
+        passed: llmReward.passed,
+        coins_awarded: llmReward.passed ? llmReward.coins : 0,
+      });
     } else if (!profile.llm_precision_mode) {
       setLlmCoach(null);
     }
@@ -753,7 +761,8 @@ export const GameplayScreen: React.FC<Props> = ({
     }
 
     // UX-07: Anti-stuck gentle protection after 2 consecutive T3 mishears on the same round
-    if (res.tier === 3 && roundT3Count >= 2) {
+    // (Skipped when LLM precision mode is active, since LLM >=60 pass/fail is strictly authoritative.)
+    if (!llmAuthoritative && res.tier === 3 && roundT3Count >= 2) {
       res = {
         ...res,
         tier: 2,
@@ -868,16 +877,30 @@ export const GameplayScreen: React.FC<Props> = ({
       setRoundT3Count(0);
       playSfx('perfect', profile.sfx_volume);
       const bonus = !res.accent_penalty && (knockCount >= 2 || sweetTalkBuff || res.is_sweet_talk) ? 10 : 0;
-      const earnedCoins = res.accent_penalty ? Math.floor(30 * 0.5) : 30 + bonus;
+      const earnedCoins =
+        llmAuthoritative && llmReward
+          ? llmReward.coins + bonus
+          : res.accent_penalty
+            ? Math.floor(30 * 0.5)
+            : 30 + bonus;
+      if (profile.llm_precision_mode && rawRes.llm_coach?.ok) {
+        setLlmCoach({ ...rawRes.llm_coach, passed: true, coins_awarded: earnedCoins });
+      }
       awardCoins(
         earnedCoins,
-        res.accent_penalty
-          ? res.spoken_lang === 'english'
-            ? t(lang, '英语直念 · 得分与金币对半！', 'English: Half Score & Coins!')
-            : t(lang, '普通话直念 · 得分与金币对半！', 'Mandarin: Half Score & Coins!')
-          : bonus > 0
-            ? t(lang, '地道粤语 + 街坊加分！', 'Native Cantonese + Bonus!')
-            : t(lang, '地道粤语完成需求！', 'Order Fulfilled!')
+        llmAuthoritative && llmReward && activeEval
+          ? t(
+              lang,
+              `${llmReward.gradeZh}（${activeEval.score}分）${bonus > 0 ? ' + 街坊加分' : ''}！`,
+              `${llmReward.gradeEn} (${activeEval.score}/100)${bonus > 0 ? ' + Bonus' : ''}!`
+            )
+          : res.accent_penalty
+            ? res.spoken_lang === 'english'
+              ? t(lang, '英语直念 · 得分与金币对半！', 'English: Half Score & Coins!')
+              : t(lang, '普通话直念 · 得分与金币对半！', 'Mandarin: Half Score & Coins!')
+            : bonus > 0
+              ? t(lang, '地道粤语 + 街坊加分！', 'Native Cantonese + Bonus!')
+              : t(lang, '地道粤语完成需求！', 'Order Fulfilled!')
       );
       if (usedHintThisRound) onUnlockAchievement('ACH_07');
       if (chapter.chapter_id === 'ch2_market') {
@@ -926,13 +949,23 @@ export const GameplayScreen: React.FC<Props> = ({
       }
     } else if (res.tier === 2) {
       playSfx('unsure', profile.sfx_volume);
+      const t2Coins = llmAuthoritative && llmReward ? llmReward.coins : 15;
+      if (profile.llm_precision_mode && rawRes.llm_coach?.ok) {
+        setLlmCoach({ ...rawRes.llm_coach, passed: true, coins_awarded: t2Coins });
+      }
       awardCoins(
-        15,
-        res.accent_penalty
-          ? res.spoken_lang === 'english'
-            ? t(lang, '英语直念 · 得分与金币对半！', 'English: Half Score & Coins!')
-            : t(lang, '普通话直念 · 得分与金币对半！', 'Mandarin: Half Score & Coins!')
-          : t(lang, '完成沟通奖励！', 'Order Completed!')
+        t2Coins,
+        llmAuthoritative && llmReward && activeEval
+          ? t(
+              lang,
+              `${llmReward.gradeZh}（${activeEval.score}分）！`,
+              `${llmReward.gradeEn} (${activeEval.score}/100)!`
+            )
+          : res.accent_penalty
+            ? res.spoken_lang === 'english'
+              ? t(lang, '英语直念 · 得分与金币对半！', 'English: Half Score & Coins!')
+              : t(lang, '普通话直念 · 得分与金币对半！', 'Mandarin: Half Score & Coins!')
+            : t(lang, '完成沟通奖励！', 'Order Completed!')
       );
       if (chapter.chapter_id === 'ch2_market') {
         setPriceRevealed(true);
@@ -1005,6 +1038,9 @@ export const GameplayScreen: React.FC<Props> = ({
         if (shouldOpenCg) {
           seenMishearLocalRef.current.add(mishearCardId);
           setActiveMishearCgId(mishearCardId);
+        } else if (targetCard?.audio_url) {
+          // Even when the mishear CG was already seen before, play the standard Cantonese pronunciation once!
+          playCardAudio(targetCard.audio_url, targetCard.word_yue, profile.sfx_volume, true);
         }
         onRecordMishear(mishearCardId);
         // BUG-17: Deduplicate identical mishear lines!
@@ -1015,7 +1051,7 @@ export const GameplayScreen: React.FC<Props> = ({
           mishearCardId;
         setMishears((prev) => (prev.includes(joke) ? prev : [...prev, joke]));
       } else {
-        // Player speech did not exceed 0.7/n mishear threshold -> gentle confused retry, NO panic/mishear CG!
+        // Wrong pronunciation / Mandarin / unrecognized -> gentle confused reaction, THEN auto-play standard Cantonese pronunciation ONCE!
         playSfx('unsure', profile.sfx_volume);
         setLiuState('liu_unsure');
         setVendorExpr('confused');
@@ -1023,8 +1059,8 @@ export const GameplayScreen: React.FC<Props> = ({
         playManagedVoiceAudio(getNpcConfusedAudioUrl(activeNpcId), profile.sfx_volume, {
           force: true,
           onEnd: () => {
-            if (nextT3Count >= 2 && targetCard) {
-              playCardAudio(targetCard.audio_url, targetCard.word_yue, profile.sfx_volume);
+            if (targetCard?.audio_url) {
+              playCardAudio(targetCard.audio_url, targetCard.word_yue, profile.sfx_volume, true);
             }
           },
         });
@@ -1088,9 +1124,27 @@ export const GameplayScreen: React.FC<Props> = ({
   const finishAndSubmitRecording = useCallback(async () => {
     if (!round || !targetCard) return;
     setBusy(true);
-    playThinkingFiller();
     try {
+      // IMPORTANT: stopRecording() FIRST (which releases mic & unmutes), THEN play thinking filler so zero NPC voice leaks into mic!
       const rec = await stopRecording();
+      if (rec.noiseRejected && !rec.spokenText) {
+        setLiuState('liu_unsure');
+        playSfx('unsure', profile.sfx_volume);
+        setLastResult({
+          score: 0,
+          tier: 3,
+          recognized_text: '',
+          recognized_jyutping: '',
+          misheard_joke: null,
+          liu_state: 'liu_unsure',
+          liu_reply_yue: `检测到持续环境噪音干扰（要求 0 噪音环境开麦）！请保持安静并靠近麦克风再念「${targetCard.word_yue}」！`,
+          liu_reply_en: `High background noise detected! Please keep a quiet (0-noise) space and speak "${targetCard.word_yue}" again!`,
+          needs_rescue: false,
+          rescue_keywords: [],
+        });
+        return;
+      }
+      playThinkingFiller();
       const res = await evaluateVoice({
         playerId: profile.player_id,
         chapterId: chapter.chapter_id,
@@ -1119,9 +1173,9 @@ export const GameplayScreen: React.FC<Props> = ({
     }
     if (!recording) {
       setActiveMishearCgId(null);
-      playSfx('mic_start', profile.sfx_volume);
       setLiuState('liu_listen');
       // BUG-12: Auto-stop after 1.4s silence once player finishes speaking!
+      // Note: startRecording() strictly silences BGM, NPC voices, standard demos & SFX before capturing audio.
       await startRecording({
         silenceMs: 1400,
         maxNoSpeechMs: 5500,
@@ -2432,12 +2486,27 @@ export const GameplayScreen: React.FC<Props> = ({
                 </button>
 
                 {recording && (
-                  <div style={{ width: 135 }}>
+                  <div style={{ width: 175 }}>
                     <div className="meter-track">
-                      <div className="meter-fill" style={{ width: `${Math.round(rms * 100)}%` }} />
+                      <div
+                        className="meter-fill"
+                        style={{
+                          width: `${Math.round(rms * 100)}%`,
+                          background: ambientNoiseHigh ? 'var(--red-alert)' : undefined,
+                        }}
+                      />
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--jade-dark)', marginTop: 2, fontWeight: 700 }}>
-                      {liveTranscript || t(lang, '说完静音 1.4 秒自动发送', 'Auto-sends after 1.4s pause')}
+                    <div
+                      style={{
+                        fontSize: 11,
+                        color: ambientNoiseHigh ? 'var(--red-alert)' : 'var(--jade-dark)',
+                        marginTop: 2,
+                        fontWeight: 800,
+                      }}
+                    >
+                      {ambientNoiseHigh
+                        ? t(lang, '检测到环境噪音，请保持安静', 'Noise detected — keep quiet')
+                        : liveTranscript || t(lang, '已静音隔离 · 0 噪音收音中', 'Muted · 0-Noise Mic Active')}
                     </div>
                   </div>
                 )}

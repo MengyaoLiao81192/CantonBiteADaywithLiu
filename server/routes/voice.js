@@ -13,7 +13,8 @@ import {
   recordPlaytestMishear,
 } from '../lib/mishearLogger.js';
 import { checkJevHealth, classifyAudioWithJev } from '../lib/jevClassifier.js';
-import { evaluateWithDeepSeekCoach } from '../lib/deepseekVoiceCoach.js';
+import { checkFineTunedJevHealth, evaluateWithFineTunedJev } from '../lib/jevFineTunedClient.js';
+import { evaluateWithQwen3Asr17b, isDashscopeApiConfigured } from '../lib/deepseekVoiceCoach.js';
 import { getMishearCgUrl } from '../lib/mishearRules.js';
 
 const router = express.Router();
@@ -119,6 +120,14 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
 
   const maybeLogResult = (result, { spokenInput = '', includeAudio = false } = {}) => {
     if (!result) return result;
+    const g = result.jev_classification;
+    const c = result.llm_coach;
+    console.log(
+      `[canton-bite-voice] card=${card.card_id}(${card.word_yue}) api=${useLlmPrecision} ` +
+        `browser="${spokenInput}" heard="${result.recognized_text || ''}" ` +
+        `gate=${g?.choice || 'none'}(dtwΔ=${g?.dtw_yue_minus_zh ?? 'n/a'},zh_lp=${g?.zh_target_lp ?? 'n/a'},en=${g?.en_global_prob ?? 'n/a'}) ` +
+        `coach=${c?.verdict || 'none'}(${c?.score ?? '-'}) -> T${result.tier} ${result.score}pts`
+    );
     const isMishearOrMiss =
       Number(result.tier) >= 2 ||
       Boolean(result.mishear_cg_triggered);
@@ -149,91 +158,149 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
 
   const maybeEnrichWithJev = async (result, { isAudioOnly = false } = {}) => {
     if (!result || !audioBuffer || audioBuffer.length === 0 || !card?.card_id) return result;
-    if (isRescue || isRetention) return result;
+    if (isRescue) return result;
 
-    // BUG-61: Always score THIS target word's own independent Jev candidate group (size n, zero cross-word sharing).
-    // A mishear CG for card.card_id triggers STRICTLY when top_mishear_prob > 0.7 / n (threshold_met === true).
-    const jev = await classifyAudioWithJev({
+    const browserSpoken = typeof body.spoken_text === 'string' ? body.spoken_text.trim() : '';
+
+    // #1 Final Authoritative Scoring Engine: Fine-Tuned Qwen-Audio-3.1-Jev-Tiny (port 3005)
+    // Pure-binary Cantonese verification trained with Breeze-TTS-2 + Edge-TTS multi-speaker positives & hard negatives!
+    const ftEval = await evaluateWithFineTunedJev({
       audioBuffer,
-      mimeType,
-      chapterId: chapter?.chapter_id || chapterId,
       targetCardId: card.card_id,
       targetWord: card.word_yue,
+      jyutping: card.jyutping || '',
+      browserSpokenText: browserSpoken,
     });
 
-    // BUG-63: Optional Version 2 DeepSeek Cloud Precision Coach — ONLY called when player enables
-    // "大模型提高评审精度" in Settings! When OFF, llmCoach stays null and NO popup is shown.
-    const llmCoach = useLlmPrecision
-      ? await evaluateWithDeepSeekCoach({
+    // Failover only when local Fine-Tuned Jev (3005) is offline:
+    const jev = ftEval
+      ? null
+      : await classifyAudioWithJev({
+          audioBuffer,
+          mimeType,
+          chapterId: chapter?.chapter_id || chapterId,
+          targetCardId: card.card_id,
+          targetWord: card.word_yue,
+        });
+
+    const qwenEval = ftEval
+      ? ftEval
+      : await evaluateWithQwen3Asr17b({
           audioBuffer,
           mimeType,
           targetCardId: card.card_id,
           targetWord: card.word_yue,
           jyutping: card.jyutping || '',
           localAcoustic: jev,
-        })
-      : null;
+          browserSpokenText: browserSpoken,
+        });
 
-    if (!jev && !llmCoach) return result;
+    if (!jev && !qwenEval) return result;
 
     const attachCoach = (payload) => {
-      if (!llmCoach) return payload;
-      // Refine precision when DeepSeek Cloud Coach is enabled:
-      if (llmCoach.verdict === 'mandarin_reject' || llmCoach.is_mandarin) {
-        return {
-          ...payload,
-          score: Math.min(payload.score ?? 45, llmCoach.score || 40),
-          tier: 3,
-          liu_state: 'liu_unsure',
-          liu_reply_yue: `听出你刚刚用的是普通话念「${card.word_yue}」哦！试着跟着小抄粤拼（${card.jyutping}）用广东话再念一次吧！`,
-          liu_reply_en: `That sounded like Mandarin for "${card.word_yue}"! Try speaking it in Cantonese (${card.jyutping})!`,
-          misheard_joke: null,
-          mishear_cg_triggered: false,
-          mishear_cg_card_id: null,
-          mishear_cg_url: null,
-          mandarin_trap: true,
-          needs_rescue: false,
-          morph_state: 'wobbly',
-          llm_coach: llmCoach,
-        };
-      }
-      if (llmCoach.verdict === 'cantonese_pass' && !llmCoach.is_mandarin && llmCoach.score >= 70 && Number(payload.tier) === 3 && !payload.mishear_cg_triggered) {
-        const passTier = llmCoach.score >= 85 ? 1 : 2;
+      if (!qwenEval || !qwenEval.ok) return payload;
+      // Authoritative Qwen3-ASR-1.7B API scoring (passing threshold = 60 points):
+      const llmScore = Math.max(0, Math.min(100, Math.round(Number(qwenEval.score) || 0)));
+      const llmIsMandarin = Boolean(qwenEval.is_mandarin || qwenEval.verdict === 'mandarin_reject');
+      const llmPassed = !llmIsMandarin && llmScore >= 60;
+      // Only attach `llm_coach` popup payload when the Settings popup switch is ON;
+      // always attach `qwen_eval` so gameplay scoring itself is powered by Qwen3-ASR-1.7B API!
+      const coachForPopup = useLlmPrecision ? { ...qwenEval, passed: llmPassed } : null;
+
+      if (llmPassed) {
+        const passTier = llmScore >= 75 ? 1 : 2;
         const rxP = passTier === 1 ? (card.reactions?.tier1 || {}) : (card.reactions?.tier2 || {});
         return {
           ...payload,
-          score: llmCoach.score,
+          score: llmScore,
           tier: passTier,
-          recognized_text: card.word_yue,
+          recognized_text: qwenEval.heard_text || card.word_yue,
           recognized_jyutping: card.jyutping || payload.recognized_jyutping,
-          liu_state: passTier === 1 ? 'liu_success' : 'liu_unsure',
+          liu_state: llmScore >= 75 ? 'liu_success' : 'liu_unsure',
           liu_reply_yue: rxP.liu_reply_yue || '讲得几地道喎！',
           liu_reply_en: rxP.liu_reply_en || 'Authentic Cantonese!',
           misheard_joke: null,
           mishear_cg_triggered: false,
           mishear_cg_card_id: null,
           mishear_cg_url: null,
+          mandarin_trap: false,
+          accent_penalty: false,
           needs_rescue: false,
-          morph_state: passTier === 1 ? 'perfect' : 'wobbly',
-          llm_coach: llmCoach,
+          morph_state: llmScore >= 75 ? 'perfect' : 'wobbly',
+          qwen_eval: { ...qwenEval, passed: true },
+          llm_coach: coachForPopup,
         };
       }
-      if (llmCoach.verdict === 'mishear' && llmCoach.matched_mishear && Number(payload.tier) === 3 && !payload.mishear_cg_triggered) {
+
+      // Failed (< 60 points or Mandarin/English): strictly Tier 3 (0 coins, must retry!)
+      if (llmIsMandarin) {
+        const isEn = qwenEval.detected_language === 'en';
+        return {
+          ...payload,
+          score: Math.min(55, llmScore),
+          tier: 3,
+          recognized_text: qwenEval.heard_text || payload.recognized_text,
+          liu_state: 'liu_unsure',
+          liu_reply_yue: isEn
+            ? `听出你刚刚讲紧英文哦！试着跟着小抄粤拼（${card.jyutping}）用广东话念「${card.word_yue}」吧！`
+            : `听出你刚刚用的是普通话念「${card.word_yue}」哦！试着跟着小抄粤拼（${card.jyutping}）用广东话再念一次吧！`,
+          liu_reply_en: isEn
+            ? `That sounded like English! Try speaking "${card.word_yue}" in Cantonese (${card.jyutping})!`
+            : `That sounded like Mandarin for "${card.word_yue}"! Try speaking it in Cantonese (${card.jyutping})!`,
+          misheard_joke: null,
+          mishear_cg_triggered: false,
+          mishear_cg_card_id: null,
+          mishear_cg_url: null,
+          mandarin_trap: true,
+          accent_penalty: false,
+          needs_rescue: false,
+          morph_state: 'wobbly',
+          qwen_eval: { ...qwenEval, passed: false },
+          llm_coach: coachForPopup,
+        };
+      }
+
+      if (qwenEval.verdict === 'mishear' && qwenEval.matched_mishear) {
         const rx3 = card.reactions?.tier3 || {};
         return {
           ...payload,
-          liu_reply_yue: rx3.liu_reply_yue || payload.liu_reply_yue,
-          liu_reply_en: rx3.liu_reply_en || payload.liu_reply_en,
+          score: llmScore,
+          tier: 3,
+          recognized_text: qwenEval.heard_text || payload.recognized_text,
+          liu_state: 'liu_panic',
+          liu_reply_yue: rx3.liu_reply_yue || qwenEval.feedback_zh || payload.liu_reply_yue,
+          liu_reply_en: rx3.liu_reply_en || qwenEval.feedback_en || payload.liu_reply_en,
           misheard_joke: rx3.misheard_joke || payload.misheard_joke,
           mishear_cg_triggered: true,
           mishear_cg_card_id: card.card_id,
           mishear_cg_url: getMishearCgUrl(card.card_id),
-          llm_coach: llmCoach,
+          mandarin_trap: false,
+          accent_penalty: false,
+          needs_rescue: true,
+          morph_state: 'monster',
+          qwen_eval: { ...qwenEval, passed: false },
+          llm_coach: coachForPopup,
         };
       }
+
       return {
         ...payload,
-        llm_coach: llmCoach,
+        score: llmScore,
+        tier: 3,
+        recognized_text: qwenEval.heard_text || payload.recognized_text,
+        liu_state: 'liu_unsure',
+        liu_reply_yue: qwenEval.feedback_zh || `这次得分 ${llmScore} 分（需 ≥60 分合格），试着跟着粤拼（${card.jyutping}）再用粤语念一次「${card.word_yue}」！`,
+        liu_reply_en: qwenEval.feedback_en || `Score ${llmScore}/100 (need 60+ to pass). Try "${card.word_yue}" (${card.jyutping}) in Cantonese again!`,
+        misheard_joke: null,
+        mishear_cg_triggered: false,
+        mishear_cg_card_id: null,
+        mishear_cg_url: null,
+        mandarin_trap: false,
+        accent_penalty: false,
+        needs_rescue: false,
+        morph_state: 'wobbly',
+        qwen_eval: { ...qwenEval, passed: false },
+        llm_coach: coachForPopup,
       };
     };
 
@@ -249,6 +316,26 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
         const audioRms = result.audio_stats?.rms ?? 0.05;
         const audioBytes = result.audio_stats?.bytes ?? audioBuffer.length;
         const isSilent = audioBytes < 200 || audioRms < 0.012;
+
+        if (!isSilent && (jev.choice === 'english' || jev.is_english)) {
+          return {
+            ...result,
+            score: 36,
+            tier: 3,
+            liu_state: 'liu_unsure',
+            liu_reply_yue: `听出你刚刚讲紧英文哦！试着跟着小抄粤拼（${card.jyutping}）用广东话念「${card.word_yue}」吧！`,
+            liu_reply_en: `That sounded like English! Try speaking "${card.word_yue}" in Cantonese (${card.jyutping})!`,
+            misheard_joke: null,
+            mishear_cg_triggered: false,
+            mishear_cg_card_id: null,
+            mishear_cg_url: null,
+            mishear_confidence: 0,
+            mandarin_trap: true,
+            needs_rescue: false,
+            morph_state: 'wobbly',
+            jev_classification: jev,
+          };
+        }
 
         if (!isSilent && (jev.choice === 'mandarin' || jev.is_mandarin)) {
           return {
@@ -266,6 +353,35 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
             mandarin_trap: true,
             needs_rescue: false,
             morph_state: 'wobbly',
+            jev_classification: jev,
+          };
+        }
+
+        if (
+          !isSilent &&
+          jev.engine === 'whisper-lang-gate' &&
+          jev.choice === 'cantonese_ok' &&
+          (jev.is_standard_match || (Number(jev.dtw_yue || 0) >= 0.86 && Number(jev.dtw_yue_minus_zh || 0) >= 0.015))
+        ) {
+          const perfectScore = jev.is_standard_match
+            ? 100
+            : Math.min(98, Math.round(78 + Number(jev.dtw_yue || 0.86) * 20));
+          return {
+            ...result,
+            score: perfectScore,
+            tier: 1,
+            recognized_text: card.word_yue,
+            recognized_jyutping: card.jyutping || result.recognized_jyutping,
+            liu_state: 'liu_success',
+            liu_reply_yue: rxT1.liu_reply_yue || '讲得超地道喎！满分！',
+            liu_reply_en: rxT1.liu_reply_en || 'Spot-on authentic Cantonese! Full marks!',
+            misheard_joke: null,
+            mishear_cg_triggered: false,
+            mishear_cg_card_id: null,
+            mishear_cg_url: null,
+            mishear_confidence: 0,
+            needs_rescue: false,
+            morph_state: 'perfect',
             jev_classification: jev,
           };
         }
@@ -323,9 +439,29 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
         };
       }
 
-      // Case 2: Text + Audio submission
+      // Case 2: Text + Audio submission (Scheme 3: browser zh-HK text + Audio Mandarin/English Gate)
+      if (jev.choice === 'english' || jev.is_english) {
+        return {
+          ...result,
+          score: 36,
+          tier: 3,
+          liu_state: 'liu_unsure',
+          liu_reply_yue: `听出你刚刚讲紧英文哦！试着跟着小抄粤拼（${card.jyutping}）用广东话念「${card.word_yue}」吧！`,
+          liu_reply_en: `That sounded like English! Try speaking "${card.word_yue}" in Cantonese (${card.jyutping})!`,
+          misheard_joke: null,
+          mishear_cg_triggered: false,
+          mishear_cg_card_id: null,
+          mishear_cg_url: null,
+          mishear_confidence: 0,
+          mandarin_trap: true,
+          needs_rescue: false,
+          morph_state: 'wobbly',
+          jev_classification: jev,
+        };
+      }
+
       if (
-        jev.engine === 'whisper-conditional-ll' &&
+        (jev.engine === 'whisper-lang-gate' || jev.engine === 'whisper-conditional-ll') &&
         (jev.choice === 'mandarin' || jev.is_mandarin) &&
         !result.mishear_cg_triggered
       ) {
@@ -344,6 +480,29 @@ router.post('/evaluate-voice', maybeMultipart, async (req, res) => {
           mandarin_trap: true,
           needs_rescue: false,
           morph_state: 'wobbly',
+          jev_classification: jev,
+        };
+      }
+
+      if (jev.is_standard_match) {
+        return {
+          ...result,
+          score: 100,
+          tier: 1,
+          recognized_text: card.word_yue,
+          recognized_jyutping: card.jyutping || result.recognized_jyutping,
+          liu_state: 'liu_success',
+          liu_reply_yue: rxT1.liu_reply_yue || '讲得超地道喎！满分！',
+          liu_reply_en: rxT1.liu_reply_en || 'Spot-on authentic Cantonese! Full marks!',
+          misheard_joke: null,
+          mishear_cg_triggered: false,
+          mishear_cg_card_id: null,
+          mishear_cg_url: null,
+          mishear_confidence: 0,
+          mandarin_trap: false,
+          accent_penalty: false,
+          needs_rescue: false,
+          morph_state: 'perfect',
           jev_classification: jev,
         };
       }
@@ -489,6 +648,40 @@ router.post('/classify-audio-jev', maybeMultipart, async (req, res) => {
   const targetCardId = String(b.target_card_id || '');
   const targetWord = String(b.target_word || '');
   const useLlmPrecision = parseBool(b.use_llm_precision);
+  const cardMatch = targetCardId ? getCard(targetCardId) : null;
+  const cardObj = cardMatch?.card || null;
+  const browserSpoken = String(b.spoken_text || '').trim();
+
+  // #1 Final Authoritative Scoring Engine across Ch2 Market & Ch3 Herbal: Fine-Tuned Qwen-Audio-Jev (port 3005)
+  const ftEval = await evaluateWithFineTunedJev({
+    audioBuffer,
+    targetCardId,
+    targetWord: targetWord || cardObj?.word_yue || '',
+    jyutping: cardObj?.jyutping || '',
+    browserSpokenText: browserSpoken,
+  });
+
+  if (ftEval && ftEval.ok) {
+    const llmCoach = useLlmPrecision ? ftEval : null;
+    const isMishear = ftEval.verdict === 'mishear';
+    return res.json({
+      ok: true,
+      engine: ftEval.provider,
+      target_card_id: targetCardId,
+      choice: ftEval.passed ? 'cantonese_ok' : isMishear ? 'mishear' : 'mandarin',
+      is_mandarin: Boolean(ftEval.is_mandarin),
+      prob_true: ftEval.prob_true,
+      threshold: ftEval.threshold,
+      threshold_met: isMishear,
+      assigned_card_id: isMishear ? targetCardId : '',
+      fallback_assigned: false,
+      cg_url: isMishear ? getMishearCgUrl(targetCardId) : null,
+      qwen_eval: ftEval,
+      llm_coach: llmCoach,
+    });
+  }
+
+  // Graceful failover if local Fine-Tuned Jev (3005) is offline:
   const jev = await classifyAudioWithJev({
     audioBuffer,
     mimeType: audioFile?.mimetype || 'audio/webm',
@@ -496,22 +689,21 @@ router.post('/classify-audio-jev', maybeMultipart, async (req, res) => {
     targetCardId,
     targetWord,
   });
-  const cardObj = targetCardId ? getCard(targetCardId) : null;
-  const llmCoach = useLlmPrecision
-    ? await evaluateWithDeepSeekCoach({
-        audioBuffer,
-        mimeType: audioFile?.mimetype || 'audio/webm',
-        targetCardId,
-        targetWord: targetWord || cardObj?.word_yue || '',
-        jyutping: cardObj?.jyutping || '',
-        localAcoustic: jev,
-      })
-    : null;
+  const qwenEval = await evaluateWithQwen3Asr17b({
+    audioBuffer,
+    mimeType: audioFile?.mimetype || 'audio/webm',
+    targetCardId,
+    targetWord: targetWord || cardObj?.word_yue || '',
+    jyutping: cardObj?.jyutping || '',
+    localAcoustic: jev,
+    browserSpokenText: browserSpoken,
+  });
+  const llmCoach = useLlmPrecision ? qwenEval : null;
 
   if (!jev) {
     return res.json({
       ok: true,
-      engine: 'jev_unavailable',
+      engine: qwenEval?.provider || (isDashscopeApiConfigured() ? 'qwen3-asr-1.7b' : 'jev_unavailable'),
       target_card_id: targetCardId,
       n: 0,
       threshold: 0,
@@ -519,6 +711,7 @@ router.post('/classify-audio-jev', maybeMultipart, async (req, res) => {
       assigned_card_id: '',
       fallback_assigned: false,
       cg_url: null,
+      qwen_eval: qwenEval,
       llm_coach: llmCoach,
     });
   }
@@ -527,11 +720,16 @@ router.post('/classify-audio-jev', maybeMultipart, async (req, res) => {
     ...jev,
     assigned_card_id: assignedId,
     cg_url: assignedId ? getMishearCgUrl(assignedId) : null,
+    qwen_eval: qwenEval,
     llm_coach: llmCoach,
   });
 });
 
 router.get('/jev-health', async (_req, res) => {
+  const ft = await checkFineTunedJevHealth();
+  if (ft?.ok) {
+    return res.json(ft);
+  }
   const status = await checkJevHealth();
   return res.json(status);
 });

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChapterConfig, LlmCoachFeedback, PlayerProfile } from '../types';
 import { useMicRecorder } from '../audio/mic';
-import { getNpcConfusedAudioUrl, playManagedVoiceAudio, playSfx, stopAllVoiceAudio } from '../audio/sfx';
+import { getNpcConfusedAudioUrl, playCardAudio, playManagedVoiceAudio, playSfx, stopAllVoiceAudio } from '../audio/sfx';
 import { PixelIcon } from './PixelIcon';
 import { LiuAvatar } from './LiuAvatar';
 import { MishearCgCutscene } from './MishearCgCutscene';
@@ -9,6 +9,7 @@ import { LlmCoachPopup } from './LlmCoachPopup';
 import { PauseModal } from './PauseModal';
 import { ZhihuTipCollectPill } from './ZhihuTipCollectPill';
 import { MISHEAR_CG_MAP } from '../data/mishearCgs';
+import { getLlmTieredCoins } from '../data/llmScoring';
 import { matchMishearScene } from '../data/mishearMatcher';
 import { classifyAudioWithJev, logPlaytestMishear } from '../api/client';
 import { t } from '../i18n/text';
@@ -332,6 +333,19 @@ const CASE_WELLNESS_CAPTURE: Record<
   },
 };
 
+const HERB_STANDARD_AUDIO: Record<string, string> = {
+  C3_01: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_01.mp3',
+  C3_02: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_02.mp3',
+  C3_03: '/game-assets/audio/voicebank/npc_sz_student/card_C3_03.mp3',
+  C3_04: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_04.mp3',
+  C3_05: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_05.mp3',
+  C3_06: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_06.mp3',
+  C3_07: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_07.mp3',
+  C3_08: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_08.mp3',
+  C3_09: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_09.mp3',
+  C3_10: '/game-assets/audio/voicebank/npc_grandpa_herb/card_C3_10.mp3',
+};
+
 // Zone boundaries on the 0..100% pulse bar:
 // Green: 0..100 (widest) | Yellow: 28..72 (medium) | Red: 44..56 (narrow precision core!)
 const YELLOW_MIN = 28;
@@ -413,7 +427,7 @@ export const HerbalChapter3: React.FC<Props> = ({
     [onRecordMishear, profile.mishear_history, profile.role]
   );
 
-  const { recording, rms, liveTranscript, startRecording, stopRecording } = useMicRecorder();
+  const { recording, rms, ambientNoiseHigh, liveTranscript, startRecording, stopRecording } = useMicRecorder();
 
   const currentCase = PATIENT_CASES[caseIdx] || PATIENT_CASES[0];
   const currentWellnessCapture = CASE_WELLNESS_CAPTURE[currentCase.id];
@@ -615,63 +629,269 @@ export const HerbalChapter3: React.FC<Props> = ({
     if ((!text && !audioBlob) || step !== 'brewing') return;
     setSpokenInput('');
 
-    const runJevHerbalMishear = async (spokenLabel: string): Promise<boolean> => {
-      if (!audioBlob || audioBlob.size <= 0 || !nextHerb?.cardId) return false;
-      const jev = await classifyAudioWithJev({
-        playerId: profile.player_id,
-        audioBlob,
-        chapterId: 'ch3_herbal',
-        targetCardId: nextHerb.cardId,
-        targetWord: nextHerb.nameZh,
-        useLlmPrecision: Boolean(profile.llm_precision_mode),
-      });
-      if (profile.llm_precision_mode && jev?.llm_coach?.ok) {
-        setLlmCoach(jev.llm_coach);
-      }
-      // BUG-61: Strictly trigger mishear ONLY when THIS herb's independent mishear prob > 0.7 / n!
-      const assignedId = jev?.ok && jev.threshold_met && jev.assigned_card_id ? jev.assigned_card_id : '';
-      if (!assignedId || !MISHEAR_CG_MAP[assignedId]) return false;
-      const scene = MISHEAR_CG_MAP[assignedId];
-      setLiuState('liu_unsure');
-      playSfx('panic', profile.sfx_volume);
-      const confPct = Math.round(((jev?.top_mishear_prob ?? 0) as number) * 100);
-      const thrPct = Math.round(((jev?.threshold ?? 0.14) as number) * 100);
-      setBrewFeedback(
-        t(
-          lang,
-          `语音空耳命中「${scene.mishearGagZh}」（${confPct}% > 阈值 ${thrPct}%）！砂锅差点听岔，再准确念一次「${nextHerb.nameZh}」吧！`,
-          `Audio Mishear "${scene.mishearGagEn}" (${confPct}% > threshold ${thrPct}%)! Try pronouncing "${nextHerb.nameEn}" clearly!`
-        )
-      );
-      triggerFirstMishearCg(assignedId);
-      logPlaytestMishear({
-        playerId: profile.player_id,
-        chapterId: 'ch3_herbal',
-        roundId: currentCase.id,
-        targetCardId: nextHerb.cardId,
-        targetWord: nextHerb.nameZh,
-        spokenInput: spokenLabel || '[audio-jev]',
-        tier: 3,
-        cgTriggered: true,
-        cgCardId: assignedId,
-        misheardJoke: scene.mishearGagZh,
-        source: 'ch3_herbal_jev',
-      });
-      return true;
-    };
+    // Unified Scheme 1 (ALWAYS ON for recorded audio) + Scheme 1+2 (when Settings LLM switch is ON):
+    // Runs BEFORE any local herb matching so Mandarin or wrong audio NEVER sneaks into the pot!
+    if (audioBlob && audioBlob.size > 0) {
+      const remainingHerbs = currentCase.herbs.filter((h) => !addedHerbs.includes(h.id));
+      const normHint = text.toLowerCase().replace(/[\s，。！？,.!?]/g, '');
+      const hintedHerb = normHint
+        ? remainingHerbs.find((h) =>
+            h.patterns.some((pat) => {
+              const pNorm = pat.toLowerCase().replace(/\s+/g, '');
+              return normHint.includes(pNorm) || (pNorm.length >= 2 && /[\u4e00-\u9fff]/.test(pNorm) && normHint.includes(pNorm.slice(0, 2)));
+            })
+          )
+        : undefined;
+      const targetHerb = hintedHerb || nextHerb;
+      if (targetHerb) {
+        setBrewFeedback(
+          t(lang, `正在评审「${targetHerb.nameZh}」的粤语发音…`, `Scoring your Cantonese for "${targetHerb.nameEn}"...`)
+        );
+        const jev = await classifyAudioWithJev({
+          playerId: profile.player_id,
+          audioBlob,
+          chapterId: 'ch3_herbal',
+          targetCardId: targetHerb.cardId,
+          targetWord: targetHerb.nameZh,
+          spokenText: text,
+          useLlmPrecision: Boolean(profile.llm_precision_mode),
+        });
 
-    if (!text && audioBlob) {
-      const handled = await runJevHerbalMishear('[audio]');
-      if (handled) return;
+        // Primary Game Scoring Engine: Qwen3-ASR-1.7B API (>= 60 pass + accuracy-tiered coins);
+        // centered popup only shows when Settings switch `llm_precision_mode` is ON!
+        const primaryEval = jev?.llm_coach?.ok ? jev.llm_coach : jev?.qwen_eval?.ok ? jev.qwen_eval : null;
+        if (primaryEval) {
+          const coach = primaryEval;
+          const reward = getLlmTieredCoins(coach, 'ch3');
+          if (profile.llm_precision_mode && jev?.llm_coach?.ok) {
+            setLlmCoach({
+              ...coach,
+              passed: reward.passed,
+              coins_awarded: reward.passed ? reward.coins : 0,
+            });
+          } else {
+            setLlmCoach(null);
+          }
+          if (!reward.passed) {
+            setLiuState('liu_unsure');
+            if (coach.verdict === 'mishear' && MISHEAR_CG_MAP[targetHerb.cardId]) {
+              playSfx('panic', profile.sfx_volume);
+              const scene = MISHEAR_CG_MAP[targetHerb.cardId];
+              setBrewFeedback(
+                t(
+                  lang,
+                  `空耳偏移「${scene.mishearGagZh}」（${coach.score} 分，需 ≥60 分合格）！「${targetHerb.nameZh}」未入锅，请再用粤语重念一次！`,
+                  `Mishear "${scene.mishearGagEn}" (${coach.score}/100, need 60+ to pass)! "${targetHerb.nameEn}" not added—try again!`
+                )
+              );
+              triggerFirstMishearCg(targetHerb.cardId);
+            } else {
+              playSfx('unsure', profile.sfx_volume);
+              const herbStdUrl = HERB_STANDARD_AUDIO[targetHerb.cardId];
+              if (!coach.is_mandarin) {
+                playManagedVoiceAudio(getNpcConfusedAudioUrl('npc_grandpa_herb'), profile.sfx_volume, {
+                  force: true,
+                  onEnd: () => {
+                    if (herbStdUrl) playCardAudio(herbStdUrl, targetHerb.nameZh, profile.sfx_volume, true);
+                  },
+                });
+              } else if (herbStdUrl) {
+                playCardAudio(herbStdUrl, targetHerb.nameZh, profile.sfx_volume, true);
+              }
+              setBrewFeedback(
+                t(
+                  lang,
+                  coach.is_mandarin
+                    ? `听出你刚刚是用普通话念「${targetHerb.nameZh}」（${coach.score} 分，需 ≥60 分合格），未入锅！已为你播放标准粤语示范（${targetHerb.jyutping}），跟着再念一次！`
+                    : `发音得分 ${coach.score} 分（需 ≥60 分合格），「${targetHerb.nameZh}」未入锅！已为你播放标准粤语示范（${targetHerb.jyutping}），跟着再念一次吧！`,
+                  `Score ${coach.score}/100 (need 60+ to pass). Listen to the standard Cantonese demo for "${targetHerb.nameEn}" (${targetHerb.jyutping}) and try again!`
+                )
+              );
+            }
+            logPlaytestMishear({
+              playerId: profile.player_id,
+              chapterId: 'ch3_herbal',
+              roundId: currentCase.id,
+              targetCardId: targetHerb.cardId,
+              targetWord: targetHerb.nameZh,
+              spokenInput: coach.heard_text || text || '[audio-llm]',
+              tier: 3,
+              cgTriggered: coach.verdict === 'mishear' && Boolean(MISHEAR_CG_MAP[targetHerb.cardId]),
+              cgCardId: coach.verdict === 'mishear' ? targetHerb.cardId : '',
+              misheardJoke: coach.feedback_zh,
+              source: 'ch3_herbal_llm',
+            });
+            return;
+          }
+
+          const nextAdded = [...addedHerbs, targetHerb.id];
+          setAddedHerbs(nextAdded);
+          onRecordLearnedCard(targetHerb.cardId);
+          if (usedPeekRef.current) onUnlockAchievement('ACH_07');
+          setLiuState(coach.score >= 75 ? 'liu_success' : 'liu_unsure');
+          setCantoneseHerbCount((c) => c + 1);
+          setBrewScores((prev) => [...prev, coach.score]);
+          playSfx('perfect', profile.sfx_volume);
+          triggerCoins(
+            reward.coins,
+            t(
+              lang,
+              `「${targetHerb.nameZh}」${reward.gradeZh}（${coach.score}分）！`,
+              `${targetHerb.nameEn} · ${reward.gradeEn} (${coach.score}/100)!`
+            )
+          );
+          setBrewFeedback(
+            t(
+              lang,
+              `${reward.gradeZh}（${coach.score}分，+${reward.coins}金币）！刘看山把 ${targetHerb.dosage}「${targetHerb.nameZh}」放进砂锅中（${targetHerb.natureZh}）。`,
+              `${reward.gradeEn} (${coach.score}/100, +${reward.coins} coins)! Liu added ${targetHerb.dosage} of ${targetHerb.nameEn} into the pot.`
+            )
+          );
+          if (nextAdded.length >= currentCase.herbs.length) {
+            onUnlockAchievement('ACH_03');
+            window.setTimeout(() => {
+              setStep('promise');
+            }, 1250);
+          }
+          return;
+        }
+
+        // Mode 1 (Default Scheme 3 Audio Language Gate — rejects Mandarin & English):
+        if (jev?.ok && jev.engine !== 'jev_unavailable') {
+          if (jev.is_mandarin || jev.choice === 'mandarin' || jev.is_english || jev.choice === 'english') {
+            const isEn = Boolean(jev.is_english || jev.choice === 'english');
+            setLiuState('liu_unsure');
+            playSfx('unsure', profile.sfx_volume);
+            const herbStdUrl = HERB_STANDARD_AUDIO[targetHerb.cardId];
+            if (herbStdUrl) {
+              playCardAudio(herbStdUrl, targetHerb.nameZh, profile.sfx_volume, true);
+            }
+            setBrewFeedback(
+              t(
+                lang,
+                isEn
+                  ? `听出你刚刚讲紧英文哦，「${targetHerb.nameZh}」未入锅！已播放标准粤语示范（${targetHerb.jyutping}），跟着再念一次吧！`
+                  : `听出你刚刚是用普通话念「${targetHerb.nameZh}」哦，未入锅！已播放标准粤语示范（${targetHerb.jyutping}），跟着再念一次吧！`,
+                isEn
+                  ? `That sounded like English for "${targetHerb.nameEn}"—listen to the Cantonese demo (${targetHerb.jyutping}) and try again!`
+                  : `That sounded like Mandarin for "${targetHerb.nameEn}"—listen to the Cantonese demo (${targetHerb.jyutping}) and try again!`
+              )
+            );
+            logPlaytestMishear({
+              playerId: profile.player_id,
+              chapterId: 'ch3_herbal',
+              roundId: currentCase.id,
+              targetCardId: targetHerb.cardId,
+              targetWord: targetHerb.nameZh,
+              spokenInput: text || (isEn ? '[audio-english]' : '[audio-mandarin]'),
+              tier: 3,
+              cgTriggered: false,
+              misheardJoke: isEn ? '音频检验拦截英文发音' : '音频检验拦截普通话发音',
+              source: 'ch3_herbal_lang_gate',
+            });
+            return;
+          }
+
+          const assignedId = jev.threshold_met && jev.assigned_card_id ? jev.assigned_card_id : '';
+          if (assignedId && MISHEAR_CG_MAP[assignedId]) {
+            const scene = MISHEAR_CG_MAP[assignedId];
+            setLiuState('liu_unsure');
+            playSfx('panic', profile.sfx_volume);
+            const confPct = Math.round(((jev.top_mishear_prob ?? 0) as number) * 100);
+            const thrPct = Math.round(((jev.threshold ?? 0.14) as number) * 100);
+            setBrewFeedback(
+              t(
+                lang,
+                `语音空耳命中「${scene.mishearGagZh}」（${confPct}% > 阈值 ${thrPct}%）！砂锅差点听岔，再准确念一次「${targetHerb.nameZh}」吧！`,
+                `Audio Mishear "${scene.mishearGagEn}" (${confPct}% > threshold ${thrPct}%)! Try pronouncing "${targetHerb.nameEn}" clearly!`
+              )
+            );
+            triggerFirstMishearCg(assignedId);
+            logPlaytestMishear({
+              playerId: profile.player_id,
+              chapterId: 'ch3_herbal',
+              roundId: currentCase.id,
+              targetCardId: targetHerb.cardId,
+              targetWord: targetHerb.nameZh,
+              spokenInput: text || '[audio-jev]',
+              tier: 3,
+              cgTriggered: true,
+              cgCardId: assignedId,
+              misheardJoke: scene.mishearGagZh,
+              source: 'ch3_herbal_jev',
+            });
+            return;
+          }
+
+          if (jev.choice === 'correct' && !jev.is_mandarin) {
+            const nextAdded = [...addedHerbs, targetHerb.id];
+            setAddedHerbs(nextAdded);
+            onRecordLearnedCard(targetHerb.cardId);
+            if (usedPeekRef.current) onUnlockAchievement('ACH_07');
+            setLiuState('liu_success');
+            setCantoneseHerbCount((c) => c + 1);
+            setBrewScores((prev) => [...prev, 92]);
+            playSfx('perfect', profile.sfx_volume);
+            triggerCoins(15, t(lang, `「${targetHerb.nameZh}」准确入锅！`, `Added ${targetHerb.nameEn}!`));
+            setBrewFeedback(
+              t(
+                lang,
+                `好精准！刘看山把 ${targetHerb.dosage}「${targetHerb.nameZh}」放进砂锅中（${targetHerb.natureZh}）。`,
+                `Spot on! Liu added ${targetHerb.dosage} of ${targetHerb.nameEn} into the clay pot.`
+              )
+            );
+            if (nextAdded.length >= currentCase.herbs.length) {
+              onUnlockAchievement('ACH_03');
+              window.setTimeout(() => {
+                setStep('promise');
+              }, 1250);
+            }
+            return;
+          }
+
+          // Scheme 1 explicitly classified as unrelated / unclear speech -> reject cleanly instead of letting Chrome ASR guess
+          if (
+            !text ||
+            (jev.choice === 'other' && (jev.other_prob ?? 0) >= 0.65 && (jev.target_avg_logprob ?? -20) < -3.85)
+          ) {
+            setLiuState('liu_unsure');
+            playSfx('unsure', profile.sfx_volume);
+            const herbStdUrl = HERB_STANDARD_AUDIO[targetHerb.cardId];
+            playManagedVoiceAudio(getNpcConfusedAudioUrl('npc_grandpa_herb'), profile.sfx_volume, {
+              force: true,
+              onEnd: () => {
+                if (herbStdUrl) playCardAudio(herbStdUrl, targetHerb.nameZh, profile.sfx_volume, true);
+              },
+            });
+            setBrewFeedback(
+              t(
+                lang,
+                `嗯？后生仔你啱啱讲咩呀，阿爷冇听明白——药方下一味是「${targetHerb.nameZh}」，听一次标准示范（${targetHerb.jyutping}）再念吧！`,
+                `Hm? Grandpa did not catch that — listen to "${targetHerb.nameEn}" (${targetHerb.jyutping}) and try again!`
+              )
+            );
+            return;
+          }
+        }
+      }
+    }
+
+    if (!text) {
       if (nextHerb) {
         setLiuState('liu_unsure');
         playSfx('unsure', profile.sfx_volume);
-        playManagedVoiceAudio(getNpcConfusedAudioUrl('npc_grandpa_herb'), profile.sfx_volume, { force: true });
+        const herbStdUrl = HERB_STANDARD_AUDIO[nextHerb.cardId];
+        playManagedVoiceAudio(getNpcConfusedAudioUrl('npc_grandpa_herb'), profile.sfx_volume, {
+          force: true,
+          onEnd: () => {
+            if (herbStdUrl) playCardAudio(herbStdUrl, nextHerb.nameZh, profile.sfx_volume, true);
+          },
+        });
         setBrewFeedback(
           t(
             lang,
-            `嗯？后生仔你啱啱讲咩呀，阿爷冇听明白——药方下一味是「${nextHerb.nameZh}」，再念一次或点右上角偷瞄小抄看粤拼！`,
-            `Hm? Grandpa did not catch that — next herb is "${nextHerb.nameEn}" (${nextHerb.jyutping})!`
+            `嗯？后生仔你啱啱讲咩呀，阿爷冇听明白——药方下一味是「${nextHerb.nameZh}」，听一次标准示范再念吧！`,
+            `Hm? Grandpa did not catch that — listen to "${nextHerb.nameEn}" (${nextHerb.jyutping}) and try again!`
           )
         );
       }
@@ -799,20 +1019,6 @@ export const HerbalChapter3: React.FC<Props> = ({
           setStep('promise');
         }, 1250);
       }
-      if (profile.llm_precision_mode && audioBlob && audioBlob.size > 0) {
-        void classifyAudioWithJev({
-          playerId: profile.player_id,
-          audioBlob,
-          chapterId: 'ch3_herbal',
-          targetCardId: matched.cardId,
-          targetWord: matched.nameZh,
-          useLlmPrecision: true,
-        }).then((j) => {
-          if (j?.llm_coach?.ok) setLlmCoach(j.llm_coach);
-        });
-      }
-    } else if (await runJevHerbalMishear(text)) {
-      return;
     } else if (nextHerb) {
       // Ordinary unrecognized input (below mishear threshold) -> gentle retry hint ONLY, NO false CG!
       logPlaytestMishear({
@@ -829,32 +1035,63 @@ export const HerbalChapter3: React.FC<Props> = ({
       });
       setLiuState('liu_unsure');
       playSfx('unsure', profile.sfx_volume);
-      playManagedVoiceAudio(getNpcConfusedAudioUrl('npc_grandpa_herb'), profile.sfx_volume, { force: true });
+      const herbStdUrl = HERB_STANDARD_AUDIO[nextHerb.cardId];
+      playManagedVoiceAudio(getNpcConfusedAudioUrl('npc_grandpa_herb'), profile.sfx_volume, {
+        force: true,
+        onEnd: () => {
+          if (herbStdUrl) playCardAudio(herbStdUrl, nextHerb.nameZh, profile.sfx_volume, true);
+        },
+      });
       setBrewFeedback(
         t(
           lang,
-          `嗯？后生仔你啱啱讲咩呀，阿爷冇听明白——药方下一味是「${nextHerb.nameZh}」，再念一次或点右上角偷瞄小抄看粤拼！`,
-          `Hm? Grandpa did not catch "${text}" — next herb is "${nextHerb.nameEn}" (${nextHerb.jyutping})! Open Quick Peek for hints.`
+          `嗯？后生仔你啱啱讲咩呀，阿爷冇听明白——药方下一味是「${nextHerb.nameZh}」，听一次标准粤语示范再念吧！`,
+          `Hm? Grandpa did not catch "${text}" — listen to "${nextHerb.nameEn}" (${nextHerb.jyutping}) and try again!`
         )
       );
     }
   };
 
   const handleMicToggle = async () => {
+    const handleRecordedHerb = async (clip: { audioBlob?: Blob; spokenText: string; noiseRejected?: boolean }) => {
+      if (clip.noiseRejected && !clip.spokenText) {
+        setLiuState('liu_unsure');
+        playSfx('unsure', profile.sfx_volume);
+        setBrewFeedback(
+          t(
+            lang,
+            '检测到持续环境噪音干扰（要求 0 噪音环境开麦）！请保持安静并靠近麦克风再念药名！',
+            'High background noise detected! Please keep a quiet (0-noise) space and speak the herb again!'
+          )
+        );
+        return;
+      }
+      if (clip.spokenText || clip.audioBlob) {
+        await handleSayHerb(clip.spokenText || '', clip.audioBlob);
+      } else {
+        setLiuState('liu_unsure');
+        playSfx('unsure', profile.sfx_volume);
+        setBrewFeedback(
+          t(
+            lang,
+            '未听到清晰人声，请保持安静环境并靠近麦克风再念药名！',
+            'No clear voice detected — please speak closer to the mic in a quiet spot!'
+          )
+        );
+      }
+    };
+
     if (recording) {
       const clip = await stopRecording();
-      if (clip?.spokenText || clip?.audioBlob) await handleSayHerb(clip?.spokenText || '', clip?.audioBlob);
-      else if (nextHerb) await handleSayHerb(nextHerb.nameZh);
+      await handleRecordedHerb(clip);
       return;
     }
-    playSfx('mic_start', profile.sfx_volume);
     await startRecording({
       silenceMs: 1400,
       maxNoSpeechMs: 5500,
       onAutoStop: () => {
         stopRecording().then((clip) => {
-          if (clip?.spokenText || clip?.audioBlob) void handleSayHerb(clip?.spokenText || '', clip?.audioBlob);
-          else if (nextHerb) void handleSayHerb(nextHerb.nameZh);
+          void handleRecordedHerb(clip);
         });
       },
     });
@@ -1614,8 +1851,17 @@ export const HerbalChapter3: React.FC<Props> = ({
                   : t(lang, '用粤语念药名入锅', 'Speak Herb in Cantonese')}
               </button>
               {recording && (
-                <div style={{ width: 110, fontSize: 12, fontWeight: 700, color: 'var(--jade-dark)' }}>
-                  {liveTranscript || '...'}
+                <div
+                  style={{
+                    minWidth: 155,
+                    fontSize: 11,
+                    fontWeight: 800,
+                    color: ambientNoiseHigh ? 'var(--red-alert)' : 'var(--jade-dark)',
+                  }}
+                >
+                  {ambientNoiseHigh
+                    ? t(lang, '检测到环境噪音，请保持安静', 'Noise detected — keep quiet')
+                    : liveTranscript || t(lang, '已静音隔离 · 0 噪音收音中', 'Muted · 0-Noise Mic Active')}
                 </div>
               )}
               <input

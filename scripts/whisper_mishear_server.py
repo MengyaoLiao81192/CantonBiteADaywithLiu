@@ -60,8 +60,8 @@ OTHER_BASELINE_LP = -3.85
 SOFTMAX_TEMP = 1.2
 
 S2T_TABLE = str.maketrans(
-    "虾饺卖烧饮该艇肠马蹄细几钱平啲饭搭条葱鸡罗汉锅菊焗带货喷火夏枯木棉墙长唱扫把阴够载猪踢蚊块拼翻虫屁铁蟹晒吓哭没",
-    "蝦餃賣燒飲該艇腸馬蹄細幾錢平啲飯搭條蔥雞羅漢鍋菊焗帶貨噴火夏枯木棉牆長唱掃把陰夠載豬踢蚊塊拼翻蟲屁鐵蟹晒嚇哭沒",
+    "虾饺卖烧饮该艇肠马蹄细几钱平啲饭搭条葱鸡罗汉锅菊焗带货喷火夏枯木棉墙长唱扫把阴够载猪踢蚊块拼翻虫屁铁蟹晒吓哭没叶银湿气热靓广东汤鱼鲜鲈头围黄萝迟酿选馅发财买齐帮衬来",
+    "蝦餃賣燒飲該艇腸馬蹄細幾錢平啲飯搭條蔥雞羅漢鍋菊焗帶貨噴火夏枯木棉牆長唱掃把陰夠載豬踢蚊塊拼翻蟲屁鐵蟹晒嚇哭沒葉銀濕氣熱靚廣東湯魚鮮鱸頭圍黃蘿遲釀選餡發財買齊幫襯來",
 )
 
 
@@ -69,7 +69,8 @@ def to_trad(text: str) -> str:
     return text.translate(S2T_TABLE)
 
 
-# 20 completely independent per-word candidate groups (ZERO cross-word sharing!)
+# Per-word independent candidate groups (ZERO cross-word sharing!).
+# Cards with empty mishears still run full Cantonese-vs-Mandarin Whisper + DTW scoring (never trigger false CGs).
 WORD_CANDIDATE_GROUPS = {
     "C1_01": {"target": "虾饺", "jyutping": "haa1 gaau2", "mishears": ["下饺子", "水饺", "吓跑", "傻狗"]},
     "C1_02": {"target": "烧卖", "jyutping": "siu1 maai2", "mishears": ["收麦", "割麦", "小卖", "烧麦子"]},
@@ -90,7 +91,12 @@ WORD_CANDIDATE_GROUPS = {
     "C3_04": {"target": "大火", "jyutping": "daai6 fo2", "mishears": ["带货", "直播带货", "卖货", "代货"]},
     "C3_05": {"target": "细火", "jyutping": "sai3 fo2", "mishears": ["喷火火山", "火山", "晒火", "爆火"]},
     "C3_06": {"target": "夏枯草", "jyutping": "haa6 fu1 cou2", "mishears": ["吓哭草", "下苦草", "虾哭草", "吓哭"]},
+    "C3_07": {"target": "桑叶", "jyutping": "song1 jip6", "mishears": []},
     "C3_08": {"target": "木棉花", "jyutping": "muk6 min4 faa1", "mishears": ["没棉花", "塞棉花", "目瞪花", "没棉"]},
+    "C3_09": {"target": "鸡蛋花", "jyutping": "gai1 daan2 faa1", "mishears": []},
+    "C3_10": {"target": "金银花", "jyutping": "gam1 ngan4 faa1", "mishears": []},
+    "C3_11": {"target": "湿气重", "jyutping": "sap1 hei3 cung5", "mishears": []},
+    "C3_12": {"target": "热气", "jyutping": "jit6 hei3", "mishears": []},
 }
 
 
@@ -298,7 +304,12 @@ class WhisperMishearEngine:
         target_word: str = "",
     ) -> dict:
         # Strict per-word isolation: ONLY evaluate the target word's own independent group!
+        # If target_card_id isn't in the preset table, dynamically construct a single-word group from target_word
+        # so Cantonese-vs-Mandarin Whisper + DTW scoring STILL runs for 100% of game words!
         group = WORD_CANDIDATE_GROUPS.get(target_card_id)
+        clean_target_word = str(target_word or "").strip()
+        if not group and clean_target_word:
+            group = {"target": clean_target_word, "jyutping": "", "mishears": []}
         if not group:
             return {
                 "ok": True,
@@ -324,7 +335,16 @@ class WhisperMishearEngine:
         wav_path = to_wav16k(audio_path)
         try:
             audio, rms = load_trimmed_speech(wav_path)
-            word_target = group["target"]
+            # Use caller's exact spoken keyword (e.g. "菊花", "靓仔", "靓女", "恭喜发财") when clean & specific;
+            # fall back to group["target"] if target_word is empty or a compound display label like "靓仔 / 靓女".
+            use_caller_word = (
+                bool(clean_target_word)
+                and len(clean_target_word) >= 2
+                and "/" not in clean_target_word
+                and "（" not in clean_target_word
+                and "(" not in clean_target_word
+            )
+            word_target = clean_target_word if use_caller_word else group["target"]
             mishears = list(group["mishears"])
             all_words = [word_target] + mishears
 
@@ -370,7 +390,7 @@ class WhisperMishearEngine:
                 and (
                     (lp_yue_minus_zh < 0.35 and dtw_yue_minus_zh < 0.0)
                     or (dtw_yue_minus_zh < -0.006)
-                    or (lp_yue_minus_zh < -0.15)
+                    or (lp_yue_minus_zh < -0.15 and dtw_yue_minus_zh < 0.015)
                 )
             )
 

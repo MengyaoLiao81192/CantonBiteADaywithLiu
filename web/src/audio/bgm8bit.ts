@@ -17,6 +17,7 @@ class SceneExclusiveBgmPlayer {
   private volume = 0.35;
   private enabled = true;
   private actuallyPlaying = false;
+  private micMuted = false;
 
   private ensureAudio(): HTMLAudioElement | null {
     if (typeof window === 'undefined') return null;
@@ -44,12 +45,29 @@ class SceneExclusiveBgmPlayer {
     return this.actuallyPlaying && Boolean(this.audio && !this.audio.paused);
   }
 
+  public setMicMuted(muted: boolean) {
+    if (this.micMuted === muted) return;
+    this.micMuted = muted;
+    if (muted) {
+      if (this.audio) {
+        this.audio.volume = 0;
+      }
+      this.pauseAudioOnly();
+    } else if (this.enabled && this.volume > 0) {
+      this.playCurrentTrack(false);
+    }
+  }
+
+  public isMicMuted(): boolean {
+    return this.micMuted;
+  }
+
   public setVolume(v: number) {
     this.volume = Math.max(0, Math.min(1, v));
     if (this.audio) {
-      this.audio.volume = this.volume;
+      this.audio.volume = this.micMuted ? 0 : this.volume;
     }
-    if (this.volume === 0) {
+    if (this.volume === 0 || this.micMuted) {
       this.pauseAudioOnly();
     } else if (this.enabled) {
       this.playCurrentTrack();
@@ -59,7 +77,7 @@ class SceneExclusiveBgmPlayer {
   public setTheme(theme: BgmTheme) {
     const changed = this.theme !== theme;
     this.theme = theme;
-    if (!this.enabled || this.volume <= 0) return;
+    if (!this.enabled || this.volume <= 0 || this.micMuted) return;
     if (changed || !this.isPlaying()) {
       this.playCurrentTrack(changed);
     }
@@ -68,7 +86,7 @@ class SceneExclusiveBgmPlayer {
   public start(theme?: BgmTheme) {
     if (theme) this.theme = theme;
     this.enabled = true;
-    if (this.volume <= 0) return;
+    if (this.volume <= 0 || this.micMuted) return;
     this.playCurrentTrack(false);
   }
 
@@ -90,7 +108,7 @@ class SceneExclusiveBgmPlayer {
 
   private playCurrentTrack(forceRestart = false) {
     const el = this.ensureAudio();
-    if (!el || this.volume <= 0) return;
+    if (!el || this.volume <= 0 || this.micMuted) return;
     const targetUrl = BGM_TRACK_URLS[this.theme];
     const currentPath = el.getAttribute('data-theme-url') || '';
 

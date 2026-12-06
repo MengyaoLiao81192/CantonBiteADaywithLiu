@@ -535,8 +535,34 @@ const CARD_RULES = {
   },
 };
 
+const TRAD_TO_SIMP_MAP = {
+  蝦: '虾', 餃: '饺', 燒: '烧', 賣: '卖', 飲: '饮', 該: '该', 腸: '肠', 馬: '马',
+  雞: '鸡', 羅: '罗', 漢: '汉', 細: '细', 錢: '钱', 幾: '几', 飯: '饭', 條: '条',
+  蔥: '葱', 涼: '凉', 湯: '汤', 豬: '猪', 餡: '馅', 鮮: '鲜', 鱸: '鲈', 魚: '鱼',
+  庫: '库', 頭: '头', 圍: '围', 黃: '黄', 紅: '红', 蘿: '萝', 蔔: '卜', 廣: '广',
+  東: '东', 葉: '叶', 銀: '银', 濕: '湿', 氣: '氣', 熱: '热', 老闆: '老板', 闆: '板',
+  靚: '靓', 幫: '帮', 襯: '衬', 買: '买', 曬: '晒', 嘆: '叹', 點: '点', 乾: '干',
+  開: '开', 轉: '转', 陣: '阵', 掃: '扫', 陰: '阴', 鍋: '锅', 牆: '墙', 長: '长',
+  兩: '两', 塊: '块', 蟲: '虫', 鐵: '铁', 嚇: '吓', 沒: '没', 話: '话', 語: '语',
+  粵: '粤', 講: '讲', 聽: '听', 聲: '声', 調: '调', 學: '学', 實: '实', 價: '价',
+  貴: '贵', 便: '便', 宜: '宜', 謝: '谢', 嗎: '吗', 麼: '么', 這: '这', 個: '个',
+  來: '来', 給: '给', 問: '问', 煩: '烦', 師: '师', 帥: '帅', 爺: '爷', 媽: '妈',
+  別: '别', 還: '还', 過: '过', 進: '进', 關: '关', 門: '门', 邊: '边', 裡: '里',
+  麵: '面', 雲: '云', 雜: '杂', 雙: '双', 撻: '挞', 龜: '龟', 陳: '陈', 鳳: '凤',
+  鵝: '鹅', 臘: '腊', 鹽: '盐', 薑: '姜', 蠔: '蚝', 蘭: '兰', 盤: '盘', 籠: '笼',
+};
+TRAD_TO_SIMP_MAP['氣'] = '气';
+
+function tradToSimp(input) {
+  let out = '';
+  for (const ch of String(input || '')) {
+    out += TRAD_TO_SIMP_MAP[ch] || ch;
+  }
+  return out;
+}
+
 function normalizeText(input) {
-  return String(input || '')
+  return tradToSimp(String(input || ''))
     .toLowerCase()
     .replace(/[，。！？、,.!?;:~～"'“”‘’（）()【】\[\]\-_/]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -1176,12 +1202,17 @@ export function evaluateSpokenText(
   };
 
   // 1. Check Mandarin-only traps & classic mishears FIRST (strict referee prevents "too smart" guessing!)
+  // Guard: never let a shorter trap substring (e.g. "花茶" inside "菊花茶") block an exact native target word!
+  const matchesOwnNative = (rule.native || []).some((candidate) => {
+    const candCompact = stripSpaces(candidate);
+    return compact === candCompact || (candCompact.length >= 2 && compact.includes(candCompact));
+  });
   // Note: If the player speaks a polite conversational sentence (e.g., "请问这个多少钱" / "下次还在这里买"),
   // allow it to fall through to Step 7.5 (Tier 2 communicative pass), while keeping bare traps as Tier 3!
   const hasPoliteSentenceFrame =
     compact.length >= 5 &&
     /请问|下次|再来|再买|老板|阿姨|大叔|麻烦|可以|能不能|please|thank|excuse/.test(norm);
-  if (!hasPoliteSentenceFrame) {
+  if (!hasPoliteSentenceFrame && !matchesOwnNative) {
     for (const trap of rule.mandarinTraps) {
       const trapNorm = normalizeText(trap);
       const trapCompact = stripSpaces(trap);

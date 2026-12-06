@@ -203,6 +203,8 @@ export interface LlmCoachFeedback {
   model: string;
   verdict: 'cantonese_pass' | 'mandarin_reject' | 'mishear' | 'other';
   score: number;
+  passed?: boolean;
+  coins_awarded?: number;
   is_mandarin: boolean;
   heard_text: string;
   matched_mishear: string | null;
@@ -241,6 +243,7 @@ export interface VoiceEvalResult {
     fallback_assigned?: boolean;
     cg_url?: string | null;
   } | null;
+  qwen_eval?: LlmCoachFeedback | null;
   llm_coach?: LlmCoachFeedback | null;
   needs_rescue: boolean;
   rescue_keywords: string[];

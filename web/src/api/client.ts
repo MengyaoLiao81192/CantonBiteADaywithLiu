@@ -46,7 +46,12 @@ export async function evaluateVoice(params: {
     if (useLlmPrecision) form.append('use_llm_precision', 'true');
     if (spokenText) form.append('spoken_text', spokenText);
     if (typeof avgRms === 'number') form.append('avg_rms', String(avgRms));
-    form.append('audio_file', audioBlob, 'utterance.webm');
+    const fileName = audioBlob.type.includes('wav')
+      ? 'utterance.wav'
+      : audioBlob.type.includes('mp4') || audioBlob.type.includes('m4a')
+        ? 'utterance.m4a'
+        : 'utterance.webm';
+    form.append('audio_file', audioBlob, fileName);
 
     const res = await fetch('/api/game/evaluate-voice', {
       method: 'POST',
@@ -155,6 +160,11 @@ export interface JevAudioClassifyResult {
   n?: number;
   threshold?: number;
   choice?: string;
+  is_mandarin?: boolean;
+  is_english?: boolean;
+  target_avg_logprob?: number;
+  target_zh_logprob?: number;
+  dtw_yue_minus_zh?: number;
   correct_prob?: number;
   other_prob?: number;
   assigned_card_id?: string;
@@ -164,6 +174,7 @@ export interface JevAudioClassifyResult {
   threshold_met?: boolean;
   fallback_assigned?: boolean;
   cg_url?: string | null;
+  qwen_eval?: LlmCoachFeedback | null;
   llm_coach?: LlmCoachFeedback | null;
 }
 
@@ -173,6 +184,7 @@ export async function classifyAudioWithJev(params: {
   chapterId: string;
   targetCardId?: string;
   targetWord?: string;
+  spokenText?: string;
   useLlmPrecision?: boolean;
 }): Promise<JevAudioClassifyResult | null> {
   try {
@@ -180,8 +192,14 @@ export async function classifyAudioWithJev(params: {
     form.append('chapter_id', params.chapterId);
     if (params.targetCardId) form.append('target_card_id', params.targetCardId);
     if (params.targetWord) form.append('target_word', params.targetWord);
+    if (params.spokenText) form.append('spoken_text', params.spokenText);
     if (params.useLlmPrecision) form.append('use_llm_precision', 'true');
-    form.append('audio_file', params.audioBlob, 'mishear.webm');
+    const fileName = params.audioBlob.type.includes('wav')
+      ? 'mishear.wav'
+      : params.audioBlob.type.includes('mp4') || params.audioBlob.type.includes('m4a')
+        ? 'mishear.m4a'
+        : 'mishear.webm';
+    form.append('audio_file', params.audioBlob, fileName);
 
     const res = await fetch('/api/game/classify-audio-jev', {
       method: 'POST',

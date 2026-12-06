@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微调版 Qwen-Audio-Jev 二阶段粤语实测台</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #151f33;
+      --card-2: #0f172a;
+      --border: #2b3a55;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a855f7;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56,189,248,.14); color: var(--blue);
+    }
+    .pill.ok { background: rgba(34,197,94,.16); color: #4ade80; }
+    .pill.err { background: rgba(239,68,68,.18); color: #f87171; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 6px 11px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .chip.active { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+    .target-banner {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 10px; background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .word { font-size: 28px; font-weight: 800; color: #fbbf24; }
+    .jp { font-size: 15px; color: var(--blue); font-family: ui-monospace, monospace; margin-left: 8px; }
+    .mic-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+    .btn-mic {
+      border: 0; border-radius: 12px; padding: 14px 24px; font-size: 16px; font-weight: 800;
+      cursor: pointer; background: #ef4444; color: #fff; min-width: 230px;
+    }
+    .btn-mic.recording { background: #dc2626; box-shadow: 0 0 0 6px rgba(239,68,68,.3); }
+    .btn-mic:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-ghost {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      border-radius: 10px; padding: 7px 12px; font-size: 13px; cursor: pointer; text-decoration: none;
+    }
+    .meter { flex: 1; min-width: 140px; height: 14px; background: var(--card-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); transition: width 50ms linear; }
+    .thr-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .status-line { margin-top: 10px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    audio { height: 32px; max-width: 260px; }
+
+    .verdict { border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; border: 1px solid var(--border); background: var(--card-2); }
+    .verdict.pass { border-color: var(--ok); background: rgba(34,197,94,.12); }
+    .verdict.mishear { border-color: var(--purple); background: rgba(168,85,247,.16); }
+    .verdict.fail { border-color: var(--warn); background: rgba(245,158,11,.13); }
+    .verdict-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+
+    .bar-wrap { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+    .bar-label { width: 170px; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 12px; background: #0b1120; border-radius: 999px; overflow: hidden; }
+    .bar-inner { height: 100%; border-radius: 999px; transition: width .25s ease; }
+    .bar-val { width: 52px; text-align: right; font-family: ui-monospace, monospace; font-weight: 700; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🎙️ 微调版 Audio-Jev（二阶段：二元判对错 → 空耳分类）实测台</h1>
+        <div class="sub">
+          RTX 4090 多音色神经 TTS + 麦克风增强 LoRA 微调 · 第一阶段先判「是不是地道粤语目标词」，不通过再进第二阶段空耳分类
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="pill" id="healthPill">检测微调模型...</span>
+        <a class="btn-ghost" href="/">回游戏</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <div style="font-size:13px;color:var(--muted);">选择全部 27 个可念词卡之一（点一下切换）：</div>
+      <div class="chips" id="wordChips"></div>
+      <div class="target-banner">
+        <div>
+          <span class="word" id="pWord">虾饺</span>
+          <span class="jp" id="pJp">haa1 gaau2</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);" id="pMishear">空耳候选：下饺子 / 傻狗</div>
+      </div>
+
+      <div class="mic-row">
+        <button class="btn-mic" id="btnMic" type="button">🎙️ 点一下开始说话</button>
+        <button class="btn-ghost" id="btnRetry" type="button" disabled>🔁 用刚才的录音重测</button>
+        <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+      </div>
+
+      <div class="thr-row">
+        <span>阶段一通过阈值：</span>
+        <input type="range" id="thrSlider" min="0.20" max="0.85" step="0.05" value="0.50" />
+        <strong id="thrVal" style="color:#fbbf24;">0.50</strong>
+        <span>（调高更严防普通话，调低对粤语初学者更友好）</span>
+      </div>
+
+      <div class="status-line">
+        <span id="statusText">推荐同一个词连测 4 遍：① 真粤语 ② 普通话硬念 ③ 英文 ④ 故意念空耳（如「下饺子」「擦扫把」「锅盖」）。</span>
+        <audio id="playback" controls style="display:none;"></audio>
+      </div>
+    </div>
+
+    <div class="card" id="resCard" style="display:none;">
+      <div class="verdict" id="verdictBox">
+        <div class="verdict-title" id="verdictTitle"></div>
+        <div id="verdictSub" style="font-size:13px;color:#e2e8f0;"></div>
+      </div>
+
+      <div class="bar-wrap">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">阶段一：二元判断（是否准确念出目标粤语词）</div>
+        <div class="bar-row">
+          <span class="bar-label">地道粤语置信度 p(true)</span>
+          <div class="bar-track"><div class="bar-inner" id="s1Bar" style="background:#22c55e;"></div></div>
+          <span class="bar-val" id="s1Val">0%</span>
+        </div>
+      </div>
+
+      <div class="bar-wrap" id="s2Box" style="display:none;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">阶段二：未通过 → 空耳三分类（mishear_1 / mishear_2 / other）</div>
+        <div id="s2Bars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>实测记录</strong>
+        <button class="btn-ghost" id="btnClear" type="button" style="padding:4px 10px;font-size:12px;">清空</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>目标词</th><th>阶段一 p(true)</th><th>阶段二空耳分类</th><th>最终判定</th><th>耗时</th></tr>
+        </thead>
+        <tbody id="logBody">
+          <tr><td colspan="5" style="color:var(--muted);">暂无记录，点击上方红色按钮开麦试一句。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const VOCAB = [
+      ["C1_01","虾饺","haa1 gaau2","下饺子 / 傻狗"],
+      ["C1_02","烧卖","siu1 maai2","收麦 / 小卖"],
+      ["C1_03","叉烧包","caa1 siu1 baau1","擦扫把 / 差少包"],
+      ["C1_04","饮茶","jam2 caa4","阴查 / 音差"],
+      ["C1_05","唔该","m4 goi1","锅盖 / 唔改"],
+      ["C1_06","艇仔粥","teng5 zai2 zuk1","停在竹 / 听载猪"],
+      ["C1_07","肠粉","coeng4 fan2","唱粉 / 墙粉"],
+      ["C1_08","马蹄糕","maa5 tai4 gou1","马踢高 / 马蹄锅"],
+      ["C2_01","老细","lou5 sai3","两蚊 / 凉粉"],
+      ["C2_01B","靓仔","leng3 zai2","两蚊 / 冷仔"],
+      ["C2_01G","靓女","leng3 neoi2","凉粉 / 冷女"],
+      ["C2_02","几多钱","gei2 do1 cin2","鸡多前 / 鸡多钱"],
+      ["C2_03","平啲啦","peng4 di1 laa1","拼低啦 / 平底啦"],
+      ["C2_04","叉烧饭","caa1 siu1 faan6","插手翻 / 差少饭"],
+      ["C2_05","搭条葱","daap3 tiu4 cung1","打条虫 / 大条虫"],
+      ["C3_01","鸡骨草","gai1 gwat1 cou2","鸡屁股草 / 鸡骨头"],
+      ["C3_02","罗汉果","lo4 hon3 gwo2","罗汉锅 / 铁锅"],
+      ["C3_03","菊花茶","guk1 faa1 caa4","焗花蟹 / 菊花蟹"],
+      ["C3_04","大火","daai6 fo2","带货 / 卖货"],
+      ["C3_05","细火","sai3 fo2","喷火火山 / 晒火"],
+      ["C3_06","夏枯草","haa6 fu1 cou2","吓哭草 / 下苦草"],
+      ["C3_07","桑叶","song1 jip6","双页 / 伤叶"],
+      ["C3_08","木棉花","muk6 min4 faa1","没棉花 / 塞棉花"],
+      ["C3_09","鸡蛋花","gai1 daan2 faa1","鸡蛋炒 / 街蛋花"],
+      ["C3_10","金银花","gam1 ngan4 faa1","金银财 / 甘银花"],
+      ["C3_11","湿气重","sap1 hei3 cung5","生气重 / 十气重"],
+      ["C3_12","上火","soeng5 fo2","上网 / 下火"],
+    ];
+
+    let activeId = "C1_01";
+    let lastWavBlob = null;
+    let lastAudioUrl = null;
+    let logs = [];
+    let isRecording = false, mediaStream = null, audioCtx = null, sourceNode = null, processorNode = null, pcmChunks = [], inputRate = 48000;
+    const $ = (id) => document.getElementById(id);
+
+    function renderChips() {
+      const box = $('wordChips');
+      box.innerHTML = '';
+      for (const [cid, w, jp, mh] of VOCAB) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (cid === activeId ? ' active' : '');
+        b.textContent = w;
+        b.onclick = () => {
+          activeId = cid;
+          $('pWord').textContent = w;
+          $('pJp').textContent = jp;
+          $('pMishear').textContent = '空耳候选：' + mh;
+          renderChips();
+        };
+        box.appendChild(b);
+      }
+    }
+
+    async function checkHealth() {
+      try {
+        const d = await (await fetch('/api/asr-lab/jev-ft/health')).json();
+        if (d.ok) {
+          const modeTag = d.pure_binary ? 'Plan B 纯二元 · Breeze硬负样本' : 'Plan A 二阶段';
+          const tag = d.finetuned ? `🟢 ${modeTag} (${d.device}, 验证平衡率 ${d.meta?.best_bal_acc ?? '-'}%)` : `🟡 基础版 Jev (${d.device})`;
+          $('healthPill').textContent = tag;
+          $('healthPill').className = 'pill ok';
+        } else {
+          $('healthPill').textContent = '🔴 微调模型未启动';
+          $('healthPill').className = 'pill err';
+        }
+      } catch {
+        $('healthPill').textContent = '🔴 后端未连接';
+        $('healthPill').className = 'pill err';
+      }
+    }
+
+    $('thrSlider').addEventListener('input', () => {
+      $('thrVal').textContent = Number($('thrSlider').value).toFixed(2);
+    });
+
+    function downsampleTo16k(float32, srcRate) {
+      if (srcRate === 16000) return float32;
+      const ratio = srcRate / 16000;
+      const outLen = Math.max(1, Math.round(float32.length / ratio));
+      const out = new Float32Array(outLen);
+      let o = 0, i = 0;
+      while (o < outLen) {
+        const next = Math.round((o + 1) * ratio);
+        let sum = 0, cnt = 0;
+        for (let k = i; k < next && k < float32.length; k++) { sum += float32[k]; cnt++; }
+        out[o++] = cnt ? sum / cnt : 0;
+        i = next;
+      }
+      return out;
+    }
+    function encodeWav16k(samples) {
+      const buf = new ArrayBuffer(44 + samples.length * 2);
+      const v = new DataView(buf);
+      const ws = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true);
+      ws(8, 'WAVE'); ws(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 16000, true); v.setUint32(28, 32000, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, 'data'); v.setUint32(40, samples.length * 2, true);
+      let off = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        off += 2;
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    async function startMic() {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctor();
+      inputRate = audioCtx.sampleRate;
+      sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+      processorNode = audioCtx.createScriptProcessor(4096, 1, 1);
+      pcmChunks = [];
+      processorNode.onaudioprocess = (ev) => {
+        if (!isRecording) return;
+        const ch = ev.inputBuffer.getChannelData(0);
+        pcmChunks.push(new Float32Array(ch));
+        let sum = 0;
+        for (let i = 0; i < ch.length; i++) sum += ch[i] * ch[i];
+        $('meterFill').style.width = `${Math.min(100, Math.round(Math.sqrt(sum / ch.length) * 420))}%`;
+      };
+      sourceNode.connect(processorNode);
+      processorNode.connect(audioCtx.destination);
+      isRecording = true;
+      $('btnMic').textContent = '⏹️ 说完了，点我停并评测';
+      $('btnMic').classList.add('recording');
+      $('statusText').textContent = `正在听你说「${$('pWord').textContent}」...`;
+    }
+
+    async function stopAndEval() {
+      isRecording = false;
+      $('btnMic').classList.remove('recording');
+      $('meterFill').style.width = '0%';
+      try { processorNode?.disconnect(); } catch {}
+      try { sourceNode?.disconnect(); } catch {}
+      try { audioCtx?.close(); } catch {}
+      try { mediaStream?.getTracks().forEach((t) => t.stop()); } catch {}
+
+      const total = pcmChunks.reduce((a, b) => a + b.length, 0);
+      const merged = new Float32Array(total);
+      let pos = 0;
+      for (const c of pcmChunks) { merged.set(c, pos); pos += c.length; }
+      lastWavBlob = encodeWav16k(downsampleTo16k(merged, inputRate));
+      if (lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
+      lastAudioUrl = URL.createObjectURL(lastWavBlob);
+      $('playback').src = lastAudioUrl;
+      $('playback').style.display = 'inline-block';
+      $('btnRetry').disabled = false;
+      await runEval(lastWavBlob);
+    }
+
+    async function runEval(wavBlob) {
+      $('btnMic').textContent = '⏳ 微调 Jev 推理中...';
+      $('btnMic').disabled = true;
+      try {
+        const form = new FormData();
+        form.append('audio_file', wavBlob, 'mic.wav');
+        form.append('target_card_id', activeId);
+        form.append('threshold', $('thrSlider').value);
+        const resp = await fetch('/api/asr-lab/jev-ft', { method: 'POST', body: form });
+        const d = await resp.json();
+        if (!resp.ok || !d.ok) {
+          $('statusText').textContent = '评测失败：' + (d.message || resp.status);
+          return;
+        }
+        renderResult(d);
+        $('statusText').textContent = `完成！耗时 ${d.latency_ms} ms`;
+      } catch (e) {
+        $('statusText').textContent = '网络错误：' + e.message;
+      } finally {
+        $('btnMic').textContent = '🎙️ 点一下开始说话';
+        $('btnMic').disabled = false;
+      }
+    }
+
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function renderResult(d) {
+      $('resCard').style.display = 'block';
+      const p = d.stage1.prob_true;
+      const pct = Math.round(p * 100);
+      $('s1Bar').style.width = pct + '%';
+      $('s1Bar').style.background = d.stage1.passed ? '#22c55e' : '#f59e0b';
+      $('s1Val').textContent = pct + '%';
+
+      let verdictText = '', verdictCls = 'fail', sub = '', s2Summary = '（阶段一已过，跳过）';
+      if (d.stage1.passed) {
+        verdictCls = 'pass';
+        verdictText = `🟢 阶段一通过！地道粤语「${d.target_word}」（${pct}%）`;
+        sub = `超过阈值 ${Math.round(d.stage1.threshold * 100)}%，直接放行满分！`;
+        $('s2Box').style.display = 'none';
+      } else if (d.stage2?.mishear_triggered) {
+        verdictCls = 'mishear';
+        verdictText = `💥 阶段一未通过 → 阶段二命中空耳「${d.stage2.mishear_label}」！`;
+        sub = `地道粤语概率仅 ${pct}%（< ${Math.round(d.stage1.threshold * 100)}%），触发该词专属空耳名场面 CG！`;
+        s2Summary = `💥 ${d.stage2.mishear_label} (${Math.round((d.stage2.probabilities[d.stage2.choice]||0)*100)}%)`;
+      } else {
+        verdictCls = 'fail';
+        verdictText = `🟠 阶段一拦截：非地道粤语「${d.target_word}」（${pct}%）`;
+        sub = '判定为普通话、英文或无关语音，未触发空耳 CG，请用粤语重试！';
+        s2Summary = `other (${Math.round((d.stage2?.probabilities?.other||0)*100)}%)`;
+      }
+
+      $('verdictBox').className = 'verdict ' + verdictCls;
+      $('verdictTitle').textContent = verdictText;
+      $('verdictSub').textContent = sub;
+
+      if (!d.stage1.passed && d.stage2) {
+        $('s2Box').style.display = 'block';
+        const bars = ['mishear_1', 'mishear_2', 'other'].map((k) => {
+          const val = Math.round((d.stage2.probabilities[k] || 0) * 100);
+          const color = k === 'other' ? '#64748b' : '#a855f7';
+          return `
+            <div class="bar-row">
+              <span class="bar-label">${escapeHtml(d.stage2.labels[k] || k)}</span>
+              <div class="bar-track"><div class="bar-inner" style="width:${val}%;background:${color};"></div></div>
+              <span class="bar-val">${val}%</span>
+            </div>
+          `;
+        }).join('');
+        $('s2Bars').innerHTML = bars;
+      }
+
+      logs.unshift({
+        word: d.target_word,
+        s1: `${pct}%`,
+        s2: s2Summary,
+        verdict: verdictText,
+        ms: `${d.latency_ms}ms`,
+      });
+      if (logs.length > 25) logs.pop();
+      $('logBody').innerHTML = logs.map((r) => `
+        <tr><td><strong>${escapeHtml(r.word)}</strong></td><td>${r.s1}</td><td>${escapeHtml(r.s2)}</td><td>${escapeHtml(r.verdict)}</td><td>${r.ms}</td></tr>
+      `).join('');
+    }
+
+    $('btnMic').addEventListener('click', () => isRecording ? stopAndEval() : startMic());
+    $('btnRetry').addEventListener('click', () => lastWavBlob && runEval(lastWavBlob));
+    $('btnClear').addEventListener('click', () => { logs = []; $('logBody').innerHTML = '<tr><td colspan="5" style="color:var(--muted);">已清空</td></tr>'; });
+
+    renderChips();
+    checkHealth();
+    setInterval(checkHealth, 5000);
+  </script>
+</body>
+</html>

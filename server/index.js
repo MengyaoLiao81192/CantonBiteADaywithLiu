@@ -6,6 +6,7 @@ import express from 'express';
 import { loadEnv, getGameRoot } from './lib/env.js';
 import zhihuRouter from './routes/zhihu.js';
 import voiceRouter from './routes/voice.js';
+import asrLabRouter from './routes/asrLab.js';
 import { ensureMishearLogDir } from './lib/mishearLogger.js';
 
 loadEnv();
@@ -49,6 +50,7 @@ export function createApp({ logger = console.log } = {}) {
       (process.env.VOICE_LLM_API_KEY || '').trim() &&
       (process.env.VOICE_LLM_BASE_URL || '').trim()
     );
+    const dashscopeAsr = Boolean((process.env.DASHSCOPE_API_KEY || '').trim());
 
     res.json({
       ok: true,
@@ -57,6 +59,7 @@ export function createApp({ logger = console.log } = {}) {
       stateless: true,
       zhihu_live_enabled: zhihuLive,
       voice_llm_configured: voiceLive,
+      dashscope_asr_configured: dashscopeAsr,
       timestamp: new Date().toISOString(),
     });
   });
@@ -64,6 +67,30 @@ export function createApp({ logger = console.log } = {}) {
   // Game API routes
   app.use('/api/game', zhihuRouter);
   app.use('/api/game', voiceRouter);
+
+  // Domestic ASR API comparison lab routes & standalone test pages
+  app.use('/api/asr-lab', asrLabRouter);
+  const asrLabHtmlPath = path.resolve(__dirname, 'public', 'asr-lab.html');
+  app.get(['/asr-lab', '/asr-lab.html'], (_req, res, next) => {
+    if (fs.existsSync(asrLabHtmlPath)) {
+      return res.sendFile(asrLabHtmlPath);
+    }
+    return next();
+  });
+  const svLabHtmlPath = path.resolve(__dirname, 'public', 'sensevoice-lab.html');
+  app.get(['/sensevoice-lab', '/sensevoice-lab.html'], (_req, res, next) => {
+    if (fs.existsSync(svLabHtmlPath)) {
+      return res.sendFile(svLabHtmlPath);
+    }
+    return next();
+  });
+  const jevFtHtmlPath = path.resolve(__dirname, 'public', 'jev-ft-lab.html');
+  app.get(['/jev-ft-lab', '/jev-ft-lab.html'], (_req, res, next) => {
+    if (fs.existsSync(jevFtHtmlPath)) {
+      return res.sendFile(jevFtHtmlPath);
+    }
+    return next();
+  });
 
   // Unknown /api/game/* route -> JSON 404
   app.use('/api/game', (_req, res) => {
@@ -112,7 +139,13 @@ const isMainModule =
 
 if (isMainModule) {
   const port = Number(process.env.PORT || 3001);
-  ensureMishearLogDir();
+  if (process.env.DISABLE_MISHEAR_LOG !== 'true') {
+    try {
+      ensureMishearLogDir();
+    } catch (err) {
+      console.warn('[canton-bite] Skipping mishear log dir init:', err?.message || err);
+    }
+  }
   const app = createApp();
   const webDistDir = path.join(getGameRoot(), 'web', 'dist');
 

@@ -32,3 +32,7 @@ server/mishear_logs/*.jsonl
 # Local experimental benchmark lab & Whisper reference audio cache
 lab/
 .cache_whisper_ref_audio/
+
+# Demo video raw render assets & intermediate scratch (keep final.mp4 only)
+demo-video/*
+!demo-video/final.mp4

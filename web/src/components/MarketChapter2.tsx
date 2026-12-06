@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChapterConfig, LlmCoachFeedback, PlayerProfile } from '../types';
 import { useMicRecorder } from '../audio/mic';
-import { getNpcConfusedAudioUrl, playManagedVoiceAudio, playSfx, stopAllVoiceAudio } from '../audio/sfx';
+import { getNpcConfusedAudioUrl, playCardAudio, playManagedVoiceAudio, playSfx, stopAllVoiceAudio } from '../audio/sfx';
 import { PixelIcon } from './PixelIcon';
 import { LiuAvatar } from './LiuAvatar';
 import { MishearCgCutscene } from './MishearCgCutscene';
@@ -9,6 +9,7 @@ import { LlmCoachPopup } from './LlmCoachPopup';
 import { PauseModal } from './PauseModal';
 import { ZhihuTipCollectPill } from './ZhihuTipCollectPill';
 import { MISHEAR_CG_MAP } from '../data/mishearCgs';
+import { getLlmTieredCoins } from '../data/llmScoring';
 import { matchMishearScene } from '../data/mishearMatcher';
 import { classifyAudioWithJev, logPlaytestMishear } from '../api/client';
 import { t } from '../i18n/text';
@@ -534,7 +535,7 @@ export const MarketChapter2: React.FC<Props> = ({
     [onRecordMishear, profile.mishear_history, profile.role]
   );
 
-  const { recording, rms, liveTranscript, startRecording, stopRecording } = useMicRecorder();
+  const { recording, rms, ambientNoiseHigh, liveTranscript, startRecording, stopRecording } = useMicRecorder();
 
   const activeStall = useMemo(
     () => STALLS.find((s) => s.id === activeStallId) || null,
@@ -659,72 +660,211 @@ export const MarketChapter2: React.FC<Props> = ({
   // Process player's Cantonese / Mandarin / English speech (and real audio via Jev classifier) to the stall owner!
   const handleTalkToOwner = async (rawInput?: string, audioBlob?: Blob) => {
     if (!activeStall) return;
-    const text = (rawInput ?? spokenInput).trim();
+    let text = (rawInput ?? spokenInput).trim();
     if (!text && !audioBlob) return;
     setSpokenInput('');
 
-    const runJevAudioMishear = async (spokenLabel: string): Promise<boolean> => {
-      if (!audioBlob || audioBlob.size <= 0) return false;
-      // BUG-61: Pick ONLY the single contextual target phrase card for this interaction (strict per-word isolation, threshold > 0.7/n).
-      const targetPhraseCardId =
-        selectedItem?.id === 'scallion'
-          ? 'C2_05'
-          : selectedItem && !selectedItem.hasPriceTag && !revealedPrices[selectedItem.id]
-            ? 'C2_02'
-            : stallMood < 65
-              ? 'C2_01'
-              : 'C2_03';
+    const resolveTargetPhrase = (hint: string): { cardId: string; wordZh: string } => {
+      const h = hint.toLowerCase();
+      if (/搭条葱|搭條蔥|葱|蔥|daap3?\s*tiu/.test(h)) return { cardId: 'C2_05', wordZh: '搭条葱' };
+      if (/几多钱|幾多錢|多少钱|多少錢|点卖|點賣|咩价|咩價|gei2/.test(h)) return { cardId: 'C2_02', wordZh: '几多钱' };
+      if (/平啲|平少少|平一平|便宜|少点|少點|减价|減價|打折|帮衬|幫襯|买晒|買晒|全要|下次|peng/.test(h)) {
+        return { cardId: 'C2_03', wordZh: '平啲啦' };
+      }
+      if (/叉烧饭|叉燒飯/.test(h)) return { cardId: 'C2_04', wordZh: '叉烧饭' };
+      if (/靓仔|靚仔|leng\s*zai/.test(h)) return { cardId: 'C2_01', wordZh: '靓仔' };
+      if (/靓女|靚女|leng\s*neoi|leng\s*lui/.test(h)) return { cardId: 'C2_01', wordZh: '靓女' };
+      if (/恭喜发财|恭喜發財/.test(h)) return { cardId: 'C2_01', wordZh: '恭喜发财' };
+      if (/老细|老細|老板|老闆|lou\s*sai/.test(h)) return { cardId: 'C2_01', wordZh: '老细' };
+      if (selectedItem?.id === 'scallion') return { cardId: 'C2_05', wordZh: '搭条葱' };
+      if (selectedItem && !selectedItem.hasPriceTag && !revealedPrices[selectedItem.id]) {
+        return { cardId: 'C2_02', wordZh: '几多钱' };
+      }
+      if (stallMood < 65) return { cardId: 'C2_01', wordZh: '老细' };
+      return { cardId: 'C2_03', wordZh: '平啲啦' };
+    };
+
+    // Unified Scheme 1 (ALWAYS ON for recorded audio) + Scheme 1+2 (when Settings LLM switch is ON):
+    // Runs BEFORE local market intent processing so Mandarin NEVER triggers local discounts or freebies!
+    let llmPassedOverride = false;
+    if (audioBlob && audioBlob.size > 0) {
+      const targetPhrase = resolveTargetPhrase(text);
+      setOwnerReply('等阵，听真啲你讲嘅粤语先…');
       const jev = await classifyAudioWithJev({
         playerId: profile.player_id,
         audioBlob,
         chapterId: 'ch2_market',
-        targetCardId: targetPhraseCardId,
-        targetWord: selectedItem?.nameZh || activeStall.nameZh,
+        targetCardId: targetPhrase.cardId,
+        targetWord: targetPhrase.wordZh,
+        spokenText: text,
         useLlmPrecision: Boolean(profile.llm_precision_mode),
       });
-      if (profile.llm_precision_mode && jev?.llm_coach?.ok) {
-        setLlmCoach(jev.llm_coach);
-      }
-      // Strictly trigger mishear ONLY when top_mishear_prob > 0.7 / n (threshold_met === true)!
-      const assignedId = jev?.ok && jev.threshold_met && jev.assigned_card_id ? jev.assigned_card_id : '';
-      if (!assignedId || !MISHEAR_CG_MAP[assignedId]) return false;
-      const scene = MISHEAR_CG_MAP[assignedId];
-      setOwnerExpr('confused');
-      playSfx('panic', profile.sfx_volume);
-      setOwnerReply(
-        `哈？听着有点像「${scene.mishearGagZh}」喎！买菜直接喊「老板 / 老细」、问「几多钱」或讲「平啲啦」就啱晒！`
-      );
-      const confPct = Math.round(((jev?.top_mishear_prob ?? 0) as number) * 100);
-      const thrPct = Math.round(((jev?.threshold ?? 0.14) as number) * 100);
-      setLiuReaction(
-        t(
-          lang,
-          `语音空耳命中「${scene.mishearGagZh}」（${confPct}% > 阈值 ${thrPct}%）！`,
-          `Audio Mishear "${scene.mishearGagEn}" (${confPct}% > threshold ${thrPct}%)!`
-        )
-      );
-      triggerFirstMishearCg(assignedId);
-      logPlaytestMishear({
-        playerId: profile.player_id,
-        chapterId: 'ch2_market',
-        targetCardId: targetPhraseCardId,
-        targetWord: selectedItem?.nameZh || activeStall.nameZh,
-        spokenInput: spokenLabel || '[audio-jev]',
-        tier: 3,
-        cgTriggered: true,
-        cgCardId: assignedId,
-        misheardJoke: scene.mishearGagZh,
-        source: 'ch2_market_jev',
-      });
-      return true;
-    };
 
-    if (!text && audioBlob) {
-      const handled = await runJevAudioMishear('[audio]');
-      if (handled) return;
+      // Primary Game Scoring Engine: Qwen3-ASR-1.7B API (>= 60 pass + accuracy-tiered coins);
+      // centered popup only shows when Settings switch `llm_precision_mode` is ON!
+      const primaryEval = jev?.llm_coach?.ok ? jev.llm_coach : jev?.qwen_eval?.ok ? jev.qwen_eval : null;
+      if (primaryEval) {
+        const coach = primaryEval;
+        const reward = getLlmTieredCoins(coach, 'ch2');
+        if (profile.llm_precision_mode && jev?.llm_coach?.ok) {
+          setLlmCoach({
+            ...coach,
+            passed: reward.passed,
+            coins_awarded: reward.passed ? reward.coins : 0,
+          });
+        } else {
+          setLlmCoach(null);
+        }
+        if (!reward.passed) {
+          setOwnerExpr('confused');
+          if (coach.verdict === 'mishear' && MISHEAR_CG_MAP[targetPhrase.cardId]) {
+            const scene = MISHEAR_CG_MAP[targetPhrase.cardId];
+            playSfx('panic', profile.sfx_volume);
+            setOwnerReply(
+              `哈？听着有点像「${scene.mishearGagZh}」喎（${coach.score} 分，需 ≥60 分合格）！试着再用粤语讲一次「${targetPhrase.wordZh}」吧！`
+            );
+            triggerFirstMishearCg(targetPhrase.cardId);
+          } else {
+            playSfx('unsure', profile.sfx_volume);
+            if (!coach.is_mandarin) {
+              playManagedVoiceAudio(getNpcConfusedAudioUrl(activeStall.npcId), profile.sfx_volume, { force: true });
+            }
+            setOwnerReply(
+              coach.is_mandarin
+                ? `听出你刚刚像是在讲普通话喎（${coach.score} 分，需 ≥60 分合格）！街市里用地道粤语喊「${targetPhrase.wordZh}」先有街坊价呀！`
+                : `发音得分 ${coach.score} 分（需 ≥60 分合格），我仲未听得太清～试着再用粤语讲一次「${targetPhrase.wordZh}」啦！`
+            );
+          }
+          logPlaytestMishear({
+            playerId: profile.player_id,
+            chapterId: 'ch2_market',
+            targetCardId: targetPhrase.cardId,
+            targetWord: targetPhrase.wordZh,
+            spokenInput: coach.heard_text || text || '[audio-llm]',
+            tier: 3,
+            cgTriggered: coach.verdict === 'mishear' && Boolean(MISHEAR_CG_MAP[targetPhrase.cardId]),
+            cgCardId: coach.verdict === 'mishear' ? targetPhrase.cardId : '',
+            misheardJoke: coach.feedback_zh,
+            source: 'ch2_market_llm',
+          });
+          return;
+        }
+        llmPassedOverride = true;
+        triggerCoinFx(
+          reward.coins,
+          t(
+            lang,
+            `街市粤语${reward.gradeZh}（${coach.score}分）！`,
+            `Market ${reward.gradeEn} (${coach.score}/100)!`
+          )
+        );
+        if (!text) {
+          text = coach.heard_text || targetPhrase.wordZh;
+        }
+      } else if (jev?.ok && jev.engine !== 'jev_unavailable') {
+        // Mode 1 (Default Scheme 3 Audio Language Gate — rejects Mandarin & English):
+        if (jev.is_mandarin || jev.choice === 'mandarin' || jev.is_english || jev.choice === 'english') {
+          const isEn = Boolean(jev.is_english || jev.choice === 'english');
+          setOwnerExpr('confused');
+          playSfx('unsure', profile.sfx_volume);
+          const marketStdMap: Record<string, string> = {
+            C2_01: '/game-assets/audio/voicebank/npc_auntie_fang/card_C2_01.mp3',
+            C2_02: '/game-assets/audio/voicebank/npc_auntie_fang/card_C2_02.mp3',
+            C2_03: '/game-assets/audio/voicebank/npc_mama/card_C2_03.mp3',
+            C2_04: '/game-assets/audio/voicebank/npc_bro_ming/card_C2_04.mp3',
+            C2_05: '/game-assets/audio/voicebank/npc_auntie_fang/card_C2_05.mp3',
+          };
+          const stdUrl = marketStdMap[targetPhrase.cardId] || marketStdMap.C2_03;
+          playCardAudio(stdUrl, targetPhrase.wordZh, profile.sfx_volume, true);
+          setOwnerReply(
+            isEn
+              ? `听出你刚刚讲紧英文喎！先听一次标准粤语示范「${targetPhrase.wordZh}」，跟着念就有街坊价呀～`
+              : `听出你刚刚像是在讲普通话喎！先听一次标准粤语示范「${targetPhrase.wordZh}」，跟着念就有街坊价呀～`
+          );
+          setLiuReaction(
+            t(
+              lang,
+              isEn
+                ? `检测到英文发音！请用地道粤语讲「${targetPhrase.wordZh}」再试一次～`
+                : `检测到普通话发音！请用地道粤语讲「${targetPhrase.wordZh}」再试一次～`,
+              isEn
+                ? `English detected! Try speaking "${targetPhrase.wordZh}" in Cantonese!`
+                : `Mandarin accent detected! Try speaking "${targetPhrase.wordZh}" in Cantonese!`
+            )
+          );
+          logPlaytestMishear({
+            playerId: profile.player_id,
+            chapterId: 'ch2_market',
+            targetCardId: targetPhrase.cardId,
+            targetWord: targetPhrase.wordZh,
+            spokenInput: text || (isEn ? '[audio-english]' : '[audio-mandarin]'),
+            tier: 3,
+            cgTriggered: false,
+            misheardJoke: isEn ? '音频检验拦截英文发音' : '音频检验拦截普通话发音',
+            source: 'ch2_market_lang_gate',
+          });
+          return;
+        }
+
+        const assignedId = jev.threshold_met && jev.assigned_card_id ? jev.assigned_card_id : '';
+        if (assignedId && MISHEAR_CG_MAP[assignedId]) {
+          const scene = MISHEAR_CG_MAP[assignedId];
+          setOwnerExpr('confused');
+          playSfx('panic', profile.sfx_volume);
+          setOwnerReply(
+            `哈？听着有点像「${scene.mishearGagZh}」喎！买菜直接喊「老板 / 老细」、问「几多钱」或讲「平啲啦」就啱晒！`
+          );
+          const confPct = Math.round(((jev.top_mishear_prob ?? 0) as number) * 100);
+          const thrPct = Math.round(((jev.threshold ?? 0.14) as number) * 100);
+          setLiuReaction(
+            t(
+              lang,
+              `语音空耳命中「${scene.mishearGagZh}」（${confPct}% > 阈值 ${thrPct}%）！`,
+              `Audio Mishear "${scene.mishearGagEn}" (${confPct}% > threshold ${thrPct}%)!`
+            )
+          );
+          triggerFirstMishearCg(assignedId);
+          logPlaytestMishear({
+            playerId: profile.player_id,
+            chapterId: 'ch2_market',
+            targetCardId: targetPhrase.cardId,
+            targetWord: targetPhrase.wordZh,
+            spokenInput: text || '[audio-jev]',
+            tier: 3,
+            cgTriggered: true,
+            cgCardId: assignedId,
+            misheardJoke: scene.mishearGagZh,
+            source: 'ch2_market_jev',
+          });
+          return;
+        }
+
+        if (
+          (jev.choice === 'correct' ||
+            (jev.choice === 'cantonese_ok' &&
+              Number((jev as { dtw_yue?: number }).dtw_yue || 0) >= 0.86 &&
+              Number((jev as { dtw_yue_minus_zh?: number }).dtw_yue_minus_zh || 0) >= 0.015)) &&
+          !jev.is_mandarin
+        ) {
+          llmPassedOverride = true;
+          if (!text) {
+            text = targetPhrase.wordZh;
+          }
+        }
+      }
+    }
+
+    if (!text) {
       setOwnerExpr('confused');
-      playManagedVoiceAudio(getNpcConfusedAudioUrl(activeStall.npcId), profile.sfx_volume, { force: true });
-      setOwnerReply('嗯？靓仔你啱啱讲咩呀，我冇听明白喎～可以直接喊「老板 / 老细」打招呼，再问「几多钱」或讲「平啲啦」！');
+      const fallbackStdUrl =
+        activeStall.id === 'veg'
+          ? '/game-assets/audio/voicebank/npc_auntie_fang/card_C2_05.mp3'
+          : '/game-assets/audio/voicebank/npc_auntie_fang/card_C2_02.mp3';
+      playManagedVoiceAudio(getNpcConfusedAudioUrl(activeStall.npcId), profile.sfx_volume, {
+        force: true,
+        onEnd: () => playCardAudio(fallbackStdUrl, '几多钱', profile.sfx_volume, true),
+      });
+      setOwnerReply('嗯？靓仔你啱啱讲咩呀，我冇听明白喎～先听一次标准粤语示范，再喊「老细」问「几多钱」或讲「平啲啦」！');
       return;
     }
 
@@ -737,7 +877,7 @@ export const MarketChapter2: React.FC<Props> = ({
       /lou\s*sai|lousai|leng\s*(zai|neoi|lui)|lengzai|lengneoi|gei2?\s*do|peng4?\s*di|daap3?\s*tiu|m4?\s*goi|bong\s*can|kung\s*hei/.test(
         low
       );
-    const isCantonese = hasCantoneseCjk || hasCantoneseJyutping;
+    const isCantonese = llmPassedOverride || hasCantoneseCjk || hasCantoneseJyutping;
     const hasEnglishWords = !/[\u4e00-\u9fff]/.test(text) && /[a-z]{3,}/.test(low) && !hasCantoneseJyutping;
     const hasMandarinOnlyWords =
       !isCantonese &&
@@ -751,19 +891,20 @@ export const MarketChapter2: React.FC<Props> = ({
     const askedPriceYue = /几多钱|幾多錢|点卖|點賣|咩价|咩價|gei2/.test(low);
     const askedPriceMandarin = /多少钱|多少錢|怎么卖|怎麼賣/.test(low);
     const askedPrice = askedPriceYue || askedPriceMandarin || /how much|price/.test(low);
-    const askedFreeScallionYue = /搭条葱|搭條蔥|daap3?\s*tiu/.test(low);
+    const askedFreeScallionYue = /搭条葱|搭條蔥|daap3?\s*tiu/.test(low) || (llmPassedOverride && /葱|蔥/.test(low));
     const askedFreeScallionNonYue = !askedFreeScallionYue && /送.*葱|免费.*葱|给.*葱|scallion|green onion/.test(low);
     const askedFreeScallion = askedFreeScallionYue || askedFreeScallionNonYue;
     const bargainBulk = /全要|都要|买晒|買晒|一起买|一齐买|一齊買|打包|all of/.test(low);
     const bargainRegular = /下次|再来|再來|帮衬|幫襯|回头客|熟客|come back|regular/.test(low);
     const bargainBase = /平啲|平少少|平一平|便宜|少点|少點|减价|減價|打折|cheaper|discount|peng/.test(low);
     const bargainCantonese =
+      llmPassedOverride ||
       /平啲|平少少|平一平|帮衬|幫襯|买晒|買晒|一齐买|一齊買|仲来|仲嚟|老细|老細|靓仔|靚仔|靓女|靚女|唔该|唔該/.test(text) ||
       hasCantoneseJyutping;
 
     // BUG-50: Strictly threshold-gated (>= 0.65) Chapter 2 Mishear CG matching!
     // Only genuine phonetic/text mishears trigger & mark the paired CG — never normal bargaining or greetings.
-    const marketMishear = matchMishearScene(text, { chapterId: 'ch2_market' });
+    const marketMishear = llmPassedOverride ? null : matchMishearScene(text, { chapterId: 'ch2_market' });
     if (marketMishear) {
       setOwnerExpr('confused');
       playSfx('panic', profile.sfx_volume);
@@ -999,28 +1140,6 @@ export const MarketChapter2: React.FC<Props> = ({
     setStallMood(nextMood);
     if (replies.length > 0) {
       setOwnerReply(replies.join(' '));
-      if (profile.llm_precision_mode && audioBlob && audioBlob.size > 0) {
-        const targetPhraseCardId =
-          selectedItem?.id === 'scallion'
-            ? 'C2_05'
-            : selectedItem && !selectedItem.hasPriceTag && !revealedPrices[selectedItem.id]
-              ? 'C2_02'
-              : stallMood < 65
-                ? 'C2_01'
-                : 'C2_03';
-        void classifyAudioWithJev({
-          playerId: profile.player_id,
-          audioBlob,
-          chapterId: 'ch2_market',
-          targetCardId: targetPhraseCardId,
-          targetWord: selectedItem?.nameZh || activeStall.nameZh,
-          useLlmPrecision: true,
-        }).then((j) => {
-          if (j?.llm_coach?.ok) setLlmCoach(j.llm_coach);
-        });
-      }
-    } else if (await runJevAudioMishear(text)) {
-      return;
     } else if (selectedItem) {
       logPlaytestMishear({
         playerId: profile.player_id,
@@ -1034,10 +1153,17 @@ export const MarketChapter2: React.FC<Props> = ({
         source: 'ch2_market',
       });
       setOwnerExpr('confused');
-      playManagedVoiceAudio(getNpcConfusedAudioUrl(activeStall.npcId), profile.sfx_volume, { force: true });
+      const stdDemoUrl =
+        activeStall.id === 'veg'
+          ? '/game-assets/audio/voicebank/npc_auntie_fang/card_C2_05.mp3'
+          : '/game-assets/audio/voicebank/npc_mama/card_C2_03.mp3';
+      playManagedVoiceAudio(getNpcConfusedAudioUrl(activeStall.npcId), profile.sfx_volume, {
+        force: true,
+        onEnd: () => playCardAudio(stdDemoUrl, '平啲啦', profile.sfx_volume, true),
+      });
       setRevealedPrices((prev) => ({ ...prev, [selectedItem.id]: true }));
       const curP = itemPrices[selectedItem.id] ?? selectedItem.basePrice;
-      setOwnerReply(`嗯？靓仔你啱啱讲咩呀，我冇听明白喎～你睇中呢份「${selectedItem.nameZh}」（¥${curP}）系咪？想讲价可以讲「平啲啦」或者「下次仲帮衬你」！`);
+      setOwnerReply(`嗯？靓仔你啱啱讲咩呀，我冇听明白喎～你睇中呢份「${selectedItem.nameZh}」（¥${curP}）系咪？先听一次标准粤语示范，再讲「平啲啦」或者「几多钱」！`);
     } else {
       logPlaytestMishear({
         playerId: profile.player_id,
@@ -1051,34 +1177,50 @@ export const MarketChapter2: React.FC<Props> = ({
         source: 'ch2_market',
       });
       setOwnerExpr('confused');
-      playManagedVoiceAudio(getNpcConfusedAudioUrl(activeStall.npcId), profile.sfx_volume, { force: true });
+      playManagedVoiceAudio(getNpcConfusedAudioUrl(activeStall.npcId), profile.sfx_volume, {
+        force: true,
+        onEnd: () =>
+          playCardAudio(
+            '/game-assets/audio/voicebank/npc_auntie_fang/card_C2_02.mp3',
+            '几多钱',
+            profile.sfx_volume,
+            true
+          ),
+      });
       setOwnerReply(
-        `嗯？靓仔你啱啱讲咩呀，我冇听明白喎～可以直接喊「老板 / 老细」打招呼，再问「几多钱」或讲「平啲啦」！`
+        `嗯？靓仔你啱啱讲咩呀，我冇听明白喎～先听一次标准粤语示范，再喊「老细」问「几多钱」或讲「平啲啦」！`
       );
     }
   };
 
   const handleMicToggle = async () => {
+    const handleRecordedClip = async (clip: { audioBlob?: Blob; spokenText: string; noiseRejected?: boolean }) => {
+      if (clip.noiseRejected && !clip.spokenText) {
+        setOwnerExpr('confused');
+        playSfx('unsure', profile.sfx_volume);
+        setOwnerReply('周围太吵啦！请保持 0 噪音安静环境再开麦同我讲粤语哦～');
+        return;
+      }
+      if (clip.spokenText || clip.audioBlob) {
+        await handleTalkToOwner(clip.spokenText || '', clip.audioBlob);
+      } else {
+        setOwnerExpr('confused');
+        playSfx('unsure', profile.sfx_volume);
+        setOwnerReply('未听到清晰人声，请保持安静环境并靠近麦克风再讲一次粤语！');
+      }
+    };
+
     if (recording) {
       const clip = await stopRecording();
-      if (clip?.spokenText || clip?.audioBlob) {
-        await handleTalkToOwner(clip?.spokenText || '', clip?.audioBlob);
-      } else if (selectedItem) {
-        await handleTalkToOwner('老细恭喜发财，几多钱，平啲啦');
-      }
+      await handleRecordedClip(clip);
       return;
     }
-    playSfx('mic_start', profile.sfx_volume);
     await startRecording({
       silenceMs: 1400,
       maxNoSpeechMs: 5500,
       onAutoStop: () => {
         stopRecording().then((clip) => {
-          if (clip?.spokenText || clip?.audioBlob) {
-            void handleTalkToOwner(clip?.spokenText || '', clip?.audioBlob);
-          } else {
-            void handleTalkToOwner('老细，呢份几多钱，平啲啦');
-          }
+          void handleRecordedClip(clip);
         });
       },
     });
@@ -1980,12 +2122,26 @@ export const MarketChapter2: React.FC<Props> = ({
                     : t(lang, '用粤语同店主讲价', 'Speak Cantonese to Owner')}
                 </button>
                 {recording && (
-                  <div style={{ width: 110 }}>
+                  <div style={{ width: 170 }}>
                     <div className="meter-track">
-                      <div className="meter-fill" style={{ width: `${Math.round(rms * 100)}%` }} />
+                      <div
+                        className="meter-fill"
+                        style={{
+                          width: `${Math.round(rms * 100)}%`,
+                          background: ambientNoiseHigh ? 'var(--red-alert)' : undefined,
+                        }}
+                      />
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--jade-dark)', fontWeight: 700 }}>
-                      {liveTranscript || '...'}
+                    <div
+                      style={{
+                        fontSize: 11,
+                        color: ambientNoiseHigh ? 'var(--red-alert)' : 'var(--jade-dark)',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {ambientNoiseHigh
+                        ? t(lang, '检测到环境噪音，请保持安静', 'Noise detected — keep quiet')
+                        : liveTranscript || t(lang, '已静音隔离 · 0 噪音收音中', 'Muted · 0-Noise Mic Active')}
                     </div>
                   </div>
                 )}

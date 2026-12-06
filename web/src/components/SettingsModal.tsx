@@ -218,7 +218,7 @@ export const SettingsModal: React.FC<Props> = ({
             </button>
           </div>
 
-          {/* BUG-63: Optional Cloud LLM Precision Mode (DeepSeek Voice Coach Popup) */}
+          {/* BUG-63: Optional LLM Precision Mode (AI Pronunciation Coach Popup) */}
           <div
             style={{
               display: 'flex',
@@ -238,8 +238,8 @@ export const SettingsModal: React.FC<Props> = ({
               <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
                 {t(
                   lang,
-                  '默认已启用本地严格粤普声学评审；开启后同步调用 DeepSeek 语音 API 复核，并在游戏中单独弹出「AI 发音点评」框',
-                  'Local strict Cantonese-vs-Mandarin scoring is always ON; enable to also call DeepSeek Voice API and show an AI Pronunciation Coach popup'
+                  '默认使用本地严格粤普声学评审；开启后以大模型评审为准（≥60 分合格，按准确度发放阶梯金币），并在游戏中居中弹出「AI 粤语发音点评」框',
+                  'Local strict Cantonese-vs-Mandarin scoring is ON by default; enable to judge by LLM score (60+ pass with accuracy-tiered coins) and show a centered AI Coach popup'
                 )}
               </div>
             </div>

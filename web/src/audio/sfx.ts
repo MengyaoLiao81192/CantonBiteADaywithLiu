@@ -5,12 +5,50 @@
 // 3. NEVER switches a character's timbre (zero browser speechSynthesis fallback, zero legacy Sinji fallback;
 //    all voices play strictly from the unified generated per-character voicebank).
 
+import { bgm8bit } from './bgm8bit';
+
 let audioCtx: AudioContext | null = null;
 let currentVoiceAudio: HTMLAudioElement | null = null;
 let voicePlayGen = 0;
 let lastStartedCleanUrl = '';
 let lastStartedAt = 0;
 let activeVoiceLang: 'zh-CN' | 'en-US' | 'bilingual' = 'zh-CN';
+let micOpenMuteLock = false;
+
+/**
+ * Strict microphone capture isolation:
+ * While the player's mic is open, forcibly stop and block ALL BGM, NPC voices,
+ * standard pronunciation demos, Web Speech TTS, and game SFX so zero speaker audio leaks into ASR.
+ */
+export function setMicAudioMute(muted: boolean): void {
+  micOpenMuteLock = muted;
+  bgm8bit.setMicMuted(muted);
+  if (muted) {
+    stopAllVoiceAudio();
+    if (audioCtx && audioCtx.state === 'running') {
+      audioCtx.suspend().catch(() => {});
+    }
+    // Pause any other <audio> or <video> elements on the page (e.g. KTV / Gallery preview)
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('audio, video').forEach((el) => {
+        try {
+          const media = el as HTMLMediaElement;
+          if (!media.paused) {
+            media.pause();
+          }
+        } catch {
+          // ignore
+        }
+      });
+    }
+  } else if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+export function isMicAudioMuted(): boolean {
+  return micOpenMuteLock;
+}
 
 export function setActiveVoiceLang(lang: 'zh-CN' | 'en-US' | 'bilingual'): void {
   activeVoiceLang = lang;
@@ -94,7 +132,7 @@ export function playSfx(
     | 'volume_preview',
   volume = 0.7
 ) {
-  if (volume <= 0) return;
+  if (volume <= 0 || micOpenMuteLock) return;
   switch (kind) {
     case 'click':
       playTone(620, 0.05, 'square', volume);
@@ -311,7 +349,7 @@ export function playManagedVoiceAudio(
   volume = 0.8,
   optionsOrUnused?: string | PlayVoiceOptions
 ): HTMLAudioElement | null {
-  if (volume <= 0 || !audioUrl) return null;
+  if (volume <= 0 || !audioUrl || micOpenMuteLock) return null;
 
   const opts: PlayVoiceOptions =
     typeof optionsOrUnused === 'object' && optionsOrUnused !== null ? optionsOrUnused : {};

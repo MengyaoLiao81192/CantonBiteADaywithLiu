@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《揾食广东》国内三大粤语语音 API 实测台</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 8px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .card h2 {
+      margin: 0 0 6px; font-size: 15px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+      background: rgba(56,189,248,.16); color: var(--accent-2);
+    }
+    .badge.ok { background: rgba(34,197,94,.18); color: #4ade80; }
+    .badge.warn { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .badge.err { background: rgba(239,68,68,.18); color: #f87171; }
+
+    .links { font-size: 12px; color: var(--muted); margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input[type="text"], input[type="password"], select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent-2); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 8px;
+    }
+    .checkbox-row input { width: auto; }
+
+    .recorder-box {
+      background: linear-gradient(135deg, #1e293b, #172554);
+      border: 1px solid #3b82f6; border-radius: 14px; padding: 18px; margin-bottom: 18px;
+    }
+    .target-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .target-preview {
+      background: rgba(15,23,42,.55); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 14px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    }
+    .target-word { font-size: 24px; font-weight: 800; color: var(--accent); }
+    .target-jp { font-size: 14px; color: var(--accent-2); font-family: ui-monospace, monospace; }
+    .target-joke { font-size: 12px; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      border: 0; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: transform .08s ease, opacity .15s ease;
+    }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-rec { background: #ef4444; color: #fff; min-width: 170px; }
+    .btn-rec.recording { background: #dc2626; box-shadow: 0 0 0 4px rgba(239,68,68,.35); }
+    .btn-run { background: var(--accent); color: #111827; }
+    .btn-sub { background: #334155; color: var(--text); font-size: 13px; padding: 8px 12px; }
+    .meter-wrap {
+      flex: 1; min-width: 160px; height: 14px; background: rgba(15,23,42,.7);
+      border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .meter-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+      transition: width 60ms linear;
+    }
+    .audio-meta {
+      margin-top: 12px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      font-size: 13px; color: var(--muted);
+    }
+    audio { height: 34px; max-width: 280px; }
+
+    .results-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px;
+    }
+    .res-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .res-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .res-text {
+      font-size: 22px; font-weight: 800; margin: 8px 0; min-height: 32px; color: #fff;
+      word-break: break-word;
+    }
+    .eval-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-size: 13px; margin-top: 8px;
+    }
+    .eval-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    details { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    pre {
+      background: #0b1120; padding: 8px; border-radius: 8px; overflow: auto;
+      max-height: 220px; font-size: 11px; color: #cbd5e1; margin: 6px 0 0;
+    }
+    .err-msg { color: #f87171; font-size: 13px; }
+    .skip-msg { color: var(--muted); font-size: 13px; }
+    .tip { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🎙️ 《揾食广东》国内三大粤语语音 API 网页实测台</h1>
+        <div class="sub">
+          纯网页麦克风直录 <strong>16kHz 单声道 WAV</strong>（零 ffmpeg，Chrome/Safari/Firefox 全兼容）→ 一键并发对比三家国内 API 识别速度、粤语准度与游戏判定效果
+        </div>
+      </div>
+      <div class="row" style="flex:0 0 auto;">
+        <button class="btn-sub" id="btnClearKeys" type="button">清空本地 Key</button>
+        <a href="/" class="btn-sub" style="display:inline-block;">返回游戏首页</a>
+      </div>
+    </header>
+
+    <!-- 3 Provider Credential Cards -->
+    <div class="grid-3">
+      <!-- 1. Aliyun Bailian -->
+      <div class="card">
+        <h2>
+          <span>1. 阿里云百炼（Qwen3-ASR）</span>
+          <span class="badge" id="envDash">未检测到 .env</span>
+        </h2>
+        <div class="links">
+          <a href="https://bailian.console.aliyun.com/" target="_blank" rel="noreferrer">开通 / API-Key 控制台 ↗</a>
+          <a href="https://www.aliyun.com/product/bailian" target="_blank" rel="noreferrer">产品与免费额度 ↗</a>
+        </div>
+        <label>百炼 API Key（<code>sk-xxx</code>，新号通常送 10 小时免费额度）</label>
+        <input type="password" id="dashApiKey" placeholder="sk-xxxxxxxxxxxxxxxx" autocomplete="off" />
+        <div class="row">
+          <div>
+            <label>识别语言模式</label>
+            <select id="dashLang">
+              <option value="auto">自动检测（可区分粤语 yue / 普通话 zh）</option>
+              <option value="yue">强制粤语（yue）</option>
+              <option value="zh">强制普通话（zh）</option>
+            </select>
+          </div>
+          <div>
+            <label>模型</label>
+            <input type="text" id="dashModel" value="qwen3-asr-flash" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="dashAlsoOmni" />
+          同时对比 <code>qwen-omni-turbo</code>（原生听音直接判粤语/普通话/空耳）
+        </label>
+      </div>
+
+      <!-- 2. Tencent Cloud ASR -->
+      <div class="card">
+        <h2>
+          <span>2. 腾讯云一句话识别</span>
+          <span class="badge" id="envTencent">未检测到 .env</span>
+        </h2>
+        <div class="links">
+          <a href="https://console.cloud.tencent.com/asr" target="_blank" rel="noreferrer">ASR 开通 / 购买资源包 ↗</a>
+          <a href="https://console.cloud.tencent.com/cam/capi" target="_blank" rel="noreferrer">获取 SecretId / Key ↗</a>
+        </div>
+        <label>SecretId</label>
+        <input type="text" id="tcSecretId" placeholder="AKIDxxxxxxxxxxxxxxxx" autocomplete="off" />
+        <label>SecretKey</label>
+        <input type="password" id="tcSecretKey" placeholder="xxxxxxxxxxxxxxxx" autocomplete="off" />
+        <div class="row">
+          <div>
+            <label>粤语/中文引擎</label>
+            <select id="tcEngine">
+              <option value="16k_ca">16k_ca（粤语专用）</option>
+              <option value="16k_zh-PY">16k_zh-PY（中英粤混合）</option>
+              <option value="16k_zh">16k_zh（中文普通话）</option>
+            </select>
+          </div>
+          <div>
+            <label>地域</label>
+            <input type="text" id="tcRegion" value="ap-guangzhou" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Volcengine Doubao ASR -->
+      <div class="card">
+        <h2>
+          <span>3. 火山引擎（豆包极速版）</span>
+          <span class="badge" id="envVolc">未检测到 .env</span>
+        </h2>
+        <div class="links">
+          <a href="https://console.volcengine.com/speech/app" target="_blank" rel="noreferrer">豆包语音控制台 / 开通 ↗</a>
+          <a href="https://www.volcengine.com/product/asr" target="_blank" rel="noreferrer">计费与试用额度 ↗</a>
+        </div>
+        <label>App Key（App ID）</label>
+        <input type="text" id="volcAppKey" placeholder="应用 App ID" autocomplete="off" />
+        <label>Access Key（Access Token）</label>
+        <input type="password" id="volcAccessKey" placeholder="应用 Access Token" autocomplete="off" />
+        <label>Resource ID（控制台「录音文件识别极速版」）</label>
+        <input type="text" id="volcResourceId" value="volc.bigasr.auc_turbo" />
+      </div>
+    </div>
+
+    <!-- Web Mic Recorder & Target Phrase -->
+    <div class="recorder-box">
+      <div class="target-bar">
+        <div style="min-width:240px;flex:0 0 280px;">
+          <label style="margin-top:0;color:#cbd5e1;">选择游戏目标粤语词卡（用于同步跑游戏判定）</label>
+          <select id="cardSelect"></select>
+        </div>
+        <div class="target-preview" id="targetPreview">
+          <span class="target-word" id="previewWord">虾饺</span>
+          <span class="target-jp" id="previewJp">haa1 gaau2</span>
+          <span class="target-joke" id="previewJoke"></span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-rec" id="btnRec" type="button">🎙️ 开始录音（点击停）</button>
+        <button class="btn-run" id="btnRunAll" type="button" disabled>⚡ 一键对比已填 API</button>
+        <button class="btn-sub" id="btnRunDash" type="button" disabled>单测百炼</button>
+        <button class="btn-sub" id="btnRunTc" type="button" disabled>单测腾讯</button>
+        <button class="btn-sub" id="btnRunVolc" type="button" disabled>单测火山</button>
+        <div class="meter-wrap" title="实时麦克风音量">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+      </div>
+
+      <div class="audio-meta">
+        <span id="recStatus">点击「开始录音」，对着麦克风说出目标粤语（或故意用普通话/空耳读偏）再点停止。</span>
+        <audio id="audioPlayback" controls style="display:none;"></audio>
+      </div>
+      <div class="tip">
+        提示：你输入的 Key 仅保存在本机浏览器 <code>localStorage</code>，只发往当前本地后端 <code>/api/asr-lab/test</code> 转发对应官方接口；也可以直接写进项目根目录 <code>.env</code>。
+      </div>
+    </div>
+
+    <!-- Side-by-side Results -->
+    <div class="results-grid" id="resultsGrid">
+      <div class="res-card">
+        <div class="res-head"><strong>等待录音测试</strong><span class="badge">就绪</span></div>
+        <div class="skip-msg">录完一段 1~5 秒的粤语后，点击「一键对比已填 API」或任意单测按钮，这里会并排显示每家 API 的耗时、识别文本、语种检测和游戏判定结果。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'canton_bite_asr_lab_keys_v1';
+    let cards = [];
+    let latestWavBlob = null;
+    let latestWavUrl = null;
+
+    // Pure-JS 16kHz Mono PCM WAV recorder (zero ffmpeg dependency)
+    let isRecording = false;
+    let mediaStream = null;
+    let audioCtx = null;
+    let sourceNode = null;
+    let processorNode = null;
+    let pcmChunks = [];
+    let inputSampleRate = 48000;
+    let recStartTime = 0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadSavedKeys() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved.dashApiKey) $('dashApiKey').value = saved.dashApiKey;
+        if (saved.dashLang) $('dashLang').value = saved.dashLang;
+        if (saved.dashModel) $('dashModel').value = saved.dashModel;
+        if (typeof saved.dashAlsoOmni === 'boolean') $('dashAlsoOmni').checked = saved.dashAlsoOmni;
+        if (saved.tcSecretId) $('tcSecretId').value = saved.tcSecretId;
+        if (saved.tcSecretKey) $('tcSecretKey').value = saved.tcSecretKey;
+        if (saved.tcEngine) $('tcEngine').value = saved.tcEngine;
+        if (saved.tcRegion) $('tcRegion').value = saved.tcRegion;
+        if (saved.volcAppKey) $('volcAppKey').value = saved.volcAppKey;
+        if (saved.volcAccessKey) $('volcAccessKey').value = saved.volcAccessKey;
+        if (saved.volcResourceId) $('volcResourceId').value = saved.volcResourceId;
+      } catch {}
+    }
+
+    function saveKeys() {
+      const payload = {
+        dashApiKey: $('dashApiKey').value.trim(),
+        dashLang: $('dashLang').value,
+        dashModel: $('dashModel').value.trim() || 'qwen3-asr-flash',
+        dashAlsoOmni: $('dashAlsoOmni').checked,
+        tcSecretId: $('tcSecretId').value.trim(),
+        tcSecretKey: $('tcSecretKey').value.trim(),
+        tcEngine: $('tcEngine').value,
+        tcRegion: $('tcRegion').value.trim() || 'ap-guangzhou',
+        volcAppKey: $('volcAppKey').value.trim(),
+        volcAccessKey: $('volcAccessKey').value.trim(),
+        volcResourceId: $('volcResourceId').value.trim() || 'volc.bigasr.auc_turbo',
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {}
+      return payload;
+    }
+
+    ['dashApiKey','dashLang','dashModel','dashAlsoOmni','tcSecretId','tcSecretKey','tcEngine','tcRegion','volcAppKey','volcAccessKey','volcResourceId']
+      .forEach((id) => $(id).addEventListener('change', saveKeys));
+
+    $('btnClearKeys').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      ['dashApiKey','tcSecretId','tcSecretKey','volcAppKey','volcAccessKey'].forEach((id) => $(id).value = '');
+      $('recStatus').textContent = '已清空浏览器本地保存的 Key。';
+    });
+
+    async function loadLabConfig() {
+      try {
+        const resp = await fetch('/api/asr-lab/config');
+        const data = await resp.json();
+        cards = data.cards || [];
+        const sel = $('cardSelect');
+        sel.innerHTML = '';
+        for (const c of cards) {
+          const opt = document.createElement('option');
+          opt.value = c.card_id;
+          opt.textContent = `[${c.card_id}] ${c.word_yue} (${c.jyutping})`;
+          sel.appendChild(opt);
+        }
+        updateTargetPreview();
+
+        if (data.env_configured?.dashscope) {
+          $('envDash').textContent = '已从 .env 加载';
+          $('envDash').className = 'badge ok';
+        }
+        if (data.env_configured?.tencent) {
+          $('envTencent').textContent = '已从 .env 加载';
+          $('envTencent').className = 'badge ok';
+        }
+        if (data.env_configured?.volc) {
+          $('envVolc').textContent = '已从 .env 加载';
+          $('envVolc').className = 'badge ok';
+        }
+      } catch (e) {
+        $('recStatus').textContent = '加载词卡失败：' + e.message;
+      }
+    }
+
+    function updateTargetPreview() {
+      const id = $('cardSelect').value;
+      const c = cards.find((x) => x.card_id === id);
+      if (!c) return;
+      $('previewWord').textContent = c.word_yue;
+      $('previewJp').textContent = c.jyutping;
+      $('previewJoke').textContent = c.mishear_joke ? `空耳彩蛋：${c.mishear_joke}` : '';
+    }
+    $('cardSelect').addEventListener('change', updateTargetPreview);
+
+    function downsampleTo16k(float32Array, srcRate, targetRate = 16000) {
+      if (srcRate === targetRate) return float32Array;
+      const ratio = srcRate / targetRate;
+      const newLen = Math.max(1, Math.round(float32Array.length / ratio));
+      const result = new Float32Array(newLen);
+      let offsetResult = 0;
+      let offsetBuffer = 0;
+      while (offsetResult < newLen) {
+        const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+        let accum = 0;
+        let count = 0;
+        for (let i = offsetBuffer; i < nextOffsetBuffer && i < float32Array.length; i++) {
+          accum += float32Array[i];
+          count++;
+        }
+        result[offsetResult] = count > 0 ? accum / count : 0;
+        offsetResult++;
+        offsetBuffer = nextOffsetBuffer;
+      }
+      return result;
+    }
+
+    function encodeWav16k(samples, sampleRate = 16000) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true); // PCM chunk size
+      view.setUint16(20, 1, true);  // PCM format
+      view.setUint16(22, 1, true);  // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true); // byte rate
+      view.setUint16(32, 2, true);  // block align
+      view.setUint16(34, 16, true); // bits per sample
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function startRecording() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        $('recStatus').textContent = '当前浏览器不支持网页麦克风（请使用 HTTPS 或 localhost 打开）。';
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+        });
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctor();
+        inputSampleRate = audioCtx.sampleRate;
+        sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+        processorNode = audioCtx.createScriptProcessor(4096, 1, 1);
+        pcmChunks = [];
+        recStartTime = Date.now();
+
+        processorNode.onaudioprocess = (ev) => {
+          if (!isRecording) return;
+          const ch = ev.inputBuffer.getChannelData(0);
+          pcmChunks.push(new Float32Array(ch));
+          let sum = 0;
+          for (let i = 0; i < ch.length; i++) sum += ch[i] * ch[i];
+          const rms = Math.min(1, Math.sqrt(sum / ch.length) * 4);
+          $('meterFill').style.width = `${Math.round(rms * 100)}%`;
+        };
+
+        sourceNode.connect(processorNode);
+        processorNode.connect(audioCtx.destination);
+        isRecording = true;
+        $('btnRec').textContent = '⏹️ 停止录音';
+        $('btnRec').classList.add('recording');
+        $('recStatus').textContent = '正在录音中... 请说出目标粤语词，说完后点击「停止录音」。';
+      } catch (err) {
+        $('recStatus').textContent = '无法打开麦克风：' + (err?.message || err);
+      }
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      $('btnRec').textContent = '🎙️ 开始录音（点击停）';
+      $('btnRec').classList.remove('recording');
+      $('meterFill').style.width = '0%';
+
+      try { processorNode?.disconnect(); } catch {}
+      try { sourceNode?.disconnect(); } catch {}
+      try { audioCtx?.close(); } catch {}
+      try { mediaStream?.getTracks().forEach((t) => t.stop()); } catch {}
+
+      const totalLen = pcmChunks.reduce((acc, a) => acc + a.length, 0);
+      const merged = new Float32Array(totalLen);
+      let pos = 0;
+      for (const chunk of pcmChunks) {
+        merged.set(chunk, pos);
+        pos += chunk.length;
+      }
+
+      const downsampled = downsampleTo16k(merged, inputSampleRate, 16000);
+      latestWavBlob = encodeWav16k(downsampled, 16000);
+      if (latestWavUrl) URL.revokeObjectURL(latestWavUrl);
+      latestWavUrl = URL.createObjectURL(latestWavBlob);
+
+      const durSec = ((Date.now() - recStartTime) / 1000).toFixed(2);
+      const kb = (latestWavBlob.size / 1024).toFixed(1);
+      $('recStatus').textContent = `录音完成：${durSec}s，16kHz 单声道 WAV（${kb} KB）。可直接回放或发送测试！`;
+      const player = $('audioPlayback');
+      player.src = latestWavUrl;
+      player.style.display = 'inline-block';
+
+      ['btnRunAll', 'btnRunDash', 'btnRunTc', 'btnRunVolc'].forEach((id) => $(id).disabled = false);
+    }
+
+    $('btnRec').addEventListener('click', () => {
+      if (isRecording) stopRecording();
+      else startRecording();
+    });
+
+    const PROVIDER_TITLES = {
+      dashscope_asr: '1A. 阿里云百炼 · Qwen3-ASR-Flash',
+      dashscope_omni: '1B. 阿里云百炼 · Qwen-Omni 原生听音判官',
+      tencent_asr: '2. 腾讯云 · 一句话识别',
+      volc_asr: '3. 火山引擎 · 豆包极速版 ASR',
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderResults(results) {
+      const grid = $('resultsGrid');
+      grid.innerHTML = '';
+      for (const [key, r] of Object.entries(results || {})) {
+        const card = document.createElement('div');
+        card.className = 'res-card';
+        const title = PROVIDER_TITLES[key] || key;
+
+        if (r.skipped) {
+          card.innerHTML = `
+            <div class="res-head"><strong>${escapeHtml(title)}</strong><span class="badge">跳过</span></div>
+            <div class="skip-msg">${escapeHtml(r.message)}</div>
+          `;
+          grid.appendChild(card);
+          continue;
+        }
+
+        if (!r.ok) {
+          card.innerHTML = `
+            <div class="res-head">
+              <strong>${escapeHtml(title)}</strong>
+              <span class="badge err">${escapeHtml(r.error || 'ERROR')} · ${r.latency_ms ?? '-'}ms</span>
+            </div>
+            <div class="err-msg">${escapeHtml(r.message || '调用失败')}</div>
+            ${r.raw ? `<details><summary>查看原始响应 JSON</summary><pre>${escapeHtml(JSON.stringify(r.raw, null, 2))}</pre></details>` : ''}
+          `;
+          grid.appendChild(card);
+          continue;
+        }
+
+        const g = r.game_eval;
+        const tierBadge = g
+          ? `<span class="badge ${g.tier === 1 ? 'ok' : g.tier === 2 ? 'warn' : 'err'}">Tier ${g.tier} · ${g.score}分</span>`
+          : '';
+
+        const langTag = r.detected_language
+          ? `<span class="badge">语种: ${escapeHtml(r.detected_language)}</span>`
+          : '';
+
+        const evalHtml = g ? `
+          <div class="eval-box">
+            <div class="eval-row"><span>游戏判定</span><span>${tierBadge}</span></div>
+            <div class="eval-row"><span>空耳 CG 触发</span><span>${g.mishear_cg_triggered ? '🔥 触发 (' + escapeHtml(g.mishear_cg_card_id) + ')' : '未触发'}</span></div>
+            <div style="color:#cbd5e1;margin-top:6px;">刘看山回复：${escapeHtml(g.liu_reply_yue || '')}</div>
+            ${g.misheard_joke ? `<div style="color:#fbbf24;margin-top:4px;">空耳梗：${escapeHtml(g.misheard_joke)}</div>` : ''}
+          </div>
+        ` : '';
+
+        card.innerHTML = `
+          <div class="res-head">
+            <strong>${escapeHtml(title)}</strong>
+            <span class="badge ok">${r.latency_ms} ms</span>
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <span class="badge">${escapeHtml(r.model || '')}</span>
+            ${langTag}
+          </div>
+          <div class="res-text">${escapeHtml(r.text || '（空文本）')}</div>
+          ${evalHtml}
+          <details>
+            <summary>查看原始响应 JSON</summary>
+            <pre>${escapeHtml(JSON.stringify(r.raw || r.omni_eval || r, null, 2))}</pre>
+          </details>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    async function runTest(provider) {
+      if (!latestWavBlob) {
+        $('recStatus').textContent = '请先录一段语音再测试。';
+        return;
+      }
+      const k = saveKeys();
+      const form = new FormData();
+      form.append('audio_file', latestWavBlob, 'recording.wav');
+      form.append('provider', provider);
+      form.append('target_card_id', $('cardSelect').value || 'C1_01');
+      form.append('config', JSON.stringify({
+        dashscope: {
+          apiKey: k.dashApiKey,
+          asrModel: k.dashModel,
+          language: k.dashLang,
+          alsoRunOmni: k.dashAlsoOmni,
+        },
+        tencent: {
+          secretId: k.tcSecretId,
+          secretKey: k.tcSecretKey,
+          engine: k.tcEngine,
+          region: k.tcRegion,
+        },
+        volc: {
+          appKey: k.volcAppKey,
+          accessKey: k.volcAccessKey,
+          resourceId: k.volcResourceId,
+        },
+      }));
+
+      $('resultsGrid').innerHTML = `
+        <div class="res-card">
+          <div class="res-head"><strong>正在请求云端 API...</strong><span class="badge warn">识别中</span></div>
+          <div class="skip-msg">正在上传 ${(latestWavBlob.size / 1024).toFixed(1)} KB 16kHz WAV 并等待返回...</div>
+        </div>
+      `;
+
+      try {
+        const resp = await fetch('/api/asr-lab/test', { method: 'POST', body: form });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          $('resultsGrid').innerHTML = `<div class="res-card"><div class="err-msg">请求失败：${escapeHtml(data.message || resp.status)}</div></div>`;
+          return;
+        }
+        renderResults(data.results);
+      } catch (err) {
+        $('resultsGrid').innerHTML = `<div class="res-card"><div class="err-msg">网络错误：${escapeHtml(err.message)}</div></div>`;
+      }
+    }
+
+    $('btnRunAll').addEventListener('click', () => runTest('all'));
+    $('btnRunDash').addEventListener('click', () => runTest('dashscope_asr'));
+    $('btnRunTc').addEventListener('click', () => runTest('tencent_asr'));
+    $('btnRunVolc').addEventListener('click', () => runTest('volc_asr'));
+
+    loadSavedKeys();
+    loadLabConfig();
+  </script>
+</body>
+</html>

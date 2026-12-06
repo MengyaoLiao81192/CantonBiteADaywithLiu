@@ -465,7 +465,7 @@
 ### `BUG-63` · 默认启用本地严格粤普声学评审（拦截普通话蒙混过关）+ 设置新增「大模型提高评审精度」开关 + 开启后游戏内弹出独立「AI 粤语发音点评」云端复核框
 - **用户需求**：版本 1（本地严格粤普对抗）默认始终启用，同时在设置中新增「大模型提高评审精度」开关；开启后同步调用 DeepSeek 云端语音 API 提高评审精度，并在游戏中单独弹出一个框展示 AI 发音点评；关闭开关时绝不调用云端 API、绝不弹出该框。
 - **开发状态**：`[x]` 已修复（1. **版本 1 本地严格粤普拦截默认常驻**：升级 [whisper_mishear_server.py](file:///Users/viola/canton-bite-game/scripts/whisper_mishear_server.py) 目标词仅由纯粤语 Whisper 打分并结合声学中层 DTW `dtw_yue_minus_zh` 严格拦截普通话发音（不再让普通话蒙混过关），[voice.js](file:///Users/viola/canton-bite-game/server/routes/voice.js) 对所有带录音请求启用普通话拦截；2. **版本 2 DeepSeek 云端发音点评按需开关**：新建 [deepseekVoiceCoach.js](file:///Users/viola/canton-bite-game/server/lib/deepseekVoiceCoach.js)（对接官方 `POST /v1/tools/asr` + `POST /chat/completions`，仅读取本地 gitignored `.env` 中的 `DEEPSEEK_API_KEY`，输入/输出临时 WAV 分离防碰撞并在 `finally` 清理）；[voice.js](file:///Users/viola/canton-bite-game/server/routes/voice.js) 仅在请求携带 `use_llm_precision=true` 时调用 DeepSeek 复核并返回 `llm_coach`，未开启时恒为 `null`；3. **设置持久化开关 + 独立发音点评弹窗**：[types.ts](file:///Users/viola/canton-bite-game/web/src/types.ts)、[profile.ts](file:///Users/viola/canton-bite-game/web/src/state/profile.ts)（默认 `llm_precision_mode: false`）与 [SettingsModal.tsx](file:///Users/viola/canton-bite-game/web/src/components/SettingsModal.tsx) 新增三语开关「大模型提高评审精度（AI 发音点评）」；新建零彩色 Emoji 像素风独立浮框 [LlmCoachPopup.tsx](file:///Users/viola/canton-bite-game/web/src/components/LlmCoachPopup.tsx)（仅在 `enabled && coach?.ok` 时渲染，含判定标签、得分、云端听写、中英双语发音点评、API 耗时与关闭按钮），并完整接入 [GameplayScreen.tsx](file:///Users/viola/canton-bite-game/web/src/pages/GameplayScreen.tsx)、[MarketChapter2.tsx](file:///Users/viola/canton-bite-game/web/src/components/MarketChapter2.tsx) 与 [HerbalChapter3.tsx](file:///Users/viola/canton-bite-game/web/src/components/HerbalChapter3.tsx) 全部三关麦克风评测；4. 前端零错构建 `index-BWTvR4_Y.js`、重启 `:3001` 与 `:3002`、后端单测 **12/12 PASS**、线上实测开关关（`llm_coach=null`）vs 开关开（粤语 `92分 cantonese_pass` + 普通话 `38分 mandarin_reject` 精准拦截并带粤语声调点评）全通过、零彩色 Emoji，已推送 `feat/audio-whisper-ll`，提交 QA 验收）
-- **QA 验收状态**：`[ ]` 待 QA 独立验收
+- **QA 验收状态**：`[x]` 已验收通过（68/68：`SettingsModal.tsx` 三语开关 + `profile.ts` 默认 `llm_precision_mode: false` 持久化；`LlmCoachPopup.tsx` 零彩色 Emoji、严格 `enabled && coach?.ok` 门控并已完整挂载至全三关；`.env` 未被 git 追踪且由 `.gitignore:14` 忽略；线上实测关闭开关 `llm_coach===null`、开启开关上传 `card_C1_07.m4a` 返回 `ok=true` / `verdict="cantonese_pass"` / `score=92` 与中文发音点评；`index-BWTvR4_Y.js` 线上实载与单测 `12/12 PASS` 全通过，详见第三节）
 
 ---
 
@@ -1144,3 +1144,22 @@
 - [.gitignore](file:///Users/viola/canton-bite-game/.gitignore) 包含 `lab/`；临时实验端口 `127.0.0.1:3009` 实测已释放关闭。
 - `web/dist` 最新时间戳晚于 `web/src`（`+14.7s`），线上 `http://127.0.0.1:3001/` 实载最新 `/assets/index-DdSC18WV.js` 与 `/assets/index-DVloIp8q.css`。
 - `cd /Users/viola/canton-bite-game && npm run test:server` → **12/12 PASS**（0 fail，耗时 `822.9ms`）。
+
+### 2026-12-06 21:44 `BUG-63`（设置新增「大模型提高评审精度」开关 + 独立「AI 粤语发音点评」云端复核浮框）专项验收 & 回归报告（执行模型：Gemini 4 Neon Medium）
+
+- **总体结论**：`BUG-63` **`[x]` 通过验收**（截至目前全表共计 **68 / 68 项**：`BUG-H01`–`H04`、`BUG-01`–`63`、`OPS-01` 已 100% 通过验收），零退回、零回归；后端单测 **12/12 PASS**。
+
+#### 1. 设置开关、持久化与三关弹窗挂载核查
+- [SettingsModal.tsx](file:///Users/viola/canton-bite-game/web/src/components/SettingsModal.tsx#L229-L253)：确认新增三语开关「大模型提高评审精度（AI 发音点评）」/ `LLM Precision Mode (AI Voice Coach)`，点击切换 `llm_precision_mode`，零彩色 Emoji（`0` 命中）。
+- [profile.ts](file:///Users/viola/canton-bite-game/web/src/state/profile.ts#L24)（及 L80）：确认默认 `llm_precision_mode: false` 且从本地存储反序列化持久化 `Boolean(parsed.llm_precision_mode)`。
+- [LlmCoachPopup.tsx](file:///Users/viola/canton-bite-game/web/src/components/LlmCoachPopup.tsx)：零彩色 Emoji（`0` 命中），严格守卫 `if (!enabled || !coach || !coach.ok) return null;`，并确认已完整挂载至 [GameplayScreen.tsx](file:///Users/viola/canton-bite-game/web/src/pages/GameplayScreen.tsx)、[MarketChapter2.tsx](file:///Users/viola/canton-bite-game/web/src/components/MarketChapter2.tsx) 与 [HerbalChapter3.tsx](file:///Users/viola/canton-bite-game/web/src/components/HerbalChapter3.tsx) 全部三关。
+
+#### 2. 密钥安全与线上开关对比实测
+- **Git 密钥安全**：`git ls-files .env server/.env` 为空，`git check-ignore -v .env` 命中 `.gitignore:14:.env`（零密钥泄漏）。
+- **线上 `POST http://127.0.0.1:3001/api/game/evaluate-voice`（上传 `card_C1_07.m4a`，`target_card_id=C1_07`）**：
+  - **开关关闭（不传 `use_llm_precision`）**：`tier=1`, `llm_coach=null`（不调用云端、不弹窗）；
+  - **开关开启（`use_llm_precision=true`）**：`tier=1`, `llm_coach.ok=true`, `provider="deepseek"`, `verdict="cantonese_pass"`, `score=92`, `heard_text="肠粉"`, `feedback_zh="肠粉读得正，coeng4 fan2声调准，冇变墙粉长粉！"`, `elapsed_ms=1577`。
+
+#### 3. 构建产物与后端单测
+- `web/dist` 最新时间戳晚于 `web/src`（`+3.6s`），线上 `http://127.0.0.1:3001/` 实载最新 `/assets/index-BWTvR4_Y.js` 与 `/assets/index-DVloIp8q.css`。
+- `cd /Users/viola/canton-bite-game && npm run test:server` → **12/12 PASS**（0 fail，耗时 `814.9ms`）。

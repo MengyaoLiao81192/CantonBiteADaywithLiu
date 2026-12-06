@@ -3,7 +3,7 @@ import { LangCode } from '../types';
 import { LiuAvatar } from './LiuAvatar';
 import { PixelIcon } from './PixelIcon';
 import { ZhihuTipCollectPill } from './ZhihuTipCollectPill';
-import { playManagedVoiceAudio, playSfx, stopAllVoiceAudio } from '../audio/sfx';
+import { playManagedVoiceAudio, playSfx, setMicAudioMute, stopAllVoiceAudio } from '../audio/sfx';
 import { bgm8bit } from '../audio/bgm8bit';
 import { t } from '../i18n/text';
 
@@ -413,6 +413,7 @@ export const CousinKtvEncore: React.FC<Props> = ({
       micCtxRef.current.close().catch(() => {});
       micCtxRef.current = null;
     }
+    setMicAudioMute(false);
     setMicActive(false);
     setLiveRms(0);
     setLiveMidi(0);
@@ -521,6 +522,7 @@ export const CousinKtvEncore: React.FC<Props> = ({
   const startFollowListening = useCallback(async () => {
     stopAllVoiceAudio();
     stopMicAndSpeech();
+    setMicAudioMute(true);
     setMicError(null);
     setLastLineSim(null);
     setLastHeardText('');
