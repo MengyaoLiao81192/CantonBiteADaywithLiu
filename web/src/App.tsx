@@ -18,7 +18,7 @@ import {
   saveRolePreference,
   shouldShowIntro,
 } from './state/profile';
-import { fetchChapters, fetchJevModelStatus, JevModelStatusPayload } from './api/client';
+import { fetchChapters, fetchJevModelStatus, IS_STATIC_TRIAL, JevModelStatusPayload } from './api/client';
 import { playManagedVoiceAudio, playSfx, setActiveVoiceLang, stopAllVoiceAudio } from './audio/sfx';
 import { bgm8bit, BgmTheme } from './audio/bgm8bit';
 import { PixelIcon } from './components/PixelIcon';
@@ -117,7 +117,7 @@ export default function App() {
   const [openCodexCardId, setOpenCodexCardId] = useState<string | null>(null);
   const [zoomAchCg, setZoomAchCg] = useState<{ url: string; title: string } | null>(null);
   const [showCousinFeast, setShowCousinFeast] = useState(false);
-  const [modelOverlayOpen, setModelOverlayOpen] = useState(true);
+  const [modelOverlayOpen, setModelOverlayOpen] = useState(!IS_STATIC_TRIAL);
   const [modelStatus, setModelStatus] = useState<JevModelStatusPayload | null>(null);
 
   const lang = profile.lang;

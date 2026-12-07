@@ -1,6 +1,17 @@
 import { ChaptersPayload, HotEventResult, LangCode, LlmCoachFeedback, VoiceEvalResult, ZhihuHintResult } from '../types';
+import {
+  staticEvaluateVoice,
+  staticFetchChapters,
+  staticFetchHotEvent,
+  staticFetchZhihuHint,
+  staticJevModelStatus,
+} from './staticTrialEngine';
+
+export const IS_STATIC_TRIAL =
+  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_STATIC_TRIAL === '1';
 
 export async function fetchChapters(playerId: string): Promise<ChaptersPayload> {
+  if (IS_STATIC_TRIAL) return staticFetchChapters();
   const res = await fetch('/api/game/chapters', {
     cache: 'no-store',
     headers: { 'X-Player-Id': playerId },
@@ -35,6 +46,21 @@ export async function evaluateVoice(params: {
     avgRms,
     useLlmPrecision,
   } = params;
+
+  if (IS_STATIC_TRIAL) {
+    return staticEvaluateVoice({
+      playerId,
+      chapterId,
+      roundId,
+      targetCardId,
+      objectId,
+      isRetention,
+      mockTier,
+      spokenText,
+      audioBlob,
+      avgRms,
+    });
+  }
 
   if (audioBlob) {
     const form = new FormData();
@@ -89,6 +115,7 @@ export async function fetchZhihuHint(params: {
   query: string;
   lang: LangCode;
 }): Promise<ZhihuHintResult> {
+  if (IS_STATIC_TRIAL) return staticFetchZhihuHint(params);
   const res = await fetch('/api/game/zhihu-hint', {
     method: 'POST',
     headers: {
@@ -106,6 +133,7 @@ export async function fetchZhihuHint(params: {
 }
 
 export async function fetchHotEvent(playerId: string, chapterId: string): Promise<HotEventResult> {
+  if (IS_STATIC_TRIAL) return staticFetchHotEvent(chapterId);
   const res = await fetch(`/api/game/hot-event?chapter_id=${encodeURIComponent(chapterId)}`, {
     headers: { 'X-Player-Id': playerId },
   });
@@ -127,6 +155,7 @@ export function logPlaytestMishear(params: {
   misheardJoke?: string;
   source?: string;
 }): void {
+  if (IS_STATIC_TRIAL) return;
   const spoken = params.spokenInput.trim();
   if (!spoken) return;
   fetch('/api/game/log-mishear', {
@@ -187,6 +216,7 @@ export async function classifyAudioWithJev(params: {
   spokenText?: string;
   useLlmPrecision?: boolean;
 }): Promise<JevAudioClassifyResult | null> {
+  if (IS_STATIC_TRIAL) return null;
   try {
     const form = new FormData();
     form.append('chapter_id', params.chapterId);
@@ -242,6 +272,7 @@ export interface JevModelStatusPayload {
 }
 
 export async function fetchJevModelStatus(playerId: string): Promise<JevModelStatusPayload> {
+  if (IS_STATIC_TRIAL) return staticJevModelStatus();
   const res = await fetch('/api/game/jev-model/status', {
     cache: 'no-store',
     headers: { 'X-Player-Id': playerId },
@@ -254,6 +285,7 @@ export async function startJevModelDownload(
   playerId: string,
   endpoint?: string
 ): Promise<JevModelStatusPayload> {
+  if (IS_STATIC_TRIAL) return staticJevModelStatus();
   const res = await fetch('/api/game/jev-model/download', {
     method: 'POST',
     headers: {
@@ -267,6 +299,7 @@ export async function startJevModelDownload(
 }
 
 export async function cancelJevModelDownload(playerId: string): Promise<JevModelStatusPayload> {
+  if (IS_STATIC_TRIAL) return staticJevModelStatus();
   const res = await fetch('/api/game/jev-model/cancel', {
     method: 'POST',
     headers: { 'X-Player-Id': playerId },

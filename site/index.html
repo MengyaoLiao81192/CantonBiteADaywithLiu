@@ -695,6 +695,74 @@
       white-space: pre-wrap;
     }
 
+    /* Full Embedded Playable Game Banner & Expandable Arcade Frame */
+    .trial-launcher {
+      margin-bottom: 26px;
+      padding: 20px 24px;
+      background: linear-gradient(135deg, #173426 0%, #2B1C14 60%, #3A2514 100%);
+      border: 4px solid var(--jade-bright);
+      box-shadow: inset 0 0 0 3px #0D2118, var(--shadow-hard);
+    }
+    .trial-launcher-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .trial-launcher-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .trial-launcher-info img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      background: #1B120D;
+      border: 3px solid var(--gold);
+      flex-shrink: 0;
+    }
+    .trial-arena {
+      display: none;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 3px dashed var(--jade-bright);
+    }
+    .trial-arena.open { display: block; }
+    .trial-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #140D09;
+      border: 3px solid var(--gold);
+      border-bottom: none;
+    }
+    .trial-iframe-wrap {
+      position: relative;
+      width: 100%;
+      height: 760px;
+      background: #140D09;
+      border: 4px solid var(--gold);
+      box-shadow: inset 0 0 0 2px #0B0604;
+      overflow: hidden;
+    }
+    .trial-iframe-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #1A110C;
+    }
+    @media (max-width: 960px) {
+      .trial-iframe-wrap { height: 640px; }
+    }
+
     @media (max-width: 960px) {
       .hero-grid, .video-layout, .acts-grid, .downloads-grid, .tech-strip {
         grid-template-columns: 1fr;
@@ -739,7 +807,7 @@
     <div class="hero-bg"></div>
     <div class="container hero-grid">
       <div>
-        <div class="hero-kicker">🏆 2026 知乎黑客松 S3「湾区共创季」 · AI × 陪伴与交互</div>
+        <div class="hero-kicker">🏆 2026 知乎黑客松 S3「湾区共创季」 · AI × 文化出海</div>
         <h1 class="hero-title">揾食广东：<br /><span>刘看山的一天</span></h1>
         <div class="hero-en">CANTON BITE: A DAY WITH LIU · EDGE VOICE AI GAME</div>
         <p class="hero-desc">
@@ -948,10 +1016,66 @@
     <div class="container">
       <div class="sec-head">
         <div>
-          <div class="sec-tag">03 // DOWNLOADS · 3 EDITIONS</div>
-          <h2 class="sec-title">💾 客户端与源码下载（共三种版本）</h2>
+          <div class="sec-tag">03 // ONLINE TRIAL &amp; DOWNLOADS</div>
+          <h2 class="sec-title">🎮 网页在线试玩 &amp; 三版本客户端下载</h2>
         </div>
-        <div class="sec-sub">根据你的设备算力与体验场景自由选择——支持开箱离线端侧 AI、低配极速体验与开发者全量源码复现。</div>
+        <div class="sec-sub">先在浏览器直接开麦轻量试玩核心粤语/空耳机制，喜欢再按设备下载完整离线客户端！</div>
+      </div>
+
+      <!-- EXPANDABLE FULL GAME BROWSER TRIAL (Complete Game + Lenient Web Speech API) -->
+      <div class="trial-launcher" id="online-trial-box">
+        <div class="trial-launcher-top">
+          <div class="trial-launcher-info">
+            <img src="assets/sprites/liu_success.png" alt="刘看山完整版在线试玩" class="pixel" />
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="font-arcade" style="font-size:10px;color:var(--jade-mint);">FULL GAME WEB TRIAL · ZERO INSTALL</span>
+                <span class="dl-pill" style="border-color:var(--jade-bright);color:var(--jade-mint);">完整三幕 + KTV + 图鉴 + 换装</span>
+                <span class="dl-pill">浏览器语音识别 · 宽松评分</span>
+              </div>
+              <h3 class="font-display" style="font-size:28px;color:#FFFDF7;line-height:1.2;">免下载 · 网页直接在线试玩完整游戏内容</h3>
+              <p style="font-size:14.5px;color:#D8EFE2;margin-top:4px;">
+                内嵌《揾食广东：刘看山的一天》完整游戏流程（开场、早茶、午市、凉茶、复古 KTV《月光光》、双图鉴、126 套换装与美术馆），改用浏览器原生语音识别与更宽松的通关评分标准，点击即玩！
+              </p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button id="toggle-trial-btn" type="button" class="px-btn px-btn-gold" style="white-space:nowrap;">
+              🎮 网页在线试玩（点击展开）
+            </button>
+          </div>
+        </div>
+
+        <div id="online-trial-arena" class="trial-arena" aria-hidden="true">
+          <div class="trial-toolbar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="font-display" style="font-size:18px;color:var(--gold);">🕹️ 完整版网页试玩舱</span>
+              <span style="font-size:13px;color:var(--jade-mint);">· 浏览器语音识别（宽松放行，保留全部 20 套空耳 CG 与粤语配音）</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="trial-fullscreen-btn" type="button" class="px-btn px-btn-jade px-btn-sm">⛶ 全屏畅玩</button>
+              <a href="play/index.html" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-dark px-btn-sm">↗ 新窗口全屏游玩</a>
+              <button id="trial-reload-btn" type="button" class="px-btn px-btn-dark px-btn-sm">🔄 重载游戏</button>
+            </div>
+          </div>
+          <div class="trial-iframe-wrap" id="trial-iframe-wrap">
+            <iframe
+              id="trial-game-iframe"
+              title="揾食广东：刘看山的一天 网页完整试玩"
+              data-src="play/index.html"
+              src="about:blank"
+              allow="microphone *; autoplay *; fullscreen *"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div id="trial-file-warn" style="display:none;margin-top:8px;padding:8px 12px;background:#3A2012;border:2px solid var(--gold);color:var(--gold-light);font-size:13px;">
+            ⚠️ 当前是通过本地 <code>file://</code> 双击打开的页面，浏览器安全策略会直接拒绝 <code>file://</code> 内嵌框申请麦克风（报 Permission denied）。请通过 <code>https://</code> 线上网址或本地 <code>http://127.0.0.1</code> 打开即可正常弹窗申请麦克风！
+          </div>
+          <div style="margin-top:8px;font-size:13px;color:var(--ink-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span>💡 提示：首次开麦请允许浏览器麦克风权限（推荐 Chrome / Edge / Safari）；无麦也可使用游戏内置「打字输入 / 开发者模式」畅玩全内容。</span>
+            <span>想要最高精度本地 Qwen-Audio 空耳模型？下方下载完整桌面客户端即可。</span>
+          </div>
+        </div>
       </div>
 
       <div class="downloads-grid">
@@ -1371,6 +1495,72 @@
         closeModal('script-modal');
       }
     });
+
+    // ============================================================
+    // 7. FULL EMBEDDED GAME BROWSER TRIAL (Lazy-load site/play/index.html)
+    // ============================================================
+    const trialArena = document.getElementById('online-trial-arena');
+    const toggleTrialBtn = document.getElementById('toggle-trial-btn');
+    const trialIframe = document.getElementById('trial-game-iframe');
+    const trialWrap = document.getElementById('trial-iframe-wrap');
+    let trialOpen = false;
+
+    function openFullGameTrial() {
+      trialOpen = true;
+      trialArena.classList.add('open');
+      trialArena.setAttribute('aria-hidden', 'false');
+      toggleTrialBtn.textContent = '▲ 收起网页在线试玩';
+      // Pause website BGM & Demo video so audio never overlaps with the embedded game
+      demoVideo.pause();
+      if (bgmOn) {
+        bgmAudio.pause();
+        bgmOn = false;
+        bgmBtn.textContent = '🎵 8-Bit BGM：关';
+      }
+      if (!trialIframe.getAttribute('src') || trialIframe.getAttribute('src') === 'about:blank') {
+        trialIframe.setAttribute('src', trialIframe.getAttribute('data-src') || 'play/index.html');
+      }
+    }
+
+    function closeFullGameTrial() {
+      trialOpen = false;
+      trialArena.classList.remove('open');
+      trialArena.setAttribute('aria-hidden', 'true');
+      toggleTrialBtn.textContent = '🎮 网页在线试玩（点击展开）';
+      // Unload iframe so game BGM/voice stops cleanly when collapsed
+      trialIframe.setAttribute('src', 'about:blank');
+    }
+
+    toggleTrialBtn.addEventListener('click', () => {
+      if (trialOpen) {
+        closeFullGameTrial();
+      } else {
+        openFullGameTrial();
+        trialArena.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    document.getElementById('trial-reload-btn').addEventListener('click', () => {
+      const target = trialIframe.getAttribute('data-src') || 'play/index.html';
+      trialIframe.setAttribute('src', 'about:blank');
+      setTimeout(() => trialIframe.setAttribute('src', target), 60);
+    });
+
+    document.getElementById('trial-fullscreen-btn').addEventListener('click', () => {
+      const el = trialWrap;
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    });
+
+    if (window.location.protocol === 'file:') {
+      const fw = document.getElementById('trial-file-warn');
+      if (fw) fw.style.display = 'block';
+    }
+
+    // Optional direct link ?trial=1 auto-expands the full embedded game
+    if (new URLSearchParams(window.location.search).get('trial') === '1') {
+      openFullGameTrial();
+    }
   </script>
 </body>
 </html>
