@@ -1,16 +1,16 @@
 {
-  "tag": "v1.0.5",
-  "version": "1.0.5",
+  "tag": "v1.0.6",
+  "version": "1.0.6",
   "repo": "MengyaoLiao81192/CantonBiteADaywithLiu",
-  "releaseUrl": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/tag/v1.0.5",
-  "publishedAt": "2026-12-07T05:07:51.173Z",
+  "releaseUrl": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/tag/v1.0.6",
+  "publishedAt": "2026-12-08T06:26:45.648Z",
   "downloads": {
-    "macArm64Dmg": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.5/CantonBite-1.0.5-mac-arm64.dmg",
-    "macArm64Zip": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.5/CantonBite-1.0.5-mac-arm64.zip",
-    "macX64Dmg": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.5/CantonBite-1.0.5-mac-x64.dmg",
-    "macX64Zip": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.5/CantonBite-1.0.5-mac-x64.zip",
-    "winX64Setup": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.5/CantonBite-1.0.5-win-x64-setup.exe",
-    "winX64Portable": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.5/CantonBite-1.0.5-win-x64-portable.exe",
-    "sourceZip": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/archive/refs/tags/v1.0.5.zip"
+    "macArm64Dmg": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.6/CantonBite-1.0.6-mac-arm64.dmg",
+    "macArm64Zip": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.6/CantonBite-1.0.6-mac-arm64.zip",
+    "macX64Dmg": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.6/CantonBite-1.0.6-mac-x64.dmg",
+    "macX64Zip": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.6/CantonBite-1.0.6-mac-x64.zip",
+    "winX64Setup": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.6/CantonBite-1.0.6-win-x64-setup.exe",
+    "winX64Portable": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases/download/v1.0.6/CantonBite-1.0.6-win-x64-portable.exe",
+    "sourceZip": "https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/archive/refs/tags/v1.0.6.zip"
   }
 }
