@@ -883,10 +883,14 @@
               id="demo-video"
               controls
               playsinline
+              webkit-playsinline="true"
+              x5-playsinline="true"
+              x5-video-player-type="h5-page"
+              x5-video-player-fullscreen="true"
               preload="metadata"
               poster="assets/screens/01_cover_home.jpg"
             >
-              <source src="assets/video/demo.mp4" type="video/mp4" />
+              <source src="assets/video/demo.mp4?v=20261208" type="video/mp4" />
               您的浏览器不支持 HTML5 视频播放，请点击右侧按钮直接下载高清 MP4。
             </video>
           </div>
@@ -918,14 +922,14 @@
 
           <div class="video-meta-grid">
             <div class="v-meta-pill"><span>视频规格</span><strong>1920×1080 · 30fps</strong></div>
-            <div class="v-meta-pill"><span>时长 / 体积</span><strong>1分45秒 · 13 MB</strong></div>
+            <div class="v-meta-pill"><span>时长 / 体积</span><strong>1分45秒 · 12 MB</strong></div>
             <div class="v-meta-pill"><span>配音语言</span><strong>地道广州粤语</strong></div>
             <div class="v-meta-pill"><span>字幕版本</span><strong>简中同步字幕</strong></div>
           </div>
 
           <div class="video-actions">
-            <a id="video-dl-mp4" href="assets/video/demo.mp4" download="揾食广东_刘看山的一天_粤语路演Demo.mp4" class="px-btn px-btn-gold">
-              ⬇ 直接下载高清 MP4（13 MB）
+            <a id="video-dl-mp4" href="assets/video/demo.mp4?v=20261208" download="揾食广东_刘看山的一天_粤语路演Demo.mp4" class="px-btn px-btn-gold">
+              ⬇ 直接下载高清 MP4（12 MB）
             </a>
             <a id="video-intro-external" href="https://github.com/MengyaoLiao81192/CantonBiteADaywithLiu/releases" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-jade px-btn-sm">
               🔗 视频介绍页 / 备用分流下载
@@ -1404,13 +1408,22 @@
       document.getElementById('liu-quip').textContent = LIU_STATES[liuIdx].text;
     });
 
-    // 3. Video 7-Chapter Instant Seek Chips
+    // 3. Video 7-Chapter Instant Seek Chips (mobile/WeChat metadata-safe)
     const chapButtons = Array.from(document.querySelectorAll('.chap-chip'));
     chapButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const sec = parseFloat(btn.getAttribute('data-seek') || '0');
-        demoVideo.currentTime = sec;
-        demoVideo.play().catch(() => {});
+        const seekAndPlay = () => {
+          try { demoVideo.currentTime = sec; } catch (_) {}
+          demoVideo.play().catch(() => {});
+        };
+        if (demoVideo.readyState >= 1) {
+          seekAndPlay();
+        } else {
+          demoVideo.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+          demoVideo.load();
+          demoVideo.play().catch(() => {});
+        }
         chapButtons.forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
       });
